@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34388a"/><stop offset="1" stop-color="#1e2058"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a020"/></linearGradient>
+<linearGradient id="coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7d63"/><stop offset="1" stop-color="#f0583b"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff8a5c"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<g fill="url(#coral)">
+<rect x="452" y="760" width="120" height="70" rx="12"/><rect x="452" y="676" width="120" height="70" rx="12"/><rect x="452" y="592" width="120" height="70" rx="12"/>
+<rect x="452" y="508" width="120" height="70" rx="12"/><rect x="452" y="424" width="120" height="70" rx="12"/><rect x="452" y="340" width="120" height="70" rx="12"/>
+<rect x="352" y="844" width="152" height="70" rx="12"/><rect x="520" y="844" width="152" height="70" rx="12"/>
+<rect x="352" y="300" width="86" height="70" rx="12" transform="rotate(-30 395 335)"/></g>
+<rect x="452" y="200" width="120" height="120" rx="16" fill="url(#gold)"/></svg>

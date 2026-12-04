@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd mobile && npm ci && npx expo export -p web && cd ../website && node build.mjs",
+  "outputDirectory": "website/dist",
+  "installCommand": "echo skip",
+  "framework": null,
+  "trailingSlash": true,
+  "rewrites": [{ "source": "/app/:path*", "destination": "/app/index.html" }],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "Permissions-Policy", "value": "camera=(), geolocation=(), microphone=(self)" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
+      ]
+    },
+    { "source": "/r/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] }
+  ]
+}

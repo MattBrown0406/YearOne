@@ -80,7 +80,7 @@ export default function Today() {
           <Bar pct={(Math.min(ds, 365) / 365) * 100} track="rgba(255,255,255,.18)" />
           <Text style={[st.heroSub, { marginTop: 8 }]}>
             {ds >= 365 ? `Year One reached on ${fmtLong(yearDay)}` : ds ? `${ds} of 365 · Year One on ${fmtLong(yearDay)}` : 'Your new date starts tomorrow. Everything you built is still yours.'}
-            {nxm && ds ? `\nNext milestone: day ${nxm}${nxm === s.beat ? ', farther than last time,' : ''} in ${pl(nxm - ds, 'day')}${nxl ? ` · ${nxl.f}'s letter` : ''}` : ''}
+            {nxm && ds ? `\nNext milestone: day ${nxm}${nxm === s.beat ? ', farther than last time,' : ''} in ${pl(nxm - ds, 'day')}${nxl ? ` · ${nxl.self ? 'a letter from you' : `${nxl.f}'s letter`}` : ''}` : ''}
           </Text>
         </View>
 
