@@ -8,7 +8,9 @@
 //        body      text message, or an optional written version of a voice note
 //        audio     audio file (kind=audio), at most 10 MB
 //        duration  seconds (kind=audio), 1-120
-//        special   "true" to save it for a big moment (rare tier)
+//        special   "true" to save it for a big moment (rare tier, postcards only)
+//        purpose   "postcard" (default) | "milestone" | "hard_moment"
+//        open_at   for milestone letters: 30 | 60 | 90 | 180 | 270 | 365 (days)
 //
 // Only a SHA-256 hash of each token is stored. Audio goes to the private
 // postcard-audio bucket, readable only by the recipient.
@@ -29,6 +31,9 @@ const AUDIO_EXT: Record<string, string> = {
 const MAX_BYTES = 10 * 1024 * 1024;
 const MAX_SECONDS = 120;
 const MAX_TEXT = 1000;
+const MAX_LETTER = 4000;
+const PURPOSES = ["postcard", "milestone", "hard_moment"];
+const MILESTONES = [30, 60, 90, 180, 270, 365];
 const DAILY_LIMIT = 10;
 const LINK_GONE = "This link has expired or been turned off. Ask for a new one.";
 
@@ -89,15 +94,22 @@ Deno.serve(async (req) => {
     }
 
     const kind = String(form.get("kind") ?? "");
-    const special = form.get("special") === "true";
+    const purpose = String(form.get("purpose") ?? "postcard");
+    if (!PURPOSES.includes(purpose)) return json({ error: "Choose what kind of message this is." }, 400);
+    const openAt = purpose === "milestone" ? Number(form.get("open_at")) : null;
+    if (purpose === "milestone" && !MILESTONES.includes(openAt as number)) return json({ error: "Choose which milestone this letter is for." }, 400);
+    const special = purpose === "postcard" && form.get("special") === "true";
     const body = String(form.get("body") ?? "").trim();
-    if (body.length > MAX_TEXT) return json({ error: `Please keep it under ${MAX_TEXT} characters.` }, 400);
+    const maxText = purpose === "milestone" ? MAX_LETTER : MAX_TEXT;
+    if (body.length > maxText) return json({ error: `Please keep it under ${maxText} characters.` }, 400);
 
     const row: Record<string, unknown> = {
       owner_id: invite.owner_id,
       contributor_id: invite.contributor_id,
       source: "person",
       kind,
+      purpose,
+      open_at_days: openAt,
     };
 
     if (kind === "text") {

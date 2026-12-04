@@ -41,13 +41,13 @@ These numbers are design starting points. They are not research values; tune the
 ## The four currencies
 
 1. **Postcards.** Each kept day brings one immediately. There are three sources:
-   - **The person's own people.** Short recorded voice notes from their Seven, family and sponsor. When fewer than about 8 unheard recordings remain, contributors are prompted to record more.
+   - **The person's own people.** Short voice or written notes from family, sponsor and friends, sent through private invite links (see "Messages from your people" below). When fewer than about 8 unheard recordings remain, contributors are prompted to record more.
    - **People further along in recovery.** Notes sent through Pass it on. Each is signed with the writer's first name, their state (or country outside the US) and their days sober when they wrote it (for example "Maria · Ohio · 1,096 days sober"), so it reads as coming from a real person. In production these are real notes from other members.
-   - **The Year One library.** 148 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, Celebrate Recovery, Recovery Dharma or Refuge, SMART, LifeRing, Women for Sobriety, Wellbriety, faith-based), each also matching its wider family's messages (secular or faith),, whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (kept day, clean verified test, call, craving outlasted, service kept, plan week kept), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
+   - **The Year One library.** 148 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, Celebrate Recovery, Recovery Dharma or Refuge, SMART, LifeRing, Women for Sobriety, Wellbriety, faith-based), each also matching its wider family's messages (secular or faith),, whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (kept day, clean verified test, call, obsessive thoughts ridden out, service kept, plan week kept), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
 
    **With no support system,** postcards come only from people further along and the library, so nobody is left without encouragement. The person can add people later.
 
-   **Draws.** Kept days, and clean verified tests when testing is on, use the level odds. Calls, outlasted cravings and kept service commitments bring short postcards: one a day for calls, one a day for service, and two a day for cravings. A plan week kept at 80% or more brings a postcard when the week ends. Milestone postcards (days 7, 14, 30, 60, 90, 100, 120, 180, 270, 365) arrive at the first kept day or clean test within a week of the milestone.
+   **Draws.** Kept days, and clean verified tests when testing is on, use the level odds. Calls, times riding out obsessive thoughts, and kept service commitments bring short postcards: one a day for calls, one a day for service, and two a day for riding out obsessive thoughts. A plan week kept at 80% or more brings a postcard when the week ends. Milestone postcards (days 7, 14, 30, 60, 90, 100, 120, 180, 270, 365) arrive at the first kept day or clean test within a week of the milestone.
 2. **Sealed letters.**
    - **Letters to your future self:** in Rewards → Letters, the person writes a letter, with optional prompts ("Today feels like…", "I started this because…"), and seals it until an upcoming milestone (60 or 90 days, 6 or 9 months, 1 year). It opens alongside the letters from family.
    - **Letters for a hard day:** a self-letter can instead be kept for a hard day. It can be opened any time from Support, and it appears first in the craving routine.
@@ -97,3 +97,19 @@ If it underperforms, the self-funded deposit option is the fallback to test.
 - **Until it launches,** the Contract shows a "Premium · Coming soon" card with a "Notify me" button. The demo panel can preview it.
 - **When on:** random tests are requested on test days, and a clean result counts toward the level like a kept day. A missed or positive test resets the level, and a positive triggers the return-to-use flow, with lab confirmation ordered automatically. Testing frequency eases off through the Trust Ladder at days 90 and 180.
 - **Guardrails:** tests are ordered for clinical reasons only, never billed for profit, with no lab kickbacks. Results go to the person first, and are shared only as the Contract allows.
+
+## Messages from your people
+
+The person invites anyone from the Seven tab ("Invite someone"). They choose what to ask for, and the app makes a private link to send by text or email. No account is needed: the link opens the recorder page.
+
+| Kind | What it is | Where it shows up |
+|---|---|---|
+| Encouragement postcard | A short voice or written note | Drawn as a postcard on a kept day |
+| Milestone letter | A longer letter, voice or written, sealed until 30, 60 or 90 days, or 6, 9 or 12 months | Opens with the other sealed letters at that milestone |
+| For hard moments | A short, steadying voice or written message | Support → "Messages from your people for hard moments", and in Ride it out |
+
+**How the links work**
+- Each link lasts 60 days and can be turned off.
+- A link can ask for a specific kind of message (for example, "a letter I'll open at 90 days"), or let the person choose.
+- The Seven tab shows who has sent what, and who hasn't opened their invite yet.
+- The recorder page gives guidance for each kind. For hard moments: speak to the moment ("it will pass"), give one reason, one person and one next step, and steady them rather than scare them.

@@ -51,6 +51,11 @@ label.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--coral);
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .row .btn{flex:1 1 180px}
 [hidden]{display:none!important}
+.purp{display:grid;gap:8px;margin-top:16px}
+.purp button{text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit;min-height:56px}
+.purp button span{display:block;font-size:14px;color:var(--soft)}
+.purp button[aria-checked=true]{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--soft);background:var(--paper);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -64,9 +69,17 @@ label.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--coral);
   </div>
 
   <div id="compose" hidden>
-    <div class="kicker">Year One · a postcard from <span id="from"></span></div>
-    <h1>Send <span id="to1"></span> a postcard</h1>
-    <p class="muted"><span id="to2"></span> gets it after a verified sober day, when it means the most. Only they will see or hear it.</p>
+    <div class="kicker">Year One · from <span id="from"></span></div>
+    <h1 id="ph">Send a message</h1>
+    <p class="muted" id="psub"></p>
+
+    <div class="purp" role="radiogroup" aria-label="What are you sending?">
+      <button type="button" role="radio" data-p="postcard" aria-checked="true"><b>Encouragement</b><span>Arrives as a reward on a good day</span></button>
+      <button type="button" role="radio" data-p="milestone" aria-checked="false"><b>Milestone letter</b><span>Sealed until 30 days, 90 days, a year…</span></button>
+      <button type="button" role="radio" data-p="hard" aria-checked="false"><b>For hard moments</b><span>Played or read when obsessive thoughts about using show up</span></button>
+    </div>
+    <div id="mswrap" hidden><h2>Open it at</h2><select id="ms" aria-label="Milestone">
+      <option value="30">30 days</option><option value="60">60 days</option><option value="90" selected>90 days</option><option value="180">6 months</option><option value="270">9 months</option><option value="365">1 year</option></select></div>
 
     <div class="seg" role="group" aria-label="Postcard type">
       <button type="button" id="tvoice" aria-pressed="true">Voice</button>
@@ -93,27 +106,22 @@ label.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--coral);
       <p class="small muted" id="count">0 of 1000</p>
     </section>
 
-    <label class="chk"><input type="checkbox" id="special"> <span>Save this one for a big moment<br><span class="small muted">It becomes a rare postcard, more likely to arrive after a run of clean results.</span></span></label>
+    <label class="chk" id="specialwrap"><input type="checkbox" id="special"> <span>Save this one for a big moment<br><span class="small muted">It becomes a rare postcard, more likely to arrive after a strong run of kept days.</span></span></label>
 
     <div class="err" id="err" role="alert"></div>
     <button type="button" class="btn pri" id="send" style="width:100%" disabled>Send postcard</button>
 
     <div class="tips">
       <b>What helps most</b>
-      <ul>
-        <li>Name something specific you've noticed: they called you back, they showed up, they laughed again.</li>
-        <li>Talk about now and what's ahead, not the past.</li>
-        <li>Skip "finally", "don't mess this up", and anything about what it cost you.</li>
-        <li>Short is fine. Twenty heartfelt seconds beats two careful minutes.</li>
-      </ul>
-      <p class="quote" style="margin-top:10px">"Saw you laughing with Mia on Sunday. I'd forgotten that sound. Proud of you."</p>
+      <ul id="tipsl"></ul>
+      <p class="quote" style="margin-top:10px" id="tipq"></p>
     </div>
   </div>
 
   <div id="done" hidden>
     <div class="kicker">Sent</div>
-    <h1>Your postcard is on its way</h1>
-    <p><span id="to3"></span> will get it after a verified sober day. Thank you for being part of their year.</p>
+    <h1 id="dh">Sent</h1>
+    <p id="dsub"></p>
     <div class="row"><button type="button" class="btn ind" id="another">Send another</button></div>
   </div>
 </main>
@@ -123,6 +131,19 @@ const FUNCTION_URL = 'https://akrfdndkswugtncxvbfp.supabase.co/functions/v1/send
 const MAX_SECONDS = 90;
 const $ = id => document.getElementById(id);
 const token = new URLSearchParams(location.search).get('t') || '';
+const PURPOSE = {
+  postcard: { api: 'postcard', h: 'Send {to} some encouragement', sub: '{to} gets it after a kept day, when it means the most. Only they will see or hear it.', send: 'Send postcard', dh: 'Your postcard is on its way', dsub: '{to} will get it after a kept day. Thank you for being part of their year.', max: 1000,
+    tips: ["Name something specific you've noticed: they called you back, they showed up, they laughed again.", "Talk about now and what's ahead, not the past.", 'Skip "finally", "don\'t mess this up", and anything about what it cost you.', 'Short is fine. Twenty heartfelt seconds beats two careful minutes.'],
+    q: '"Saw you laughing with Mia on Sunday. I\'d forgotten that sound. Proud of you."' },
+  milestone: { api: 'milestone', h: 'Write {to} a milestone letter', sub: 'Sealed until the milestone you choose, then opened like a gift. Only they will see or hear it.', send: 'Seal letter', dh: 'Your letter is sealed', dsub: '{to} will open it at {ms}. Thank you for being part of their year.', max: 4000,
+    tips: ['Write to the person they are becoming.', "Name what you've seen change.", 'Tell them what this milestone means to you.', 'Keep it about now and ahead, not the past.'],
+    q: '"Ninety days. I\'ve watched you show up for every one of them, and I\'m so proud of who you\'re becoming."' },
+  hard: { api: 'hard_moment', h: 'Leave {to} a message for hard moments', sub: 'For when obsessive thoughts about returning to use show up. {to} can play or read it any time, day or night.', send: 'Save message', dh: 'Your message is saved', dsub: '{to} can reach for it any time obsessive thoughts about returning to use show up. Thank you.', max: 1000,
+    tips: ['Speak to them in the moment: "If you\'re hearing this, it\'s a hard moment, and it will pass."', 'Give one reason, one person and one next step: call, eat something, step outside.', 'Your steady voice is the point. Keep it calm and short.', "Skip warnings and what-ifs. Steady them; don't scare them."],
+    q: '"Hey, it\'s Mom. If you\'re hearing this, it\'s loud in your head right now. It always passes. Call Dave, then call me. I love you."' }
+};
+const MSL = { 30: '30 days', 60: '60 days', 90: '90 days', 180: '6 months', 270: '9 months', 365: '1 year' };
+let purpose = 'postcard', recipient = '';
 let mode = 'voice', rec = null, chunks = [], blob = null, seconds = 0, tick = null, started = 0, stream = null;
 
 function show(id){ for (const s of ['loading','gone','compose','done']) $(s).hidden = s !== id; }
@@ -134,6 +155,17 @@ function pickType(){
 }
 function canSend(){
   $('send').disabled = mode === 'voice' ? !blob : !$('body').value.trim();
+}
+function fillText(t){ return t.replace(/\{to\}/g, recipient).replace(/\{ms\}/g, MSL[$('ms').value]); }
+function setPurpose(p){
+  if (!PURPOSE[p]) p = 'postcard';
+  purpose = p; const P = PURPOSE[p];
+  document.querySelectorAll('.purp button').forEach(b => b.setAttribute('aria-checked', b.dataset.p === p));
+  $('ph').textContent = fillText(P.h); $('psub').textContent = fillText(P.sub);
+  $('mswrap').hidden = p !== 'milestone'; $('specialwrap').hidden = p !== 'postcard';
+  $('body').maxLength = P.max; $('transcript').maxLength = P.max; $('count').textContent = $('body').value.length + ' of ' + P.max;
+  $('tipsl').innerHTML = ''; P.tips.forEach(t => { const li = document.createElement('li'); li.textContent = t; $('tipsl').appendChild(li); });
+  $('tipq').textContent = P.q; $('send').textContent = P.send; setErr('');
 }
 function setMode(m){
   mode = m; $('tvoice').setAttribute('aria-pressed', m === 'voice'); $('ttext').setAttribute('aria-pressed', m === 'text');
@@ -172,7 +204,9 @@ async function send(){
   setErr(''); $('send').disabled = true; $('send').textContent = 'Sending…';
   const fd = new FormData();
   fd.append('token', token); fd.append('kind', mode === 'voice' ? 'audio' : 'text');
-  fd.append('special', String($('special').checked));
+  fd.append('purpose', PURPOSE[purpose].api);
+  if (purpose === 'milestone') fd.append('open_at', $('ms').value);
+  if (purpose === 'postcard') fd.append('special', String($('special').checked));
   if (mode === 'voice') {
     const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
     fd.append('audio', blob, 'postcard.' + ext); fd.append('duration', String(Math.min(seconds, 120)));
@@ -182,18 +216,19 @@ async function send(){
     const r = await fetch(FUNCTION_URL, { method: 'POST', body: fd });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
-    show('done');
+    $('dh').textContent = PURPOSE[purpose].dh; $('dsub').textContent = fillText(PURPOSE[purpose].dsub); show('done');
   } catch (e) { setErr(e.message); }
-  finally { $('send').textContent = 'Send postcard'; canSend(); }
+  finally { $('send').textContent = PURPOSE[purpose].send; canSend(); }
 }
 
 $('tvoice').onclick = () => setMode('voice');
 $('ttext').onclick = () => setMode('text');
 $('mic').onclick = () => (rec && rec.state === 'recording') ? stopRec() : startRec();
 $('redo').onclick = resetVoice;
-$('body').oninput = () => { $('count').textContent = $('body').value.length + ' of 1000'; canSend(); };
+$('body').oninput = () => { $('count').textContent = $('body').value.length + ' of ' + PURPOSE[purpose].max; canSend(); };
+document.querySelectorAll('.purp button').forEach(b => b.onclick = () => setPurpose(b.dataset.p));
 $('send').onclick = send;
-$('another').onclick = () => { resetVoice(); $('body').value = ''; $('count').textContent = '0 of 1000'; $('special').checked = false; show('compose'); setMode(mode); };
+$('another').onclick = () => { resetVoice(); $('body').value = ''; $('special').checked = false; show('compose'); setMode(mode); setPurpose(purpose); };
 
 (async () => {
   if (!/^[a-f0-9]{48}$/.test(token)) { show('gone'); return; }
@@ -201,7 +236,10 @@ $('another').onclick = () => { resetVoice(); $('body').value = ''; $('count').te
     const r = await fetch(FUNCTION_URL + '?token=' + encodeURIComponent(token));
     const j = await r.json();
     if (!r.ok) { $('gonemsg').textContent = j.error || $('gonemsg').textContent; show('gone'); return; }
-    $('from').textContent = j.from; for (const id of ['to1','to2','to3']) $(id).textContent = j.recipient;
+    $('from').textContent = j.from; recipient = j.recipient;
+    const q = new URLSearchParams(location.search);
+    if (MSL[q.get('m')]) $('ms').value = q.get('m');
+    setPurpose(q.get('p') || 'postcard');
     show('compose'); canSend();
   } catch (e) { $('gonemsg').textContent = "We couldn't reach Year One. Check your connection and try again."; show('gone'); }
 })();

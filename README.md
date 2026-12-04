@@ -30,13 +30,13 @@ Physicians and pilots in monitored recovery programs have some of the best long-
   - **Sealed letters** open at days 30, 60, 90, 180, 270 and 365 of the current sober run. People also write their own: sealed until a milestone, or saved "for a hard day" and opened from Support or the craving routine.
   - **The Trust Ladder:** freedoms the person negotiated with family.
   - **Pass it on:** notes sent to people in their first week.
-- **The Seven:** seven people to call, with an alert when contact goes quiet.
+- **The Seven:** seven people to call, with an alert when contact goes quiet, plus **Messages from your people**: invite anyone by private link to send encouragement, milestone letters or messages for hard moments, voice or written, with no account needed.
 - **Year:** the four phases of the year, plus "known storms" (hard dates) with plans written in advance.
 - **Plan:** a recovery plan the person builds and is scored on every week. It covers meetings (with a home group), therapy and treatment, medication (with adherence and refill warnings), service and connection commitments, and an in-person goal. A week counts as kept at 80% or more. The **Service Board** offers real-world commitments: home group service, carrying the message, volunteering, and ways to get out and connect.
 - **Verified testing:** a premium feature marked "Coming soon". It will be observed, lab-backed testing through a lab partner. The demo panel can preview it. Nothing self-reported ever counts as a test.
 - **Contract** (inside Plan): stricter terms take effect immediately; looser terms wait 72 hours and the witness is told.
-- **Craving bridge:** a 15-minute guided routine.
-- **Support:** a Support button at the top of Today and a support card at the bottom. They cover craving help, 988 and 911, and an honest way to report a return to use: safety first, call your person at your first sober moment (never under the influence, while 911 and 988 never wait), step up care, then an honest date reset. Nothing already earned is taken.
+- **Ride it out:** a 15-minute guided routine for obsessive thoughts about returning to use. It includes the person's own letter for a hard day and messages their people left for moments like this.
+- **Support:** a Support button at the top of Today and a support card at the bottom. They cover help with obsessive thoughts about returning to use, messages from the person's people for hard moments, 988 and 911, and an honest way to report a return to use: safety first, call your person at your first sober moment (never under the influence, while 911 and 988 never wait), step up care, then an honest date reset. Nothing already earned is taken.
 - **Profile:** recovery path (12-step, Celebrate Recovery, Recovery Dharma or Refuge Recovery, SMART Recovery, LifeRing, Women for Sobriety, Wellbriety, faith-based, or still figuring it out), medication, what matters to the person, a child's or pet's name, their own reason, and how they like to be encouraged. All of it shapes their postcards.
 
 **Sample content:** Jordan, their people, the messages, letters and dates.
