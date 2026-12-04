@@ -1,0 +1,49 @@
+# Year One
+
+A recovery app **owned by the person in recovery**, built around one goal: reaching one year of continuous sobriety.
+
+Year One is the third product alongside Sober Helpline and Family Bridge, and it is deliberately different from both:
+
+| | Sober Helpline | Family Bridge | **Year One** |
+|---|---|---|---|
+| Who it serves | Families in crisis | Families and their professionals | **The person in recovery** |
+| Who holds the frame | The family | The family | **The person**, through a Contract they write |
+| What it measures | Education and engagement | Accountability and alignment | **Verified sober days and recovery capital** |
+
+## Status
+
+**Design prototype.** There is no production app yet.
+
+- `prototype/index.html` is a single-file, clickable prototype of the reward center and core screens. Open it in any browser; it runs with sample data and saves progress in that browser only.
+- `docs/` holds the product design.
+
+## The idea in one paragraph
+
+Physicians and pilots in monitored recovery programs have some of the best long-term outcomes in addiction medicine. That isn't because they are special. For years they have structure, random testing, a case manager, real consequences and real rewards. Most people leave 30 days of treatment with a discharge packet. Year One gives anyone a voluntary, self-authored version of that structure for 365 days. Its rewards are verified sober days paid out in voices, sealed letters, restored freedoms and meaning, never money.
+
+## What's in the prototype
+
+- **Today:** the continuous day count, the level (1 to 10), a spot-test request, a daily check-in, and the Proof Wall of 365 bricks.
+- **Rewards:**
+  - **The Bowl:** each clean result draws a voice note from the person's people.
+  - **Sealed letters** open at days 30, 60, 90, 180, 270 and 365 of the current sober run.
+  - **The Trust Ladder:** freedoms the person negotiated with family.
+  - **Pass it on:** notes sent to people in their first week.
+- **The Seven:** seven people to call, with an alert when contact goes quiet.
+- **Year:** the four phases of the year, plus "known storms" (hard dates) with plans written in advance.
+- **Contract:** stricter terms take effect immediately; looser terms wait 72 hours and the witness is told.
+- **Craving bridge:** a 15-minute guided routine.
+- **Lapse protocol:** safety first, call within the hour, step up care, an honest date reset. Nothing already earned is taken.
+
+**Sample content:** Jordan, their people, the messages, letters and dates.
+
+**Simulated:** test results, which come from demo buttons, and voice notes, which are shown as transcripts.
+
+## Docs
+
+- [`docs/product-design.md`](docs/product-design.md) covers the whole product: thesis, year map, core mechanics, lapse protocol, human layer, links to the other products, MVP scope and risks.
+- [`docs/reward-center.md`](docs/reward-center.md) covers the non-money reward system: the mechanics, level rules, odds, guardrails and how to measure it.
+
+## Planned stack
+
+Expo (React Native) and Supabase, matching Family Bridge v2 and Sober Helpline. Several recovery-member screens can be adapted from Family Bridge v2: daily check-in, medications, meeting logs and finder, drug tests, and the crisis check. Year One stays a separate app and brand, and its data is owned by the person.

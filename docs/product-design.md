@@ -1,0 +1,111 @@
+# Year One: product design
+
+## Thesis
+
+The best one-year outcomes in addiction medicine come from monitored programs for physicians and pilots. These programs combine years of structure, random testing, a case manager, consequences and rewards. Year One offers a voluntary, self-authored version of that structure to anyone, for 365 days, and the person in recovery owns it.
+
+**How it differs from the founder's other products**
+- **Family Bridge:** the family holds the frame, and the person in recovery is a member who sees less.
+- **Sober Helpline:** serves families in crisis.
+- **Year One:** the person owns the app. Family sees only what the person chooses to share, through the Contract.
+
+**North-star metric:** the share of enrolled people who reach 365 continuous days.
+
+**Second metric:** how many people are still in the app at month 12. Most health apps lose most of their users within a month, so retention is the real test.
+
+## 1. The year has a shape
+
+Risk is not spread evenly across the year, so the app isn't either.
+
+| Phase | Days | Main risk | Focus |
+|---|---|---|---|
+| Landing | 1–14 | The gap between discharge and the first appointment; overdose risk from lost tolerance | Every hour of the first two weeks is planned before discharge |
+| Build | 15–90 | The early high fades; sleep, mood and boredom | Routine, the Seven, sleep |
+| Prove | 91–180 | Complacency, and meetings start to drop off | Commitments, service to others |
+| Own | 181–365 | Real life returns: money, relationships, holidays | Rebuilding a life, purpose |
+
+**Known storms.** At intake the person names hard dates. Examples include birthdays, holidays, the anniversary of a death, paydays, court dates, the day they leave sober living, the day insurance ends, and the day of the week they used to start using. A plan for each opens 14 days before the date.
+
+## 2. Core mechanics
+
+1. **The Contract.** Written on a strong day, it sets:
+   - spot-test frequency
+   - who hears about verified results
+   - who the person calls within an hour of a slip
+   - the step up in care after a lapse
+   - what a slip never takes away
+
+   **Stricter terms take effect immediately. Looser terms wait 72 hours, and the witness is told.**
+2. **The reward center.** Non-money rewards: see [reward-center.md](reward-center.md).
+3. **Recovery capital as the real scoreboard.** The person answers the BARC-10 survey weekly, and the result is shown as a house: housing and health are the foundation; work, money and legal status are the walls; people and purpose are the roof. Each weak spot becomes a mission, such as getting a state ID, opening a bank account, clearing a record, or reinstating a license. A peer coach helps.
+4. **The Seven.** Seven people the person will call. The app tracks the last real conversation with each one and suggests one call a day for the first 90 days. When contact with all seven goes quiet, that is flagged as an early warning.
+5. **An early warning system the person owns.** Opt-in signals, analysed on the device only:
+   - sleep falling apart
+   - phone use late at night
+   - being near old using spots or liquor stores
+   - paydays and missed meetings
+   - calls to numbers tagged as part of their "old life"
+
+   Warnings go to the person first. Anyone else hears only what the Contract says they should.
+6. **The Craving Bridge.** A 15-minute guided routine:
+   1. the person's Day One Tape (a message recorded in detox)
+   2. a call to the next person in the Seven
+   3. a message from someone at one year
+   4. something physical: step outside, eat, cold water
+
+   It ends with "Still here?", and outlasted cravings are counted.
+
+## 3. The lapse protocol
+
+The day count is honest and resets. The design goal is to stop a lapse turning into a full relapse.
+
+1. **Safety.** Tolerance has dropped, so overdose risk is high. Remind them about naloxone and not using alone. Show the Never Use Alone line, 911 and 988.
+2. **Call within the hour**, the person named in the Contract.
+3. **Step up care this week**, the step named in the Contract. In production this hands off to ReferralFit.
+4. **A 72-hour plan.**
+
+The message is: "Your date changed. Your year didn't end." Bricks, opened letters, cravings outlasted and notes sent all stay. The level resets to 1 and returns after three clean results. The next sealed letter waits for its milestone again. Ladder rungs pause and return after two clean weeks.
+
+A human recovery check-up every quarter is part of the year (the "recovery management checkup" model).
+
+## 4. The human layer
+
+- **A peer recovery coach for the year:** a quarterly check-up and a weekly text. Because the app handles routine work, one coach can follow roughly 50 to 100 people.
+- **Lighthouse mentoring,** from day 180.
+- **Physical milestone tokens** in the mail, and a one-year ceremony.
+- **Medication counts as recovery when taken as prescribed,** including medications for opioid use disorder and for alcohol. The app warns about prescription refill gaps.
+- **For the first 90 days,** the app helps fill evenings and weekends with planned activities.
+
+## 5. Connections to the other products
+
+- **Starts in treatment.** A treatment center's alumni coordinator enrolls the person before discharge and plans days 1 to 14 with them.
+- **Family Bridge.** The person chooses what is shared with family. Family records Bowl messages and sealed letters from inside Family Bridge, and the Trust Ladder there is the same idea.
+- **ReferralFit.** A lapse that needs a higher level of care becomes a warm referral.
+- **Who pays.** Treatment centers buy seats as their alumni program, in exchange for anonymized one-year outcomes. Employers, employee assistance programs and drug courts are other buyers. The product is not sold as a prescription app.
+
+## 6. MVP
+
+**Version one:**
+- Year map and known storms
+- The Contract with the 72-hour cooling-off
+- The Seven and the daily call
+- Craving Bridge with the Day One Tape
+- Lapse protocol
+- Reward center: Bowl, sealed letters, Trust Ladder, Proof Wall, Pass it on
+- Weekly BARC-10 survey
+
+**Phase 2:**
+- Verified remote testing partner
+- The early warning system
+- A console for coaches
+- Treatment-center enrollment
+- Family Bridge message recording
+
+## 7. Risks and open questions
+
+- **42 CFR Part 2** applies when a treatment program enrolls someone. Settle it in the attorney review covering all of the founder's products.
+- **No money rewards** in version one. A self-funded deposit option is a possible later opt-in, after legal review.
+- **Early warning data never leaves the phone** unless the Contract says it should.
+- **No shame mechanics.** No public rankings of day counts and no comparing streaks.
+- **Crisis numbers** must be verified before launch.
+- **Family messages need coaching** so they carry no guilt.
