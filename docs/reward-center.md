@@ -73,7 +73,8 @@ These numbers are design starting points. They are not research values; tune the
 
 **The Proof Wall's layout:**
 - **Built from the ground up:** day 1 is at the bottom, and each sober day adds one brick.
-- **Milestones in the center:** the bricks for days 30, 60, 90, 180 and 270 are numbered from the start and sit in a center column. Each is the middle brick of a 15-brick row, with the rows between holding the days between.
+- **Same-size bricks:** every regular brick is the same size. Each row is centered and finished with stone corner pieces at both ends, and row lengths alternate so the joints stagger like real brickwork.
+- **Milestones in the center:** the bricks for days 30, 60, 90, 180 and 270 are numbered from the start, a little bigger (twice as wide and slightly taller), and sit in a center column. Each is the middle of a 15-day row.
 - **A capstone:** day 365 spans the whole top row.
 - **After a return to use,** a new wall starts on the new sober date, and every earlier brick becomes its labelled foundation ("Foundation: 41 bricks from before"). Nothing earned comes down.
 
