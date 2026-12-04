@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { AudioNote } from '../components/Audio';
 import { Sheet } from '../components/Overlays';
-import { Btn, Choice, H2, Kicker, Quote, Small } from '../components/ui';
+import { Btn, Check, Choice, H2, Kicker, Quote, Small } from '../components/ui';
 import type { Drawn } from '../domain/types';
-import { reportNote } from '../lib/remote';
+import { blockNoteWriter, reportNote } from '../lib/remote';
 import { useApp } from '../lib/store';
 import { C } from '../lib/theme';
 
@@ -12,11 +12,12 @@ type Reason = 'not-helpful' | 'harmful' | 'contact' | 'other';
 
 /** Anyone who receives a Pass it on note can report it. Three reports hide it until a reviewer looks again. */
 function Report({ id }: { id: string }) {
-  const { toast } = useApp();
+  const { toast, refreshServer } = useApp();
   const [open, setOpen] = useState(false);
+  const [block, setBlock] = useState(true);
   const [why, setWhy] = useState<Reason>('not-helpful');
   const [done, setDone] = useState(false);
-  if (done) return <Small style={{ marginTop: 8 }}>Thanks. A reviewer will look at it.</Small>;
+  if (done) return <Small style={{ marginTop: 8 }}>Thanks. A reviewer will look at it.{block ? " You won't see notes from this writer again." : ''}</Small>;
   if (!open) return <Btn kind="ghost" mini label="Report this note" onPress={() => setOpen(true)} style={{ marginTop: 10, alignSelf: 'flex-start' }} />;
   return (
     <View style={{ marginTop: 8 }}>
@@ -26,8 +27,9 @@ function Report({ id }: { id: string }) {
         value={why}
         onChange={setWhy}
       />
+      <Check label="Stop showing me notes from this writer" value={block} onChange={setBlock} />
       <Btn kind="ind" mini label="Send report" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={async () => {
-        try { await reportNote(id, why); setDone(true); } catch (err) { toast(err instanceof Error ? err.message : "Couldn't send the report."); }
+        try { await reportNote(id, why); if (block) { await blockNoteWriter(id); refreshServer(); } setDone(true); } catch (err) { toast(err instanceof Error ? err.message : "Couldn't send the report."); }
       }} />
     </View>
   );

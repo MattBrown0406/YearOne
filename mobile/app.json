@@ -8,7 +8,14 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.yearone.recovery"
+      "bundleIdentifier": "com.yearone.recovery",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -18,7 +25,8 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.yearone.recovery"
+      "package": "com.yearone.recovery",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -54,6 +62,7 @@
     "experiments": {
       "typedRoutes": false,
       "baseUrl": "/app"
-    }
+    },
+    "extra": {}
   }
 }

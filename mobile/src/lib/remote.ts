@@ -202,6 +202,12 @@ export async function deleteAccount() {
   if (error) throw new Error("Couldn't delete your account. Check your connection and try again.");
 }
 
+/** Never show this person notes from the same writer again. The writer stays anonymous. */
+export async function blockNoteWriter(noteId: string) {
+  const { error } = await supabase.rpc('block_note_writer', { p_note: noteId });
+  if (error) throw new Error("Couldn't do that just now. Try again.");
+}
+
 export async function reportNote(noteId: string, reason: 'not-helpful' | 'harmful' | 'contact' | 'other') {
   const { error } = await supabase.from('community_note_reports').insert({ note_id: noteId, reason });
   if (error && error.code !== '23505') throw new Error("Couldn't send the report. Try again.");

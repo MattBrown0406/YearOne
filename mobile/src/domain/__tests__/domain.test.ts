@@ -333,7 +333,7 @@ describe('merging two phones', () => {
   it('keeps check-ins from both and lets a return to use stand', () => {
     const base = fresh(addDays(T0, -5), T0);
     const a = checkIn(base, T0, pools, rnd).state;
-    const b = update(returnToUse(base, addDays(T0, -1)), (x) => { x.updatedAt = '2000-01-01T00:00:00.000Z'; });
+    const b = { ...returnToUse(base, addDays(T0, -1)), updatedAt: '2000-01-01T00:00:00.000Z' };
     const m = mergeStates(a, b);
     expect(m.soberDate).toBe(T0);
     expect(m.days[addDays(T0, -1)].lapse).toBe(true);
@@ -343,8 +343,8 @@ describe('merging two phones', () => {
   });
   it('unions letters, notes and journal, and keeps the newer plan', () => {
     const base = fresh();
-    const a = update(base, (x) => { x.selfLetters.push({ id: 'u1', d: 30, f: 'me', w: 1, x: 'a' }); x.plan.meet.target = 5; x.updatedAt = '2030-01-01T00:00:00.000Z'; });
-    const b = update(base, (x) => { x.selfLetters.push({ id: 'u2', d: 60, f: 'me', w: 1, x: 'b' }); x.journal.push({ date: T0, day: 1, x: 'j' }); x.updatedAt = '2029-01-01T00:00:00.000Z'; });
+    const a = { ...update(base, (x) => { x.selfLetters.push({ id: 'u1', d: 30, f: 'me', w: 1, x: 'a' }); x.plan.meet.target = 5; }), updatedAt: '2030-01-01T00:00:00.000Z' };
+    const b = { ...update(base, (x) => { x.selfLetters.push({ id: 'u2', d: 60, f: 'me', w: 1, x: 'b' }); x.journal.push({ date: T0, day: 1, x: 'j' }); }), updatedAt: '2029-01-01T00:00:00.000Z' };
     const m = mergeStates(a, b);
     expect(m.selfLetters.map((l) => l.id).sort()).toEqual(['u1', 'u2']);
     expect(m.journal.length).toBe(1);

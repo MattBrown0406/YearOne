@@ -46,6 +46,9 @@ another member is screened by software and then by a person, and can be reported
   - Something else.
 - Three reports from different people hide an approved note at once. It returns to the queue for a second look.
 
+**4. Blocking** (`block_note_writer(note_id)`): when reporting, a person can also stop seeing notes from that
+writer. The writer stays anonymous. The block is stored on the server and the feed leaves their notes out.
+
 **Still to build:** a reviewer screen. Until then, moderators use the two functions above from the
 Supabase dashboard, signed in as themselves. The team should also review the flag word lists regularly.
 
