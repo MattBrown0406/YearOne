@@ -94,15 +94,17 @@ p{margin:6px 0}
 .dots{display:grid;grid-template-columns:repeat(5,10px);gap:5px;justify-content:end;margin-top:8px}
 .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}
 .dots i.on{background:var(--coral)}
-.wall{display:grid;gap:3px;margin-top:10px}
-.footing{height:8px;border-radius:2px;margin-top:2px;background:repeating-linear-gradient(90deg,var(--soft) 0 10px,color-mix(in srgb,var(--soft) 70%,var(--paper)) 10px 20px)}
-.wr{display:flex;gap:3px;--bw:calc((100% - 39px) / 14)}
-.wr i{width:var(--bw);height:15px;border-radius:2px;flex:none}
+.wall{display:grid;gap:2px;margin-top:10px}
+.footing{min-height:7px;border-radius:2px;margin-top:2px;font-size:13px;font-weight:600;text-align:center;background:repeating-linear-gradient(90deg,var(--soft) 0 10px,color-mix(in srgb,var(--soft) 70%,var(--paper)) 10px 20px)}
+.footing.has{background:var(--soft);color:var(--paper);padding:3px 8px}
+.wr{display:flex;gap:2px}
+.wr i{flex:1 1 0;height:12px;border-radius:2px}
+.wr.cap i{height:16px;font-size:11px}
 .wr i.mk,.wr i.ms{display:grid;place-items:center;font:800 10px/1 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;letter-spacing:-.02em;overflow:hidden}
 .wr i.mk{color:var(--bronze);box-shadow:inset 0 0 0 1.5px var(--bronze)}
 .wr i.mk.fu{background:color-mix(in srgb,var(--bronze) 10%,var(--paper))}
 .wr i.ms{color:#1b0c06}
-.wr i.h{width:calc((var(--bw) - 3px) / 2);background:var(--line)}
+.wr i.h{flex:.5 1 0;background:var(--line)}
 .wr i.fu{box-shadow:inset 0 0 0 1px var(--line)}
 .wr i.no{background:var(--mist);box-shadow:inset 0 0 0 1px var(--line)}
 .wr i.in{background:color-mix(in srgb,var(--coral) 42%,var(--paper))}
@@ -628,16 +630,24 @@ const letterReady=()=>allLetters().find(l=>!S.opened[l.id]&&days()>=l.d);
 const nextLetter=()=>allLetters().find(l=>!S.opened[l.id]);
 const proof=skip=>{let n=0;const t=ti();for(let i=0;i<=Math.min(t,364);i++){const d=S.days[i];if(i!==skip&&d&&!d.lapse&&(d.in||d.t==='neg'))n++}return n};
 
+// Rows of the wall, bottom to top, as day numbers of the current run. Each milestone (30, 60, 90, 180, 270)
+// is the middle brick of a 15-brick row, rows in between hold the days in between, and day 365 is the capstone.
+function wallRows(){if(wallRows.c)return wallRows.c;const rows=[];let d=1;
+  const add=n=>{rows.push(Array.from({length:n},(_,i)=>d+i));d+=n};
+  const fill=N=>{if(N<=0)return;const r=Math.max(1,Math.round(N/14)),base=Math.floor(N/r),extra=N%r;for(let i=0;i<r;i++)add(base+(i<extra?1:0))};
+  let prev=0;for(const m of [30,60,90,180,270]){fill(m-8-prev);add(15);prev=m+7}
+  fill(364-prev);rows.push([365]);return wallRows.c=rows}
+const laid=d=>d&&!d.lapse&&(d.in||d.t==='neg');
+const runBricks=()=>{let n=0;const t=ti();for(let i=S.soberIdx;i<=t;i++)if(laid(S.days[i]))n++;return n};
 function wall(){
-  // Built from the ground up: day 1 is the bottom-left brick, and each row of 14 (or 13 plus two half bricks) stacks on the one below.
-  const t=ti(),mb={},up={};(S.medals||[]).forEach(x=>{const M=MEDALS.find(q=>q.m===x.m);if(M)mb[x.i]=M});
-  // Milestones still ahead in this run are numbered and outlined before they're earned.
-  MEDALS.forEach(M=>{const i=S.soberIdx+M.m-1;if(i<365&&!mb[i]&&!(S.cel||{})[M.m+'@'+S.soberIdx])up[i]=M});const rows=[];let h='',n=0,row=0;
-  while(n<365){const odd=row%2,full=odd?13:14;h='<div class="wr">'+(odd?'<i class="h"></i>':'');
-    for(let k=0;k<full&&n<365;k++,n++){const d=S.days[n]||{};let c=n>t?'fu':d.lapse?'lp':d.t==='neg'?'ts':d.in?'in':n===t?'':'no';if(n===t)c+=' td';const M=mb[n],U=up[n];if(M)c+=' ms';else if(U)c+=' mk';
-      h+=`<i class="${c}" title="${fmt(dateOf(n))}${M?' · '+M.n+', '+M.lbl:U?' · milestone ahead: '+U.lbl:''}"${M?` style="background:linear-gradient(135deg,${M.a},${M.b})"`:''}>${M?M.m:U?U.m:''}</i>`}
-    h+=(odd?'<i class="h"></i>':'')+'</div>';rows.push(h);row++}
-  return `<div class="wall" role="img" aria-label="Proof wall, built from the ground up: ${proof()} of 365 bricks laid">${rows.reverse().join('')}<div class="footing"></div></div>`;
+  const t=ti(),run=S.soberIdx,cel=S.cel||{},out=[];
+  wallRows().forEach((r,ri)=>{const cap=r.length===1,off=!cap&&ri%2===1;let h=`<div class="wr${cap?' cap':''}">`+(off?'<i class="h"></i>':'');
+    r.forEach(k=>{const idx=run+k-1,d=S.days[idx]||{},M=MEDALS.find(x=>x.m===k),got=M&&cel[k+'@'+run];
+      let c=idx>t?'fu':d.lapse?'lp':d.t==='neg'?'ts':d.in?'in':idx===t?'':'no';if(idx===t)c+=' td';if(M)c+=got?' ms':' mk';
+      h+=`<i class="${c}" title="Day ${k} · ${fmt(dateOf(idx))}${M?(got?' · '+M.n+', '+M.lbl:' · milestone ahead: '+M.lbl):''}"${got?` style="background:linear-gradient(135deg,${M.a},${M.b})"`:''}>${M?k:''}</i>`});
+    out.push(h+(off?'<i class="h"></i>':'')+'</div>')});
+  let e=0;for(let i=0;i<run&&i<=t;i++)if(laid(S.days[i]))e++;
+  return `<div class="wall" role="img" aria-label="Proof wall, built from the ground up: ${runBricks()} bricks in this wall${e?', on a foundation of '+e+' earlier bricks':''}">${out.reverse().join('')}<div class="footing${e?' has':''}">${e?`Foundation: ${pl(e,'brick')} from before`:''}</div></div>`;
 }
 function levelBlock(){
   let dots='';for(let k=1;k<=10;k++)dots+=`<i class="${k<=S.level?'on':''}"></i>`;
@@ -661,7 +671,7 @@ function vToday(){
   if(S.testing&&S.testing.on&&S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Verified test today</h3><p class="muted small">Observed saliva test through your testing partner, any time before 2 pm. Positives are confirmed by a lab.</p><button class="btn ind" data-act="test" data-v="neg">Start observed test</button></div>`;
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
-  h+=`<h2>Proof wall</h2><p class="muted small">Built from the ground up, one brick a day. ${pl(proof(),'brick')} laid this year, and none of them ever come down.</p>${wall()}
+  h+=`<h2>Proof wall</h2><p class="muted small">Built from the ground up, one brick a day. ${pl(runBricks(),'brick')} so far, and none of them ever come down.</p>${wall()}
   <div class="key">${S.testing&&S.testing.on?'<span style="--c:var(--coral)">Clean test</span>':''}<span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:linear-gradient(135deg,#ffe08a,#bf870f)">Milestone earned</span><span style="--c:color-mix(in srgb,var(--bronze) 25%,var(--paper))">Milestone ahead</span><span style="--c:var(--ink)">Return to use</span><span style="--c:var(--line)">Ahead</span></div>
   <h2>Milestones</h2><p class="muted small">Each one turns its brick a new color for good. Tap one you've earned to celebrate again.</p>
   <div class="medals">${MEDALS.map(M=>{const got=!!(S.cel||{})[M.m+'@'+S.soberIdx],before=!got&&(S.medals||[]).some(x=>x.m===M.m);return `<button class="${got||before?'got':'no'}" data-act="${got||before?'celebrate':'nomedal'}" data-v="${M.m}" aria-label="${M.n}, ${M.lbl}${got?', earned':before?', earned before':', in '+pl(M.m-ds,'day')}">${medalSvg(M)}<span>${M.lbl}</span></button>`}).join('')}</div>`;

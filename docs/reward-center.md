@@ -71,6 +71,12 @@ These numbers are design starting points. They are not research values; tune the
 - The medal strip on Today shows what's earned in the current run; a medal can be tapped to celebrate it again.
 - After a return to use, earlier milestone bricks keep their color, and the medals show as "earned before".
 
+**The Proof Wall's layout:**
+- **Built from the ground up:** day 1 is at the bottom, and each sober day adds one brick.
+- **Milestones in the center:** the bricks for days 30, 60, 90, 180 and 270 are numbered from the start and sit in a center column. Each is the middle brick of a 15-brick row, with the rows between holding the days between.
+- **A capstone:** day 365 spans the whole top row.
+- **After a return to use,** a new wall starts on the new sober date, and every earlier brick becomes its labelled foundation ("Foundation: 41 bricks from before"). Nothing earned comes down.
+
 **The Proof Wall** runs through all four: one brick for every sober day, never removed. The continuous count stays honest and resets after a slip; the wall keeps the record of what the person has already proven.
 
 ## Guardrails
