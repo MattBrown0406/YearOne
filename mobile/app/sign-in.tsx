@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn, Field, LinkBtn, Small } from '../src/components/ui';
 import { supabase } from '../src/lib/supabase';
@@ -38,6 +38,7 @@ export default function SignIn() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 22, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+            <Image source={require('../assets/icon.png')} style={{ width: 88, height: 88, borderRadius: 22, marginBottom: 16 }} accessibilityIgnoresInvertColors />
             <Text style={{ fontFamily: F.heavy, fontSize: 40, color: '#fff', letterSpacing: -1 }} accessibilityRole="header">Year One</Text>
             <Text style={{ fontFamily: F.regular, fontSize: 17, lineHeight: 25, color: C.heroSub, marginTop: 6 }}>
               One brick a day, built toward a year of continuous sobriety. Your app, your data, your pace.

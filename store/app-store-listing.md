@@ -1,8 +1,7 @@
 # App Store listing: Year One: Addiction Recovery
 
 Everything App Store Connect asks for, ready to paste. Character limits were checked by script.
-Screenshots are in `store/screenshots/` (iPhone 6.9-inch display, 1290 × 2796). The app icon is `brand/icon-1024.png`,
-or the photo icon you choose from `brand/photo/`.
+Screenshots are in `store/screenshots/` (iPhone 6.9-inch display, 1290 × 2796). The app icon is `brand/icon-1024.png`: the brick arch with the gold keystone, cropped from `brand/logo-full.png`.
 
 ## 1. Create the app record (in your account)
 App Store Connect → Apps → **+** → New App:
