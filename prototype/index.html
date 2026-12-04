@@ -14,7 +14,7 @@
    COLOUR indigo night field, white paper, coral for proven days, bronze for seals and rare messages
    TYPE Plus Jakarta Sans 800 for counts + Plus Jakarta Sans; Newsreader italic for words from people
    LAYOUT laptop: phone-sized app left, how-it-works panel right on the indigo field; phone: app full width, panel below */
-:root{color-scheme:light dark;--field:light-dark(#23265c,#0c0d24);--paper:light-dark(#ffffff,#14152f);--ink:light-dark(#17183d,#eeeefe);--soft:light-dark(#575a7e,#aeb0d6);--mist:light-dark(#f2f1fa,#1e2045);--line:light-dark(#e0dff0,#30325f);--glass:light-dark(#e3e8ff,#252c66);--coral:#ff6a4d;--coralink:light-dark(#c8401f,#ff8f77);--bronze:light-dark(#a8691f,#e3a457);--sky:light-dark(#aebdff,#5361b8);--indigo:#2a2d72}
+:root{color-scheme:light dark;--field:light-dark(#23265c,#0c0d24);--paper:light-dark(#ffffff,#14152f);--ink:light-dark(#17183d,#eeeefe);--soft:light-dark(#575a7e,#aeb0d6);--mist:light-dark(#f2f1fa,#1e2045);--line:light-dark(#e0dff0,#30325f);--glass:light-dark(#e3e8ff,#252c66);--coral:#ff6a4d;--coralink:light-dark(#c8401f,#ff8f77);--bronze:light-dark(#8f5716,#e3a457);--sealink:light-dark(#fff,#1b0c06);--sky:light-dark(#aebdff,#5361b8);--indigo:#2a2d72}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -39,7 +39,8 @@ p{margin:6px 0}
 .btn.ind{background:var(--indigo);color:#fff}
 .btn.ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+:focus-visible{outline:3px solid var(--coralink);outline-offset:2px}
+.panel :focus-visible{outline-color:#fff}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .card{background:var(--mist);border-radius:18px;padding:14px 16px;margin-top:12px}
 .card h3{margin:0 0 4px;font-size:17px}
@@ -79,7 +80,7 @@ p{margin:6px 0}
 .envs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .env{background:var(--mist);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;min-height:168px}
 .env svg{width:100%;height:46px}
-.env .seal{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;background:var(--bronze);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 0 0 3px var(--mist)}
+.env .seal{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:46px;height:46px;border-radius:50%;background:var(--bronze);color:var(--sealink);display:grid;place-items:center;font-weight:800;font-size:14px;box-shadow:0 0 0 3px var(--mist)}
 .env.open .seal{background:var(--line);color:var(--soft)}
 .env .btn{margin-top:auto;padding:8px 10px;min-height:40px;font-size:14px}
 .lad{border-left:5px solid var(--line);border-right:5px solid var(--line);padding:0 14px;margin-top:12px}
@@ -92,10 +93,10 @@ p{margin:6px 0}
 .st{font-size:13px;color:var(--soft);white-space:nowrap}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--coral)}
-textarea,input[type=text],input[type=date],select{width:100%;font:16px/1.4 inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+textarea,input[type=text],input[type=date],select{width:100%;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:12px;border:1.5px solid var(--soft);background:var(--paper);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chips button{border:0;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.chips button{border:0;background:var(--paper);box-shadow:inset 0 0 0 1px var(--soft);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
 .phase{display:flex;height:44px;margin-top:16px;position:relative}
 .phase div:first-child{border-radius:12px 0 0 12px}
 .phase div:nth-child(4){border-radius:0 12px 12px 0}
@@ -155,9 +156,9 @@ textarea{min-height:84px;resize:vertical}
 <div class="wrap">
   <div class="frame" id="frame">
     <div class="sb"><span id="clock">9:41</span><span>Year One</span></div>
-    <main class="scr" id="scr" aria-live="polite"></main>
+    <main class="scr" id="scr" tabindex="-1"></main>
     <nav class="tabs" id="tabs" aria-label="Sections"></nav>
-    <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+    <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div></div>
     <div class="toast" id="toast" role="status"></div>
   </div>
   <aside class="panel">
@@ -185,7 +186,7 @@ textarea{min-height:84px;resize:vertical}
     <div class="ctr">
       <button class="btn" data-act="adv" data-v="1">Next day</button>
       <button class="btn" data-act="adv" data-v="7">Skip a good week</button>
-      <button class="btn" data-act="adv" data-v="18">Skip to day 60</button>
+      <button class="btn" data-act="adv" data-v="letter" id="skipl">Skip to next letter</button>
       <button class="btn" data-act="reset">Reset demo</button>
     </div>
     <p class="note">Jordan, their people, messages, letters and dates are sample content. Progress stays in this browser only. In production: Expo and Supabase, family records messages from Family Bridge, and a lapse hands off to ReferralFit.</p>
@@ -193,7 +194,7 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v1';
+const DAY=864e5, KEY='year-one-proto-v2';
 const MSG=[
 ['m1','Dave','sponsor','s',14,"Another one in the books. Call me tonight if you want to, or don't. Either way, I'm proud of you."],
 ['m2','Renee','peer coach','s',9,"Clean result logged. That's a fact nobody gets to take from you."],
@@ -241,7 +242,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const parseYMD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-let S=null, tab='today', tmr=null, lapseStep=0, lapseWhy='';
+let S=null, tab='today', tmr=null, lapseStep=0, lapseWhy='', lapseRecorded=false;
 const ti=()=>Math.round((today0()-parseYMD(S.start))/DAY)+S.offset;
 const dateOf=i=>{const d=parseYMD(S.start);d.setDate(d.getDate()+i);return d};
 const fmt=(d,y)=>d.toLocaleDateString('en-US',y?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'});
@@ -257,7 +258,7 @@ function applyTest(i,res){
 }
 function seed(){
   const s0=today0();s0.setDate(s0.getDate()-41);
-  S={start:ymd(s0),offset:0,soberIdx:0,level:1,prior:0,run:0,days:{},draws:[],heard:{},opened:{l30:30},earned:{},cravings:23,asked:false,callDraw:-1,testDue:true,pending:null,lapses:[],
+  S={start:ymd(s0),offset:0,soberIdx:0,level:1,prior:0,run:0,days:{},draws:[],heard:{},opened:{l30:30},earned:{},cravings:23,asked:false,callDraw:-1,testDue:true,dueDay:41,pend:{},lapses:[],
     sent:[{m:7,run:0,x:"Week one is the hardest thing I've ever done and I'm still here."},{m:14,run:0,x:'Two weeks. The fog lifts a little at a time.'},{m:30,run:0,x:"Thirty days. You don't have to believe it'll work yet. Just don't leave."}],
     seven:[['Dave','sponsor',40],['Renee','peer coach',38],['Mom','family',39],['Kayla','sister',37],['Marcus','home group',35],['Tomás','from treatment',32],['Jess','housemate',41]].map(([n,r,l])=>({n,r,l})),
     contract:{tests:3,share:'milestones',call:'Dave'},
@@ -267,7 +268,7 @@ function seed(){
   ['m5','m8','m12'].forEach(id=>S.heard[id]=1);
   const t=41, xmas=new Date(today0().getFullYear(),11,25);if(xmas<today0())xmas.setFullYear(xmas.getFullYear()+1);
   const toIdx=d=>Math.round((d-parseYMD(S.start))/DAY);
-  const nye=new Date(xmas.getFullYear(),11,31);
+  const nye=new Date(today0().getFullYear(),11,31);if(nye<today0())nye.setFullYear(nye.getFullYear()+1);
   S.storms=[
     {id:'s1',n:'Payday',i:t+2,p:'Rent and phone paid by autopay first. Kayla holds the rest of my cash until Monday. Dinner with Jess, not a bar.'},
     {id:'s2',n:"Mom's birthday",i:t+12,p:''},
@@ -278,11 +279,15 @@ function seed(){
   sync();
 }
 function sync(){const ds=days();RUNGS.forEach(r=>{if(ds>=r.d)S.earned[r.id]=1})}
+function catchUp(){const t=ti();if(S.dueDay!==t){S.dueDay=t;S.testDue=Math.random()<S.contract.tests/7}
+  for(const k of Object.keys(S.pend)){const p=S.pend[k];if(t>=p.at){S.contract[k]=p.v;delete S.pend[k];toast('A Contract change took effect: '+p.label)}}sync()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}}
 function odds(){const L=S.level,b=3+L*1.5,m=20+L*2.5;return{b,m,s:100-b-m}}
+function oddsR(){const o=odds(),b=Math.round(o.b),m=Math.round(o.m);return{b,m,s:100-b-m}}
+function refill(){if(unheard().length<8){MSG.filter(m=>S.heard[m.id]).sort(()=>Math.random()-.5).slice(0,4).forEach(m=>delete S.heard[m.id]);S.asked=false;return true}return false}
 function pickTier(){const o=odds(),r=Math.random()*100;return r<o.b?'b':r<o.b+o.m?'m':'s'}
-function drawMsg(tier){let pool=MSG.filter(m=>m.t===tier&&!S.heard[m.id]);if(!pool.length)pool=MSG.filter(m=>m.t===tier);const m=pool[Math.floor(Math.random()*pool.length)];S.heard[m.id]=1;S.draws.unshift({id:m.id,i:ti()});return m}
+function drawMsg(tier){let pool=MSG.filter(m=>m.t===tier&&!S.heard[m.id]);if(!pool.length)pool=MSG.filter(m=>m.t===tier);const m=pool[Math.floor(Math.random()*pool.length)];S.heard[m.id]=1;S.draws.unshift({id:m.id,i:ti()});S.draws.length=Math.min(S.draws.length,60);refill();return m}
 function unheard(){return MSG.filter(m=>!S.heard[m.id])}
 function rng(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
 function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h}
@@ -291,7 +296,7 @@ const sevenNext=()=>[...S.seven].sort((a,b)=>a.l-b.l)[0];
 const fwdPending=()=>{const ds=days();const ms=FWD.filter(m=>m<=ds);const m=ms[ms.length-1];return m&&!S.sent.some(x=>x.m===m&&x.run===S.soberIdx)?m:0};
 const letterReady=()=>LET.find(l=>!S.opened[l.id]&&days()>=l.d);
 const nextLetter=()=>LET.find(l=>!S.opened[l.id]);
-const proof=()=>{let n=0;const t=ti();for(let i=0;i<=t;i++){const d=S.days[i];if(d&&!d.lapse&&(d.in||d.t==='neg'))n++}return n};
+const proof=skip=>{let n=0;const t=ti();for(let i=0;i<=Math.min(t,364);i++){const d=S.days[i];if(i!==skip&&d&&!d.lapse&&(d.in||d.t==='neg'))n++}return n};
 
 function wall(){
   const t=ti();let h='',n=0,row=0;
@@ -312,15 +317,15 @@ function vToday(){
   const who=sevenNext();
   let h=`<h1 class="t">Hi, Jordan</h1><p class="muted small">${fmt(dateOf(t))}${S.offset?' · demo time':''}</p>
   <section class="hero"><div><div class="big">${ds}</div><div style="font-weight:600">${ds===0?'Your new date starts tomorrow':pl(ds,'day').replace(/^\d+ /,'')+' continuous'}</div>
-  <div class="sub">${ds?'Since '+fmt(dateOf(S.soberIdx),1):'Bricks and letters you earned are still yours'}<br>365 continuous on ${fmt(dateOf(Math.max(S.soberIdx,t)+364-(ds?ds-1:0)),1)}</div></div>${levelBlock()}</section>
+  <div class="sub">${ds?'Since '+fmt(dateOf(S.soberIdx),1):'Bricks and letters you earned are still yours'}<br>${ds>=365?'Year One reached on '+fmt(dateOf(S.soberIdx+364),1):'365 continuous on '+fmt(dateOf(S.soberIdx+364),1)}</div></div>${levelBlock()}</section>
   <div class="row2"><button class="btn pri" data-act="crave">Riding a craving</button><button class="btn ghost" data-act="slip">I slipped</button></div>`;
   if(S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Spot test requested</h3><p class="muted small">Breath test, any time before 7 pm. A clean result draws from the Bowl.</p><button class="btn ind" data-act="test" data-v="neg">Take breath test</button></div>`;
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
-  h+=`<h2>Proof wall</h2><p class="muted small">${pl(proof(),'brick')} laid. Bricks never come down, even after a slip.</p>${wall()}
+  h+=`<h2>Proof wall</h2><p class="muted small">${pl(proof(),'brick')} laid this year. Bricks never come down, even after a slip.</p>${wall()}
   <div class="key"><span style="--c:var(--coral)">Clean test</span><span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:var(--ink)">Slip</span><span style="--c:var(--line)">Ahead</span></div>`;
   if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="muted small">Send one line to someone in their first week.</p><button class="btn ind" data-act="go" data-v="forward">Write it</button></div>`;
-  if(storm)h+=`<div class="card"><h3>${esc(storm.n)} in ${pl(storm.i-t,'day')}</h3><p class="muted small">No plan written yet. Write it while it's calm.</p><button class="btn ind" data-act="go" data-v="year">Plan for it</button></div>`;
+  if(storm)h+=`<div class="card"><h3>${esc(storm.n)} ${storm.i===t?'is today':'in '+pl(storm.i-t,'day')}</h3><p class="muted small">No plan written yet. Write it while it's calm.</p><button class="btn ind" data-act="go" data-v="year">Plan for it</button></div>`;
   h+=`
   <div class="row2"><div class="card" style="margin:0"><div class="big" style="font-size:40px">${S.cravings}</div><div class="small muted">cravings outlasted</div></div>
   <div class="card" style="margin:0"><div class="small muted">Today's call</div><div style="font-weight:800;font-size:20px">${esc(who.n)}</div><div class="small muted">${ago(t-who.l)}</div></div></div>`;
@@ -331,7 +336,7 @@ function bowlSvg(){
   const u=unheard(),r=rng(99);let slips='';
   u.forEach((m,k)=>{const y=104+r()*68,half=104*Math.sqrt(Math.max(.05,1-((y-70)/122)**2)),x=160+(r()*2-1)*(half-22),a=(r()*80-40).toFixed(0);
     slips+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a})"><rect x="-15" y="-7" width="30" height="14" rx="2" fill="${TIER[m.t][1]}"/><path d="M-2 -7v14" stroke="var(--paper)" stroke-opacity=".5"/></g>`});
-  return `<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Glass bowl holding ${u.length} unheard messages">
+  return `<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Glass bowl holding ${pl(u.length,'unheard message')}">
   <ellipse cx="160" cy="199" rx="112" ry="8" fill="var(--line)"/><ellipse cx="160" cy="70" rx="122" ry="18" fill="var(--glass)"/>${slips}
   <path d="M38 70Q38 192 160 192Q282 192 282 70Q282 88 160 88Q38 88 38 70Z" fill="var(--glass)" fill-opacity=".45"/>
   <ellipse cx="160" cy="70" rx="122" ry="18" fill="none" stroke="var(--soft)" stroke-width="2"/>
@@ -342,10 +347,10 @@ function vRewards(){
   const sub=S.sub||'bowl',seg=[['bowl','Bowl'],['letters','Letters'],['ladder','Ladder'],['forward','Pass it on']].map(([k,l])=>`<button data-act="sub" data-v="${k}" aria-pressed="${sub===k}">${l}</button>`).join('');
   let h=`<h1 class="t">Rewards</h1><p class="muted small">Earned with verified sober days. Nothing here can be bought.</p><div class="seg">${seg}</div>`;
   const t=ti(),ds=days();
-  if(sub==='bowl'){const u=unheard(),o=odds(),ppl=new Set(u.map(m=>m.f)).size;
+  if(sub==='bowl'){const u=unheard(),o=oddsR(),ppl=new Set(u.map(m=>m.f)).size;
     h+=`<div class="fig">${bowlSvg()}</div><p><b>${pl(u.length,'message')} waiting</b> from ${ppl===1?'1 person':ppl+' people'}. Each clean result draws one.</p>
     <div class="key">${Object.values(TIER).map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join('')}</div>
-    <p class="small muted" style="margin-top:8px">At level ${S.level}: rare ${o.b.toFixed(0)}%, longer ${o.m.toFixed(0)}%, short ${o.s.toFixed(0)}%.</p>
+    <p class="small muted" style="margin-top:8px">At level ${S.level}: rare ${o.b}%, longer ${o.m}%, short ${o.s}%.</p>
     <button class="btn ghost" data-act="ask" ${S.asked?'disabled':''} style="margin-top:8px">${S.asked?'Your people were asked to record more':'Ask my people to record more'}</button>
     <h2>Recent draws</h2><ul class="list">${S.draws.slice(0,8).map(d=>{const m=msg(d.id);return `<li><span class="tag" style="--c:${TIER[m.t][1]}"></span><div><b>${esc(m.f)}</b> <span class="muted small">${fmt(dateOf(d.i))}</span><div class="small muted">${esc(m.x.slice(0,64))}${m.x.length>64?'…':''}</div></div><button class="btn ghost" data-act="replay" data-v="${m.id}">Hear</button></li>`}).join('')}</ul>`}
   if(sub==='letters'){h+=`<p class="small muted" style="margin-top:12px">Written at the start, sealed, and opened only on a verified milestone of your current run. Once opened, a letter is yours for good.</p><div class="envs">${LET.map(l=>{const o=S.opened[l.id],ready=!o&&ds>=l.d;
@@ -363,7 +368,7 @@ function vRewards(){
 }
 function vPeople(){const t=ti(),who=sevenNext();
   return `<h1 class="t">The Seven</h1><p class="muted small">Seven people you'll call. Practise on good days so the phone isn't a thousand pounds on a bad one.</p>
-  <div class="card"><div class="small muted">Today's call</div><h3 style="font-size:22px">${esc(who.n)}</h3><p class="small muted">${ago(t-who.l)} since you really talked.</p><button class="btn pri" data-act="call" data-v="${esc(who.n)}">I called ${esc(who.n)}</button></div>
+  <div class="card"><div class="small muted">Today's call</div><h3 style="font-size:22px">${esc(who.n)}</h3><p class="small muted">Last real talk: ${ago(t-who.l).toLowerCase()}</p><button class="btn pri" data-act="call" data-v="${esc(who.n)}">I called ${esc(who.n)}</button></div>
   <ul class="list">${[...S.seven].sort((a,b)=>a.l-b.l).map(p=>{const g=t-p.l;return `<li><div><b>${esc(p.n)}</b> <span class="muted small">${esc(p.r)}</span><div class="small ${g>7?'':'muted'}" style="${g>7?'color:var(--coralink);font-weight:600':''}">${g>7?'Quiet for '+pl(g,'day'):ago(g)}</div></div><button class="btn ghost" data-act="call" data-v="${esc(p.n)}">Log call</button></li>`}).join('')}</ul>
   <p class="small muted" style="margin-top:12px">Going quiet with all seven for a week is an early warning sign. Year One notices before you do.</p>`}
 function vYear(){const t=ti(),ds=Math.min(365,days());
@@ -379,12 +384,12 @@ function vYear(){const t=ti(),ds=Math.min(365,days());
     ${S.edit===s.id?`<textarea id="pl-${s.id}" aria-label="Plan for ${esc(s.n)}">${esc(s.p)}</textarea><div class="row2"><button class="btn pri" data-act="saveplan" data-v="${s.id}">Save plan</button><button class="btn ghost" data-act="editplan" data-v="">Cancel</button></div>`
     :`${has?`<p class="small">${esc(s.p)}</p>`:''}<button class="btn ghost" data-act="editplan" data-v="${s.id}" style="margin-top:6px">${has?'Edit plan':'Write the plan'}</button>`}</div>`}).join('')}
   <div class="card"><h3>Add a storm</h3><label class="small muted" for="sn">What is it?</label><input type="text" id="sn" placeholder="Anniversary, payday, a visit"><label class="small muted" for="sd" style="display:block;margin-top:8px">When?</label><input type="date" id="sd"><button class="btn ind" data-act="addstorm">Add to my year</button></div>`}
-function vContract(){const c=S.contract,p=S.pending;
+function vContract(){const c=S.contract,p=S.pend;
   const share={every:'Every result',milestones:'Milestones only',none:'Nothing'};
   return `<h1 class="t">The Contract</h1><p class="muted small">Written by you on day 3, when you were clear. Tightening takes effect now. Loosening waits 72 hours and your witness is told.</p>
-  ${p?`<div class="card" style="box-shadow:inset 0 0 0 2px var(--bronze)"><h3>Change waiting</h3><p class="small">${esc(p.label)}. Takes effect ${fmt(dateOf(p.at))}. Renee has been told.</p><button class="btn ghost" data-act="cancelp">Keep it as it was</button></div>`:''}
+  ${Object.entries(p).map(([k,x])=>`<div class="card" style="box-shadow:inset 0 0 0 2px var(--bronze)"><h3>Change waiting</h3><p class="small">${esc(x.label)}. Takes effect ${fmt(dateOf(x.at))}. Renee has been told.</p><button class="btn ghost" data-act="cancelp" data-v="${k}">Keep it as it was</button></div>`).join('')}
   <div class="doc">
-    <div class="term"><b>Spot tests</b><div class="small muted">Random, by breath or observed saliva.</div><div class="ctl"><div class="step"><button class="btn ghost" data-act="tests" data-v="-1" aria-label="Fewer tests">−</button><b>${c.tests}</b><button class="btn ghost" data-act="tests" data-v="1" aria-label="More tests">+</button></div><span>a week</span></div></div>
+    <div class="term"><b>Spot tests</b><div class="small muted">Random, by breath or observed saliva.</div><div class="ctl"><div class="step"><button class="btn ghost" data-act="tests" data-v="-1" aria-label="Fewer tests">−</button><b>${p.tests?p.tests.v:c.tests}</b><button class="btn ghost" data-act="tests" data-v="1" aria-label="More tests">+</button></div><span>a week${p.tests?` <span class="st">from ${fmt(dateOf(p.tests.at))}, now ${c.tests}</span>`:''}</span></div></div>
     <div class="term"><b>Who hears about verified results</b><div class="small muted">Mom and Kayla.</div><div class="ctl"><select id="share" aria-label="What family hears">${Object.entries(share).map(([k,v])=>`<option value="${k}" ${c.share===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
     <div class="term"><b>Within an hour of a slip, I call</b><div class="ctl"><select id="callw" aria-label="Who you call after a slip">${S.seven.map(p=>`<option ${c.call===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div></div>
     <div class="term"><b>After a slip, I step up care</b><p class="small">IOP three evenings a week for four weeks, booked by Renee the same week.</p></div>
@@ -392,19 +397,29 @@ function vContract(){const c=S.contract,p=S.pending;
     <div class="term"><div class="sig">Jordan</div><div class="small muted">Signed day 3 · Witness: Renee, peer coach</div></div>
   </div>`}
 
+let opener=null;
+const keyOf=el=>el&&el.dataset&&el.dataset.act?{a:el.dataset.act,v:el.dataset.v}:null;
+function refocus(k){if(!k)return;const sel=`[data-act="${CSS.escape(k.a)}"]`+(k.v!==undefined?`[data-v="${CSS.escape(k.v)}"]`:'');const el=document.querySelector(sel);if(el&&!el.closest('[inert]'))el.focus({preventScroll:true})}
 function render(){
+  catchUp();
+  const ae=document.activeElement,fk=(ae&&(ae.closest('#scr')||ae.closest('#tabs')))?keyOf(ae):null;
   const same=render.last===tab,sc=$('#scr').scrollTop;
   $('#scr').innerHTML=({today:vToday,rewards:vRewards,people:vPeople,year:vYear,contract:vContract}[tab]||vToday)();
   if(same)$('#scr').scrollTop=sc;else{$('#scr').scrollTop=0;if(render.last&&innerWidth<900)scrollTo(0,0)}
   render.last=tab;
   $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
-  const o=odds();$('#oddsh').textContent='Bowl odds at level '+S.level;
-  $('#odds').innerHTML=[['Rare',o.b,'var(--bronze)'],['Longer',o.m,'var(--coral)'],['Short',o.s,'var(--sky)']].map(([n,v,c])=>`<span>${n}</span><div class="b"><i style="width:${v}%;background:${c}"></i></div><span>${v.toFixed(0)}%</span>`).join('');
-  $('#live').textContent=`Day ${days()} continuous · ${pl(S.run,'clean result')} in a row`+(S.prior?` · level ${S.prior} returns after ${pl(3-S.run,'more')}`:'');
+  const o=oddsR();$('#oddsh').textContent='Bowl odds at level '+S.level;
+  $('#odds').innerHTML=[['Rare',o.b,'var(--bronze)'],['Longer',o.m,'var(--coral)'],['Short',o.s,'var(--sky)']].map(([n,v,c])=>`<span>${n}</span><div class="b"><i style="width:${v}%;background:${c}"></i></div><span>${v}%</span>`).join('');
+  $('#live').textContent=`Day ${days()} continuous · ${pl(S.run,'clean result')} in a row`+(S.prior?` · level ${S.prior} returns after ${pl(3-S.run,'more clean result')}`:'');
+  const nx=LET.find(l=>l.d>days()),sk=$('#skipl');sk.disabled=!nx;sk.textContent=nx?`Skip to day ${nx.d} (next letter)`:'All letters reached';
+  if(fk)refocus(fk);
   save();
 }
-function sheet(h){$('#sheet').innerHTML=`<button class="btn ghost x" data-act="close" aria-label="Close">Close</button>`+h;$('#ov').classList.add('on');$('#sheet').scrollTop=0;setTimeout(()=>$('#sheet .x').focus(),30)}
-function closeSheet(){$('#ov').classList.remove('on');clearInterval(tmr);tmr=null;render()}
+const bg=()=>['#scr','#tabs','.sb','.panel'].map(q=>$(q));
+function sheet(h){if(!$('#ov').classList.contains('on'))opener=keyOf(document.activeElement);clearInterval(tmr);tmr=null;
+  $('#sheet').innerHTML=`<button class="btn ghost x" data-act="close" aria-label="Close">Close</button>`+h;const t=$('#sheet h2');if(t)t.id='sheet-title';
+  $('#ov').classList.add('on');bg().forEach(e=>e.inert=true);$('#sheet').scrollTop=0;setTimeout(()=>$('#sheet .x').focus(),30)}
+function closeSheet(){$('#ov').classList.remove('on');bg().forEach(e=>e.inert=false);clearInterval(tmr);tmr=null;render();refocus(opener);opener=null}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)}
 function showMsg(m,why){const k=m.t==='b'?'From the Bowl · a rare one':m.t==='m'?'From the Bowl · a longer one':'From the Bowl';
   sheet(`<div class="kicker ${m.t==='b'?'rare':''}">${k}</div>${why?`<p class="small muted">${why}</p>`:''}<h2 style="margin-top:10px">${esc(m.f)}${m.r?` <span class="muted small" style="font-weight:400">${esc(m.r)}</span>`:''}</h2>${wave(m.id)}<div class="small muted">Voice note · 0:${String(m.d).padStart(2,'0')}</div><p class="quote" style="margin-top:12px">${esc(m.x)}</p><p class="small muted" style="margin-top:14px">In the app you hear their voice. This is the transcript.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">Keep going</button>`)}
@@ -414,7 +429,7 @@ function doTest(res){const t=ti(),d=S.days[t]||{};
   applyTest(t,res);S.testDue=false;
   if(res==='neg'){const before=S.level;const m=drawMsg(pickTier());render();showMsg(m,`Clean breath test, ${fmt(dateOf(t))}.${S.level>before?' Level '+S.level+' reached.':''}`)}
   else if(res==='miss'){render();sheet(`<div class="kicker">Missed test</div><h2>Your level reset to 1</h2><p>${S.prior?`Three clean results in a row bring back level ${S.prior}.`:'Three clean results in a row and you climb again.'} Your date, your ${pl(proof(),'brick')} and your letters are untouched.</p><p class="small muted">Life happens. If something is in the way of testing, tell Renee so the schedule fits your week.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
-  else{lapseWhy='Your spot test came back positive. If you think it\'s wrong, a lab confirmation is ordered automatically. Either way, let\'s take the next hour one step at a time.';lapseStep=0;lapseSheet()}}
+  else{recordLapse(t);render();lapseWhy='Your spot test came back positive, so your date has been reset. If you think it\'s wrong, a lab confirmation is ordered automatically. Either way, let\'s take the next hour one step at a time.';lapseRecorded=true;lapseStep=0;lapseSheet()}}
 function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   const bar=`<div class="steps">${[0,1,2,3].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div>`;
   const next=(l,a='lnext')=>`<button class="btn pri" data-act="${a}" style="width:100%;margin-top:14px">${l}</button>`;
@@ -423,34 +438,35 @@ function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   if(st===1)h=`<div class="kicker">The first hour</div><h2>Call ${esc(c.call)}</h2><p>Your Contract says you call ${esc(c.call)} within the hour. You don't have to explain it well. "I slipped" is enough.</p><button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">I called ${esc(c.call)}</button>${next('Next: this week')}`;
   if(st===2)h=`<div class="kicker">This week</div><h2>Step up care</h2><p>Your Contract says: IOP three evenings a week for four weeks. Renee can book it today.</p><button class="btn ind" data-act="book" style="width:100%;margin-top:10px" ${S.booked?'disabled':''}>${S.booked?'Renee is booking it':'Ask Renee to book it'}</button>${next('Next: the next 72 hours')}`;
   if(st===3)h=`<div class="kicker">The next 72 hours</div><h2>Your date changes. Your year doesn't end.</h2><p class="small">Tonight: stay at Jess's or have Jess stay with you. Tomorrow: the 7 am meeting with Marcus. Day 3: check-in with Renee.</p>
-  <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>${pl(S.cravings,'craving')} outlasted<br>${pl(S.sent.length,'note')} sent</p></div>
-  <div class="card" style="margin:0"><h3>Starts again</h3><p class="small">Day count, from tomorrow<br>Level to 1, back to ${Math.max(S.level,S.prior)} after 3 clean results<br>${nl?esc(nl.f)+"'s letter waits for day "+nl.d:'Next letter waits'}<br>Ladder rungs pause 2 weeks</p></div></div>${next('Reset my date honestly','lconfirm')}`;
+  <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(ti()),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>${pl(S.cravings,'craving')} outlasted<br>${pl(S.sent.length,'note')} sent</p></div>
+  <div class="card" style="margin:0"><h3>Starts again</h3><p class="small">Day count, from tomorrow<br>${Math.max(S.level,S.prior)>1?`Level to 1, back to ${Math.max(S.level,S.prior)} after 3 clean results`:'Level stays at 1'}<br>${nl?esc(nl.f)+"'s letter waits for day "+nl.d:'Next letter waits'}<br>Ladder rungs pause 2 weeks</p></div></div>${lapseRecorded?next('I have my plan','lfinish'):next('Reset my date honestly','lconfirm')}`;
   sheet(bar+h)}
-function lapse(){const t=ti(),d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos'){if(S.level>1)S.prior=Math.max(S.prior,S.level);S.level=1;S.run=0}S.soberIdx=t+1;S.lapses.push(t);S.booked=false;
+function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos'){if(S.level>1)S.prior=Math.max(S.prior,S.level);S.level=1;S.run=0}S.soberIdx=t+1;S.lapses.push(t);S.booked=false}
+function lapse(){const t=ti();if(!lapseRecorded)recordLapse(t);lapseRecorded=false;
   render();sheet(`<div class="kicker">Thank you for telling the truth</div><h2>Your date changed. Your year didn't end.</h2><p>Everyone who reached a year had days they didn't plan on. What matters now is the next hour, then the next day.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
-function crave(){let left=900;const who=sevenNext(),one=msg('m6');
+function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
   sheet(`<div class="kicker">Craving bridge</div><h2>Fifteen minutes. That's all this asks.</h2><div class="timer" id="tm">15:00</div>
   <div class="card"><h3>1. Your Day One tape</h3><p class="small muted">Recorded day 2, 4:10 am</p><p class="quote" style="font-size:17px">Hey. It's me. It's four in the morning and I've been sick for nine hours. If you're watching this, you want to use. Remember this room. Remember Mia's face at the door. You don't have to come back here. Call Dave. Then eat something. You can do the next fifteen minutes.</p></div>
-  <div class="card"><h3>2. Call ${esc(who.n)}</h3><p class="small muted">Next in your Seven · ${ago(ti()-who.l).toLowerCase()}</p><button class="btn ind" data-act="call" data-v="${esc(who.n)}">I called ${esc(who.n)}</button></div>
+  <div class="card"><h3>2. Call ${esc(who.n)}</h3><p class="small muted">Next in your Seven · last talk ${ago(ti()-who.l).toLowerCase()}</p><button class="btn ind" data-act="call" data-v="${esc(who.n)}">I called ${esc(who.n)}</button></div>
   <div class="card"><h3>3. From someone at one year</h3><p class="quote" style="font-size:17px">${esc(one.x)}</p></div>
   <div class="card"><h3>4. Move your body</h3>${['Step outside','Eat something','Cold water on your face'].map((x,k)=>`<label class="chk"><input type="checkbox" id="mv${k}"> ${x}</label>`).join('')}</div>
   <div class="row2"><button class="btn pri" data-act="through">Still here</button><button class="btn ghost" data-act="morehelp">I need more help</button></div><div id="mh"></div>`);
-  tmr=setInterval(()=>{left--;const e=$('#tm');if(!e){clearInterval(tmr);return}e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(tmr);e.textContent='You did it'}},1000)}
+  const id=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(id);return}const left=Math.max(0,Math.round((end-Date.now())/1000));e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(id);e.textContent='You did it'}},1000);tmr=id}
 function adv(n){
   for(let k=0;k<n;k++){const t=ti(),d=S.days[t]||(S.days[t]={});
     if(n>1&&!d.lapse){d.in=1;if(S.testDue&&!d.t){applyTest(t,'neg');drawMsg(pickTier())}}
-    S.offset++;S.testDue=Math.random()<S.contract.tests/7;
-    if(S.pending&&ti()>=S.pending.at){S.contract[S.pending.k]=S.pending.v;toast('A Contract change took effect: '+S.pending.label);S.pending=null}
-    if(unheard().length<8){MSG.filter(m=>S.heard[m.id]).sort(()=>Math.random()-.5).slice(0,4).forEach(m=>delete S.heard[m.id]);S.asked=false}}
-  sync();render();
+    S.offset++;catchUp()}
+  render();
   if(n>1)toast(`${pl(n,'day')} passed. Bricks laid, tests passed, draws logged.`);
   const lr=letterReady();if(lr&&n>1)setTimeout(()=>toast('A sealed letter is ready on Today.'),3000);
 }
 function openLetter(id,re){const l=LET.find(x=>x.id===id);if(!re)S.opened[id]=days();render();
   sheet(`<div class="kicker rare">${re?'Opened at day '+S.opened[id]:'Sealed letter · day '+l.d}</div><h2>From ${esc(l.f)}</h2><p class="quote">${esc(l.x)}</p><button class="btn pri" data-act="close" style="width:100%;margin-top:14px">Keep it</button>`)}
-function tighten(k,v,label,isTighter){
-  if(isTighter){S.contract[k]=v;S.pending=null;toast('Tightened. In effect now.')}
-  else{S.pending={k,v,label,at:ti()+3};toast('Loosening waits 72 hours. Renee has been told.')}
+const RANK={tests:v=>v,share:v=>({none:0,milestones:1,every:2}[v]),call:()=>0};
+function change(k,v,label){const cur=S.contract[k];
+  if(v===cur){if(S.pend[k]){delete S.pend[k];toast('Kept as it was.')}render();return}
+  if(k!=='call'&&RANK[k](v)>RANK[k](cur)){S.contract[k]=v;delete S.pend[k];toast('Tightened. In effect now.')}
+  else{S.pend[k]={v,label,at:ti()+3};toast('Loosening waits 72 hours. Renee has been told.')}
   render()}
 
 document.addEventListener('click',e=>{
@@ -463,11 +479,14 @@ document.addEventListener('click',e=>{
   else if(a==='test')doTest(v);
   else if(a==='checkin'){const d=S.days[t]||(S.days[t]={});d.in=1;render();toast('Brick laid. '+pl(proof(),'brick')+' and counting.')}
   else if(a==='crave')crave();
-  else if(a==='through'){S.cravings++;clearInterval(tmr);const m=drawMsg('s');render();showMsg(m,`That's ${S.cravings} cravings outlasted.`)}
+  else if(a==='through'){S.cravings++;S.craveDraws=S.craveDay===t?(S.craveDraws||0)+1:1;S.craveDay=t;
+    if(S.craveDraws<=2){const m=drawMsg('s');render();showMsg(m,`That's ${S.cravings} cravings outlasted.`)}
+    else{render();sheet(`<div class="kicker">Craving bridge</div><h2>${S.cravings} cravings outlasted</h2><p>That's a hard day, and you're still here. Today's Bowl draws for cravings are used up, so this one goes on the record instead.</p><p class="small muted">Three or more in a day is worth a call to ${esc(S.contract.call)} or Renee tonight.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}}
   else if(a==='morehelp'){$('#mh').innerHTML=`<div class="card"><p><b>Call ${esc(S.contract.call)}</b>, or call or text <b>988</b> any time. In danger right now: <b>911</b>.</p></div>`}
-  else if(a==='slip'){lapseWhy='';lapseStep=0;lapseSheet()}
+  else if(a==='slip'){lapseWhy='';lapseRecorded=false;lapseStep=0;lapseSheet()}
   else if(a==='lnext'){lapseStep++;lapseSheet()}
   else if(a==='lconfirm')lapse();
+  else if(a==='lfinish'){lapseRecorded=false;closeSheet();toast('Your plan is set. Renee checks in on day 3.')}
   else if(a==='book'){S.booked=true;lapseSheet();toast('Renee will call you today to book IOP.')}
   else if(a==='call'){const p=S.seven.find(x=>x.n===v);if(p)p.l=t;if(S.callDraw!==t&&!$('#ov').classList.contains('on')){S.callDraw=t;const m=drawMsg('s');render();showMsg(m,`You called ${v}. Reaching out counts.`)}else{save();toast(`Logged your call with ${v}.`);if(!$('#ov').classList.contains('on'))render()}}
   else if(a==='replay')showMsg(msg(v));
@@ -479,14 +498,14 @@ document.addEventListener('click',e=>{
   else if(a==='editplan'){S.edit=v;render()}
   else if(a==='saveplan'){const s=S.storms.find(x=>x.id===v),f=$('#pl-'+v);if(s&&f)s.p=f.value;S.edit='';render();toast('Plan saved.')}
   else if(a==='addstorm'){const n=$('#sn').value.trim(),d=$('#sd').value;if(!n||!d){toast('Add a name and a date.');return}const i=Math.round((parseYMD(d)-parseYMD(S.start))/DAY);if(i<t){toast('Pick a date ahead of today.');return}S.storms.push({id:'s'+Date.now(),n,i,p:''});render();toast('Added to your year.')}
-  else if(a==='tests'){const nv=Math.max(1,Math.min(7,(S.pending&&S.pending.k==='tests'?S.pending.v:S.contract.tests)+Number(v)));tighten('tests',nv,`Spot tests: ${nv} a week`,Number(v)>0)}
-  else if(a==='cancelp'){S.pending=null;render();toast('Kept as it was.')}
-  else if(a==='adv'){const n=Number(v)===18?Math.max(1,60-days()):Number(v);adv(n)}
+  else if(a==='tests'){const base=S.pend.tests?S.pend.tests.v:S.contract.tests,nv=Math.max(1,Math.min(7,base+Number(v)));if(nv===base){toast(nv===7?'Seven a week is the most.':'One a week is the least.');return}change('tests',nv,`Spot tests: ${nv} a week`)}
+  else if(a==='cancelp'){delete S.pend[v];render();toast('Kept as it was.')}
+  else if(a==='adv'){if(v==='letter'){const nx=LET.find(l=>l.d>days());if(nx)adv(nx.d-days())}else adv(Number(v))}
   else if(a==='reset'){seed();tab='today';location.hash='today';closeSheet();toast('Demo reset to day 42.')}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='share'){const r={none:0,milestones:1,every:2},v=e.target.value,lab={every:'every result',milestones:'milestones only',none:'nothing'}[v];tighten('share',v,'Family hears: '+lab,r[v]>=r[S.contract.share])}
-  if(e.target.id==='callw'){const v=e.target.value;if(v!==S.contract.call)tighten('call',v,'After a slip I call '+v,false)}
+  if(e.target.id==='share'){const v=e.target.value,lab={every:'every result',milestones:'milestones only',none:'nothing'}[v];change('share',v,'Family hears: '+lab)}
+  if(e.target.id==='callw')change('call',e.target.value,'After a slip I call '+e.target.value)
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeSheet()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==tab){tab=h;render()}});
