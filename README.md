@@ -27,7 +27,7 @@ Physicians and pilots in monitored recovery programs have some of the best long-
 - **Rewards:**
   - **Postcards:** each kept day brings a postcard. It comes from the person's own people, from people further along in recovery, or from a library of 148 messages picked to fit their profile, so someone with no support system still gets real encouragement.
   - **Milestones:** 30, 60 and 90 days, then 6, 9 and 12 months, each with a fireworks celebration (shown without fireworks when the phone's reduced-motion setting is on). The milestone's brick on the Proof Wall turns bronze, silver, gold, platinum, emerald or diamond, and keeps that color for good.
-  - **Sealed letters** open at days 30, 60, 90, 180, 270 and 365 of the current sober run.
+  - **Sealed letters** open at days 30, 60, 90, 180, 270 and 365 of the current sober run. People also write their own: sealed until a milestone, or saved "for a hard day" and opened from Support or the craving routine.
   - **The Trust Ladder:** freedoms the person negotiated with family.
   - **Pass it on:** notes sent to people in their first week.
 - **The Seven:** seven people to call, with an alert when contact goes quiet.

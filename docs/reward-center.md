@@ -49,6 +49,8 @@ These numbers are design starting points. They are not research values; tune the
 
    **Draws.** Kept days, and clean verified tests when testing is on, use the level odds. Calls, outlasted cravings and kept service commitments bring short postcards: one a day for calls, one a day for service, and two a day for cravings. A plan week kept at 80% or more brings a postcard when the week ends. Milestone postcards (days 7, 14, 30, 60, 90, 100, 120, 180, 270, 365) arrive at the first kept day or clean test within a week of the milestone.
 2. **Sealed letters.**
+   - **Letters to your future self:** in Rewards → Letters, the person writes a letter, with optional prompts ("Today feels like…", "I started this because…"), and seals it until an upcoming milestone (60 or 90 days, 6 or 9 months, 1 year). It opens alongside the letters from family.
+   - **Letters for a hard day:** a self-letter can instead be kept for a hard day. It can be opened any time from Support, and it appears first in the craving routine.
    - Written at the start and opened at days 30, 60, 90, 180, 270 and 365 of the current continuous run.
    - Day 30 is the person's own Day One letter. The day-365 letter is read aloud at the one-year ceremony.
    - Once opened, a letter stays the person's for good.

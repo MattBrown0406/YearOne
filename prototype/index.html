@@ -244,7 +244,7 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v8';
+const DAY=864e5, KEY='year-one-proto-v9';
 const daysSober=n=>n.toLocaleString('en-US')+(n===1?' day':' days')+' sober';
 const US_STATES=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
 // Demo stand-in for "fewer than about 50 members in this state". In production this comes from live member counts.
@@ -515,6 +515,7 @@ function seed(){
     storms:[]};
   for(let i=0;i<41;i++)S.days[i]={in:1};
   S.profile=JSON.parse(JSON.stringify(PROFILE0));S.msSeen={};S.cards=34;S.cel={'30@0':1};S.medals=[{m:30,i:29}];S.celQueue=0;
+  S.selfLetters=[{id:'u0',d:-1,f:'You, day 9',w:9,x:"Hey. If you're reading this, today is hard. I know, because I'm writing this on day 9 and my skin still doesn't fit. Here's what I know right now: the craving lies. It says this feeling is forever and it isn't. Call Dave. Eat something. Go stand outside for ten minutes. You already did the hardest days. Don't hand them back."}];
   [['m9',29],['y50',30],['m3',31],['m20',33],['c4',35],['m2',36],['y66',37],['m13',38],['m16',40]].forEach(([id,i])=>{const m=id[0]==='m'?msg(id):id[0]==='c'?COMM.find(c=>c.id===id):LIB.find(l=>l.id===id);S.heard[id]=1;
     S.draws.unshift(id[0]==='y'?{id,src:'y',i,t:m.t,f:'Year One',x:fill(m.x,ctx('test',i-S.soberIdx+1)),why:[]}:{id,src:id[0]==='m'?'p':'c',i,t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x})});
   ['m5','m8','m12'].forEach(id=>S.heard[id]=1);
@@ -598,8 +599,11 @@ function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;re
 function wave(id){const r=rng(hash(id));let b='';for(let k=0;k<44;k++){const h=6+r()*30;b+=`<rect x="${k*7}" y="${(44-h)/2}" width="4" height="${h}" rx="2"/>`}return `<svg class="wave" viewBox="0 0 308 44" preserveAspectRatio="none" fill="var(--coral)" aria-hidden="true">${b}</svg>`}
 const sevenNext=()=>[...S.seven].sort((a,b)=>a.l-b.l)[0];
 const fwdPending=()=>{const ds=days();const ms=FWD.filter(m=>m<=ds);const m=ms[ms.length-1];return m&&!S.sent.some(x=>x.m===m&&x.run===S.soberIdx)?m:0};
-const letterReady=()=>LET.find(l=>!S.opened[l.id]&&days()>=l.d);
-const nextLetter=()=>LET.find(l=>!S.opened[l.id]);
+const allLetters=()=>LET.concat((S.selfLetters||[]).filter(l=>l.d>0)).sort((a,b)=>a.d-b.d);
+const hardLetters=()=>(S.selfLetters||[]).filter(l=>l.d<0);
+const findLetter=id=>LET.concat(S.selfLetters||[]).find(x=>x.id===id);
+const letterReady=()=>allLetters().find(l=>!S.opened[l.id]&&days()>=l.d);
+const nextLetter=()=>allLetters().find(l=>!S.opened[l.id]);
 const proof=skip=>{let n=0;const t=ti();for(let i=0;i<=Math.min(t,364);i++){const d=S.days[i];if(i!==skip&&d&&!d.lapse&&(d.in||d.t==='neg'))n++}return n};
 
 function wall(){
@@ -618,7 +622,7 @@ function levelBlock(){
 function vToday(){
   const t=ti(),ds=days(),d=S.days[t]||{},nl=nextLetter(),lr=letterReady(),fp=fwdPending();
   const storm=S.storms.filter(s=>s.i>=t&&s.i-t<=14&&!s.p.trim()).sort((a,b)=>a.i-b.i)[0];
-  const who=sevenNext(),nxm=MS.find(m=>m>ds),nxl=LET.find(l=>l.d===nxm&&!S.opened[l.id]),last=S.draws[0];
+  const who=sevenNext(),nxm=MS.find(m=>m>ds),nxl=allLetters().find(l=>l.d===nxm&&!S.opened[l.id]),last=S.draws[0];
   let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="t">Hi, ${esc(S.profile.name)}</h1><div class="hd2"><button class="sup" data-act="support">Support</button><button class="av" data-act="profile" aria-label="Your profile">${esc((S.profile.name.trim()||'?')[0].toUpperCase())}</button></div></div><p class="muted small">${fmt(dateOf(t))}${S.offset?' · demo time':''}</p>
   <section class="hero"><div class="hrow"><div><div class="big">${ds}</div><div style="font-weight:600">${ds===1?'day':'days'} sober</div></div>${levelBlock()}</div>
   <div class="yr" role="img" aria-label="${Math.min(ds,365)} of 365 days toward Year One"><i style="width:${Math.min(ds,365)/365*100}%"></i></div>
@@ -658,7 +662,7 @@ function stackSvg(){
 }
 function vRewards(){
   const sub=S.sub||'cards',seg=[['cards','Postcards'],['letters','Letters'],['ladder','Ladder'],['forward','Pass it on']].map(([k,l])=>`<button data-act="sub" data-v="${k}" aria-pressed="${sub===k}">${l}</button>`).join('');
-  let h=`<h1 class="t">Rewards</h1><p class="muted small">Earned with verified sober days. Nothing here can be bought.</p><div class="seg">${seg}</div>`;
+  let h=`<h1 class="t">Rewards</h1><p class="muted small">Earned with kept days. Nothing here can be bought.</p><div class="seg">${seg}</div>`;
   const t=ti(),ds=days();
   if(sub==='cards'){const u=unheard(),o=oddsR(),P=S.profile;
     h+=`<div class="fig">${stackSvg()}</div><p><b>${pl(S.cards||0,'postcard')} collected.</b> Each clean result brings one: ${P.people?'from your people, from people further along in recovery, or written by Year One for exactly where you are.':'from people further along in recovery, or written by Year One for exactly where you are. No support system needed.'}</p>
@@ -668,7 +672,14 @@ function vRewards(){
       :`<div class="card"><h3>Your people, when you're ready</h3><p class="small muted">Anyone you add to your Seven, like a sponsor, a coach or someone from a meeting, can record postcards for you too. Until then, Year One and people further along have you covered.</p></div>`}
     <div class="card"><h3>Written for you</h3><p class="small muted">Year One picks from ${LIB.length} messages using your profile: ${esc(PATHS.find(x=>x[0]===P.path)[1])}${P.meds?', medication':''}${P.matters.length?', '+P.matters.map(m=>MATTERS.find(x=>x[0]===m)[1].toLowerCase()).join(', '):''}${P.why.trim()?', and your own reason':''}.</p><button class="btn ghost" data-act="profile">Edit my profile</button></div>
     <h2>Recent postcards</h2><ul class="list">${S.draws.slice(0,8).map((d,k)=>`<li><span class="tag" style="--c:${TIER[d.t][1]}"></span><div><b>${esc(d.f)}</b> <span class="muted small">${fmt(dateOf(d.i))}</span><div class="small muted">${esc(d.x.slice(0,64))}${d.x.length>64?'…':''}</div></div><button class="btn ghost" data-act="replay" data-v="${k}">${d.src==='p'?'Hear':'Read'}</button></li>`).join('')}</ul>`}
-  if(sub==='letters'){h+=`<p class="small muted" style="margin-top:12px">Written at the start, sealed, and opened only on a verified milestone of your current run. Once opened, a letter is yours for good.</p><div class="envs">${LET.map(l=>{const o=S.opened[l.id],ready=!o&&ds>=l.d;
+  if(sub==='letters'){const opts=MEDALS.filter(M=>M.m>ds).map(M=>`<option value="${M.m}">At ${M.lbl}</option>`).join('');
+    h+=`<div class="card"><h3>Write to your future self</h3><p class="small muted">Sealed until the day you choose. Write about today: how it feels, why you started, what you hope is different by then.</p>
+    <textarea id="sl" maxlength="1500" aria-label="Your letter to your future self"></textarea>
+    <div class="chips">${["Today feels like…","I started this because…","By the time you read this, I hope…","On a hard day, remember…"].map(x=>`<button data-act="slp" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <label class="small muted" for="slwhen" style="display:block;margin-top:10px">Open it</label><select id="slwhen">${opts}<option value="-1">On a hard day, from Support, any time</option></select>
+    <button class="btn pri" data-act="seal" style="margin-top:10px">Seal it</button></div>
+    ${hardLetters().length?`<h2>For a hard day</h2>${hardLetters().map(l=>`<div class="row3"><div><b>${esc(l.f)}</b><div class="small muted">Open it whenever you need it. It's also under Support.</div></div><button class="btn ghost mini" data-act="read" data-v="${l.id}">Read it</button></div>`).join('')}`:''}
+    <h2>Sealed letters</h2><p class="small muted" style="margin-top:0">Each opens on a milestone of your current run. Once opened, a letter is yours for good.</p><div class="envs">${allLetters().map(l=>{const o=S.opened[l.id],ready=!o&&ds>=l.d;
     return `<div class="env ${o?'open':''}"><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100L50 40Z" fill="var(--line)"/></svg><div class="seal">${l.d}</div><div><b>${esc(l.f)}</b><div class="st">${o?'Opened at day '+o:ready?'Ready to open':'Day '+l.d+' · '+pl(l.d-ds,'day')+' to go'}</div></div>
     ${o?`<button class="btn ghost" data-act="read" data-v="${l.id}">Read again</button>`:ready?`<button class="btn pri" data-act="open" data-v="${l.id}">Open</button>`:'<button class="btn ghost" disabled>Sealed</button>'}</div>`}).join('')}</div>`}
   if(sub==='ladder'){h+=`<p class="small muted" style="margin-top:12px">Negotiated with Mom and Kayla, signed by all three of you on day 5. Family can't add rungs alone.</p><div class="lad">${[...RUNGS].reverse().map(r=>{const on=ds>=r.d||(S.earned[r.id]&&ds>=14),pz=S.earned[r.id]&&!on;
@@ -787,7 +798,7 @@ function render(){
   $('#odds').innerHTML=[['Rare',o.b,'var(--bronze)'],['Longer',o.m,'var(--coral)'],['Short',o.s,'var(--sky)']].map(([n,v,c])=>`<span>${n}</span><div class="b"><i style="width:${v}%;background:${c}"></i></div><span>${v}%</span>`).join('');
   $('#live').textContent=`Day ${days()} continuous · ${pl(Object.keys(S.kept||{}).length,'kept day')} so far`+(S.prior?` · level ${S.prior} returns after ${pl(3-S.run,'more kept day')}`:'');
   const on=!!(S.testing&&S.testing.on);$('#testingb').textContent=on?'End preview':'Preview verified testing';document.querySelectorAll('[data-tst]').forEach(b=>b.disabled=!on);
-  const nx=LET.find(l=>l.d>days()),sk=$('#skipl');sk.disabled=!nx;sk.textContent=nx?`Skip to day ${nx.d} (next letter)`:'All letters reached';
+  const nx=allLetters().find(l=>l.d>days()),sk=$('#skipl');sk.disabled=!nx;sk.textContent=nx?`Skip to day ${nx.d} (next letter)`:'All letters reached';
   $('#peopleb').textContent=S.profile.people?'Try with no support system':'Try with a support system';
   if(fk)refocus(fk);
   if(S.celQueue&&!$('#ov').classList.contains('on')&&!$('#cel').classList.contains('on')){const m=S.celQueue;S.celQueue=0;setTimeout(()=>celebrate(m),250)}
@@ -810,6 +821,7 @@ function supportSheet(){const c=S.contract;
   sheet(`<div class="kicker">Support</div><h2>What do you need right now?</h2>
   <button class="btn pri" data-act="crave" style="width:100%;margin-top:10px">I'm having a craving</button>
   <button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">Call ${esc(c.call)}</button>
+  ${hardLetters().length?`<button class="btn ghost" data-act="read" data-v="${hardLetters().slice(-1)[0].id}" style="width:100%;margin-top:10px">Read the letter you wrote for a hard day</button>`:''}
   <div class="card"><p style="margin:0"><b>In crisis?</b> Call or text <b>988</b>, any time. In danger right now: <b>911</b>.</p></div>
   <div class="card"><h3>I used</h3><p class="small muted">Using is the addiction. Telling the truth is recovery. We'll get you safe, connected and back on your plan.</p><button class="btn ghost" data-act="slip">Help me reset honestly</button></div>`)}
 function profileSheet(){const P=S.profile;
@@ -850,6 +862,7 @@ function lapse(){const t=ti();if(!lapseRecorded)recordLapse(t);lapseRecorded=fal
   render();sheet(`<div class="kicker">You told the truth</div><h2>Using was the addiction. Telling the truth is recovery.</h2><p>You didn't hide it, and you followed the plan you wrote for this moment. That's what recovery looks like right now: get safe, stay connected, and go back to doing what was working.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
 function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=COMM.find(c=>c.id==='c9');
   sheet(`<div class="kicker">Craving bridge</div><h2>Fifteen minutes. That's all this asks.</h2><div class="timer" id="tm">15:00</div>
+  ${hardLetters().length?`<div class="card"><h3>Your letter for a hard day</h3><p class="small muted">${esc(hardLetters().slice(-1)[0].f)} wrote this for a moment like this one.</p><p class="quote" style="font-size:17px">${esc(hardLetters().slice(-1)[0].x)}</p></div>`:''}
   <div class="card"><h3>1. Your Day One tape</h3><p class="small muted">Recorded day 2, 4:10 am</p><p class="quote" style="font-size:17px">Hey. It's me. It's four in the morning and I've been sick for nine hours. If you're watching this, you want to use. Remember this room. Remember Mia's face at the door. You don't have to come back here. Call Dave. Then eat something. You can do the next fifteen minutes.</p></div>
   <div class="card"><h3>2. Call ${esc(who.n)}</h3><p class="small muted">Next in your Seven · last talk ${ago(ti()-who.l).toLowerCase()}</p><button class="btn ind" data-act="call" data-v="${esc(who.n)}">I called ${esc(who.n)}</button></div>
   <div class="card"><h3>3. From ${esc(signature(one.f,one.g,one.days))}</h3><p class="quote" style="font-size:17px">${esc(one.x)}</p><p class="small muted">Passed on to you through Pass it on.</p></div>
@@ -864,8 +877,8 @@ function adv(n){
   if(n>1)toast(`${pl(n,'day')} passed. Check-ins, plan items and postcards logged.`);
   const lr=letterReady();if(lr&&n>1)setTimeout(()=>toast('A sealed letter is ready on Today.'),3000);
 }
-function openLetter(id,re){const l=LET.find(x=>x.id===id);if(!re)S.opened[id]=days();render();
-  sheet(`<div class="kicker rare">${re?'Opened at day '+S.opened[id]:'Sealed letter · day '+l.d}</div><h2>From ${esc(l.f)}</h2><p class="quote">${esc(l.x)}</p><button class="btn pri" data-act="close" style="width:100%;margin-top:14px">Keep it</button>`)}
+function openLetter(id,re){const l=findLetter(id);if(!l)return;const hard=l.d<0;if(!re&&!hard)S.opened[id]=days();render();
+  sheet(`<div class="kicker rare">${hard?'Your letter for a hard day':re?'Opened at day '+S.opened[id]:'Sealed letter · day '+l.d}</div><h2>From ${esc(l.f)}</h2><p class="quote">${esc(l.x)}</p><button class="btn pri" data-act="close" style="width:100%;margin-top:14px">Keep it</button>`)}
 const RANK={tests:v=>v,share:v=>({none:0,milestones:1,every:2}[v]),call:()=>0};
 function change(k,v,label){const cur=S.contract[k];
   if(v===cur){if(S.pend[k]){delete S.pend[k];toast('Kept as it was.')}render();return}
@@ -930,6 +943,9 @@ document.addEventListener('click',e=>{
   else if(a==='ask'){S.asked=true;render();toast('Mom, Kayla and Dave were asked to record new messages.')}
   else if(a==='open')openLetter(v);
   else if(a==='read')openLetter(v,true);
+  else if(a==='slp'){const f=$('#sl');if(f){f.value=(f.value.trim()?f.value.trim()+'\n\n':'')+v+' ';f.focus()}}
+  else if(a==='seal'){const f=$('#sl'),x=f?f.value.trim():'';if(!x){toast('Write a few words first.');return}const d=+$('#slwhen').value;S.selfLetters=S.selfLetters||[];
+    S.selfLetters.push({id:'u'+Date.now(),d,f:'You, day '+days(),w:days(),x});render();toast(d<0?'Saved for a hard day. Find it under Support any time.':`Sealed. It opens at ${MEDALS.find(M=>M.m===d).lbl}.`)}
   else if(a==='chip'){const f=$('#fw');if(f)f.value=v}
   else if(a==='send'){const f=$('#fw'),x=f?f.value.trim():'';if(!x){toast('Write one line first.');return}const signed=$('#fwsign')?$('#fwsign').checked:true,withReg=$('#fwreg')?$('#fwreg').checked:false;S.sent.push({m:fwdPending(),run:S.soberIdx,x,n:signed?(S.profile.name.trim()||'Anonymous'):'Anonymous',g:withReg?S.profile.region.trim():'',d:days()});render();toast('Sent. Someone in their first week will read it today.')}
   else if(a==='editplan'){S.edit=v;render()}
@@ -937,7 +953,7 @@ document.addEventListener('click',e=>{
   else if(a==='addstorm'){const n=$('#sn').value.trim(),d=$('#sd').value;if(!n||!d){toast('Add a name and a date.');return}const i=Math.round((parseYMD(d)-parseYMD(S.start))/DAY);if(i<t){toast('Pick a date ahead of today.');return}S.storms.push({id:'s'+Date.now(),n,i,p:''});render();toast('Added to your year.')}
   else if(a==='tests'){const base=S.pend.tests?S.pend.tests.v:S.contract.tests,nv=Math.max(1,Math.min(7,base+Number(v)));if(nv===base){toast(nv===7?'Seven a week is the most.':'One a week is the least.');return}change('tests',nv,`Spot tests: ${nv} a week`)}
   else if(a==='cancelp'){delete S.pend[v];render();toast('Kept as it was.')}
-  else if(a==='adv'){if(v==='letter'){const nx=LET.find(l=>l.d>days());if(nx)adv(nx.d-days())}else adv(Number(v))}
+  else if(a==='adv'){if(v==='letter'){const nx=allLetters().find(l=>l.d>days());if(nx)adv(nx.d-days())}else adv(Number(v))}
   else if(a==='reset'){seed();tab='today';location.hash='today';closeSheet();toast('Demo reset to day 42.')}
 });
 document.addEventListener('change',e=>{
