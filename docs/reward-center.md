@@ -42,7 +42,7 @@ These numbers are design starting points. They are not research values; tune the
 
 1. **Postcards.** Each kept day brings one immediately. There are three sources:
    - **The person's own people.** Short recorded voice notes from their Seven, family and sponsor. When fewer than about 8 unheard recordings remain, contributors are prompted to record more.
-   - **People further along in recovery.** Anonymous notes sent through Pass it on. In production these are real notes from other members.
+   - **People further along in recovery.** Notes sent through Pass it on. Each is signed with the writer's first name and their days sober when they wrote it (for example "Maria, 1,096 days sober"), so it reads as coming from a real person. In production these are real notes from other members.
    - **The Year One library.** 148 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, Celebrate Recovery, Recovery Dharma or Refuge, SMART, LifeRing, Women for Sobriety, Wellbriety, faith-based), each also matching its wider family's messages (secular or faith),, whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (kept day, clean verified test, call, craving outlasted, service kept, plan week kept), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
 
    **With no support system,** postcards come only from people further along and the library, so nobody is left without encouragement. The person can add people later.
@@ -57,7 +57,7 @@ These numbers are design starting points. They are not research values; tune the
    - Rungs unlock at continuous-day thresholds. After a return to use, earned rungs pause and return after 14 clean days.
    - Custody and court matters belong to courts and lawyers, never the ladder.
 4. **Pass it on.**
-   - At each milestone (7, 14, 21, 30, 42, 60, 90, 120, 180, 270, 365) the person sends one anonymous line to someone in their first week.
+   - At each milestone (7, 14, 21, 30, 42, 60, 90, 120, 180, 270, 365) the person sends one line to someone in their first week. It's signed with their first name and current days sober by default (first name only, never a last name or photo), or sent as "Anonymous" if they uncheck that option.
    - Lighthouse mentoring opens at day 180.
 
 **Milestones** come at 30, 60 and 90 days, then 6, 9 and 12 months:

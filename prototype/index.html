@@ -244,14 +244,14 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v6';
+const DAY=864e5, KEY='year-one-proto-v7';
+const daysSober=n=>n.toLocaleString('en-US')+(n===1?' day':' days')+' sober';
 const MSG=[
 ['m1','Dave','sponsor','s',14,"Another one in the books. Call me tonight if you want to, or don't. Either way, I'm proud of you."],
 ['m2','Renee','peer coach','s',9,"Clean result logged. That's a fact nobody gets to take from you."],
 ['m3','Kayla','sister','s',8,"Saw your brick go up. Tacos Sunday. You're invited, obviously."],
 ['m4','Marcus','home group','s',7,"Home group misses your terrible coffee. See you Thursday."],
 ['m5','Mom','','s',7,"Thinking about you this morning. That's all. Love you."],
-['m6','Someone at 1 year','','s',15,"I'm a year and two months in. Around day 40 I stopped counting hours and started counting days. You're right there."],
 ['m7','Tomás','from treatment','s',8,"Still here, still sober, still annoying. Same as you."],
 ['m8','Jess','housemate','s',8,"Kitchen's clean, which means you cleaned it. Proud of you, roomie."],
 ['m9','Dave','sponsor','s',6,"Keep it simple. Today counts. That's the whole program."],
@@ -262,7 +262,6 @@ const MSG=[
 ['m14','Kayla','sister','m',22,"Remember when the car died on the way to the coast and you turned it into the best day of the trip? That's who I see again."],
 ['m15','Dave','sponsor','m',20,"When I was where you are, my sponsor told me the hard days are the ones that build the floor. You're building a floor."],
 ['m16','Dad','','m',11,"I'm not good at these. I'm proud of you. That's the whole message."],
-['m17','Someone at 2 years','','m',19,"Two years ago my mom recorded messages like this for me. Now I'm recording one for you. Keep going."],
 ['m18','Marcus','home group','m',18,"I told the group about your thirty days. The old-timers clapped. Pete cried, but Pete always cries."],
 ['m19','Renee','peer coach','m',26,"I've walked a lot of people through their first year. The ones who make it aren't the ones who never struggle. They're the ones who keep telling the truth. You keep telling the truth."],
 ['m20','Mia','daughter, 9','b',16,"Hi, it's Mia. I drew you a picture of us at the pool. Grandma's going to give it to you. I love you. Bye!"],
@@ -284,7 +283,8 @@ const RUNGS=[
 {id:'r180',d:180,x:'Tests drop to 1 a week; Lighthouse mentoring opens',xo:'Lighthouse mentoring opens'},{id:'r270',d:270,x:"Hold the family's spare key"},{id:'r365',d:365,x:'Testing ends. I renew the Contract only if I choose to.',xo:'I renew the Contract only if I choose to.'}];
 const PH=[{n:'Landing',a:1,b:14,c:'#5361b8',x:'Every hour of the first two weeks was planned before discharge.'},{n:'Build',a:15,b:90,c:'#2a2d72',x:'Routine, your Seven, sleep. The early high fades here, and that is normal.'},{n:'Prove',a:91,b:180,c:'#c8401f',x:"The “I've got this” stretch. Keep the meetings you'd be tempted to drop."},{n:'Own',a:181,b:365,c:'#a8691f',x:'Real life returns: money, relationships, holidays. Service to others.'}];
 const FWD=[7,14,21,30,42,60,90,120,180,270,365];
-const COMM=[["Someone at 3 years","Day 4 was my worst. Day 5 was a little better. That's all I've got, and it's enough."],["Someone at 14 months","Eat something. Drink water. Call one person. Sleep. Repeat."],["Someone at 9 months","I didn't believe anyone either. Stick around long enough to be wrong."],["Someone at 5 years","I used to think sober people were boring. Turns out I was the boring one. Life gets big again. Keep going."],["Someone at 18 months","The day I stopped arguing with the people trying to help me was the day things turned. You sound like you're already there."],["Someone at 2 years","My first year I kept a list of every craving I beat. It got long. Then it got short. Then I forgot I had a list."],["Someone at 7 years","You're doing the thing that once felt impossible to me. Every day you do it, you make it a little more possible for the next person."],["Someone at 11 months","Nearly a year here. Most of my days look like yours: ordinary, sober, enough. Ordinary turned out to be the gift."]].map(([f,x],k)=>({id:'c'+(k+1),f,x,t:'m'}));
+// Pass it on notes: signed with the writer's first name and their days sober when they wrote it (sample content).
+const COMM=[["Maria",1096,"Day 4 was my worst. Day 5 was a little better. That's all I've got, and it's enough."],["Dev",431,"Eat something. Drink water. Call one person. Sleep. Repeat."],["Sam",278,"I didn't believe anyone either. Stick around long enough to be wrong."],["Ray",1842,"I used to think sober people were boring. Turns out I was the boring one. Life gets big again. Keep going."],["Alicia",552,"The day I stopped arguing with the people trying to help me was the day things turned. You sound like you're already there."],["Tom",760,"My first year I kept a list of every craving I beat. It got long. Then it got short. Then I forgot I had a list."],["Lena",2604,"You're doing the thing that once felt impossible to me. Every day you do it, you make it a little more possible for the next person."],["Chris",341,"Nearly a year here. Most of my days look like yours: ordinary, sober, enough. Ordinary turned out to be the gift."],["Nia",428,"I'm a year and two months in. Around day 40 I stopped counting hours and started counting days. You're right there."],["Jo",731,"Two years ago my mom recorded messages like this for me. Now I'm writing one for you. Keep going."]].map(([f,days,x],k)=>({id:'c'+(k+1),f,days,r:daysSober(days),x,t:'m'}));
 const LIB=[
 ['y1','s','ev=test',"Clean result, {name}. That's day {day} on the record, and nobody can edit it."],
 ['y2','s','ev=test',"You took the test instead of dreading it. That's what follow-through looks like."],
@@ -503,7 +503,7 @@ function keepDay(i,quiet){S.kept=S.kept||{};if(S.kept[i]||!dayKept(i))return nul
 function seed(){
   const s0=today0();s0.setDate(s0.getDate()-41);
   S={start:ymd(s0),offset:0,soberIdx:0,level:1,prior:0,run:0,days:{},draws:[],heard:{},opened:{l30:30},earned:{},cravings:23,asked:false,callDraw:-1,testDue:false,dueDay:41,testing:{on:false},kept:{},pend:{},lapses:[],
-    sent:[{m:7,run:0,x:"Week one is the hardest thing I've ever done and I'm still here."},{m:14,run:0,x:'Two weeks. The fog lifts a little at a time.'},{m:30,run:0,x:"Thirty days. You don't have to believe it'll work yet. Just don't leave."}],
+    sent:[{m:7,d:7,n:'Jordan',run:0,x:"Week one is the hardest thing I've ever done and I'm still here."},{m:14,d:14,n:'Jordan',run:0,x:'Two weeks. The fog lifts a little at a time.'},{m:30,d:30,n:'Jordan',run:0,x:"Thirty days. You don't have to believe it'll work yet. Just don't leave."}],
     seven:[['Dave','sponsor',40],['Renee','peer coach',38],['Mom','family',39],['Kayla','sister',37],['Marcus','home group',35],['Tomás','from treatment',32],['Jess','housemate',41]].map(([n,r,l])=>({n,r,l})),
     contract:{tests:3,share:'milestones',call:'Dave'},
     storms:[]};
@@ -579,7 +579,7 @@ function drawPostcard(ev,force){const c=ctx(ev);
   if(ev==='test'||ev==='day'){const ms=LIB.filter(m=>m.ms&&+m.ms<=c.ds&&+m.ms>c.ds-7).pop(),k=ms&&ms.ms+'@'+S.soberIdx;if(ms&&!S.msSeen[k]){S.msSeen[k]=1;return record('y',ms,c)}}
   const tier=force||pickTier(),order=tier==='b'?['b','m','s']:tier==='m'?['m','s']:['s'];
   for(const tr of order){const pool=[];
-    if(S.profile.people)MSG.filter(m=>m.t===tr&&!S.heard[m.id]&&!/^Someone at/.test(m.f)).forEach(m=>pool.push({src:'p',m,w:3}));
+    if(S.profile.people)MSG.filter(m=>m.t===tr&&!S.heard[m.id]).forEach(m=>pool.push({src:'p',m,w:3}));
     if(ev!=='call')COMM.filter(m=>m.t===tr&&!S.heard[m.id]).forEach(m=>pool.push({src:'c',m,w:1.5}));
     let lib=LIB.filter(m=>m.t===tr&&fits(m,c));if(lib.length&&lib.every(m=>S.heard[m.id])){lib.forEach(m=>delete S.heard[m.id])}
     lib.filter(m=>!S.heard[m.id]).forEach(m=>pool.push({src:'y',m,w:1+2*spec(m)}));
@@ -668,11 +668,11 @@ function vRewards(){
   if(sub==='ladder'){h+=`<p class="small muted" style="margin-top:12px">Negotiated with Mom and Kayla, signed by all three of you on day 5. Family can't add rungs alone.</p><div class="lad">${[...RUNGS].reverse().map(r=>{const on=ds>=r.d||(S.earned[r.id]&&ds>=14),pz=S.earned[r.id]&&!on;
     return `<div class="rung ${on?'on':pz?'pz':''}"><div><div class="d">Day ${r.d}</div><div>${esc(S.testing&&S.testing.on||!r.xo?r.x:r.xo)}</div></div><div class="st">${on?'Earned':pz?'Back after 2 clean weeks':pl(r.d-ds,'day')+' to go'}</div></div>`}).join('')}</div>`}
   if(sub==='forward'){const fp=fwdPending(),lh=Math.min(100,ds/180*100);
-    if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="small">Someone in their first week needs to hear from a person who's been there. Today, that's you.</p><p class="small muted">One line, sent anonymously.</p><textarea id="fw" maxlength="240" aria-label="Your note"></textarea>
+    if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="small">Someone in their first week needs to hear from a person who's been there. Today, that's you.</p><textarea id="fw" maxlength="240" aria-label="Your note"></textarea><label class="chk"><input type="checkbox" id="fwsign" checked> Sign it "${esc(S.profile.name.trim()||'Anonymous')}, ${esc(daysSober(days()))}"</label><p class="small muted" style="margin:0">Uncheck to send it as Anonymous.</p>
       <div class="chips">${["It gets quieter. Not all at once, but it does.","Call someone before you think you need to.","I was sure I couldn't. I was wrong."].map(x=>`<button data-act="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><button class="btn pri" data-act="send">Send to someone new</button></div>`;
     h+=`<div class="card"><h3>${pl(S.sent.length,'note')} sent</h3><p class="small muted">Each reached one person in their first week.</p><div class="small" style="margin-top:10px"><b>Lighthouse mentoring</b> opens at day 180</div><div class="bar"><i style="width:${lh}%"></i></div><div class="small muted">${ds>=180?'Open':pl(180-ds,'day')+' to go'}</div></div>
-    <h2>Notes you sent</h2><ul class="list">${[...S.sent].reverse().map(s=>`<li><div><div class="small muted">Day ${s.m}</div><div class="quote" style="font-size:17px">${esc(s.x)}</div></div></li>`).join('')}</ul>
-    <h2>Notes you received in week one</h2><ul class="list">${COMM.slice(0,3).map(c=>`<li><div><div class="small muted">${c.f}</div><div class="quote" style="font-size:17px">${c.x}</div></div></li>`).join('')}</ul>`}
+    <h2>Notes you sent</h2><ul class="list">${[...S.sent].reverse().map(s=>`<li><div><div class="quote" style="font-size:17px">${esc(s.x)}</div><div class="small muted">${esc(s.n||S.profile.name)}, ${esc(daysSober(s.d||s.m))}</div></div></li>`).join('')}</ul>
+    <h2>Notes you received in week one</h2><ul class="list">${COMM.slice(0,3).map(c=>`<li><div><div class="quote" style="font-size:17px">${esc(c.x)}</div><div class="small muted">${esc(c.f)}, ${esc(c.r)}</div></div></li>`).join('')}</ul>`}
   return h;
 }
 function vPeople(){const t=ti(),who=sevenNext();
@@ -797,7 +797,7 @@ function showCard(e,why){const P=S.profile,rare=e.t==='b';
   const k=(e.src==='p'?'Postcard from your people':e.src==='c'?'Postcard from someone further along':'Postcard from Year One')+(rare?' · a rare one':'');
   let body;
   if(e.src==='p')body=`<h2 style="margin-top:10px">${esc(e.f)}${e.r?` <span class="muted small" style="font-weight:400">${esc(e.r)}</span>`:''}</h2>${wave(e.id)}<div class="small muted">Voice note · 0:${String(e.d).padStart(2,'0')}</div><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">In the app you hear their voice. This is the transcript.</p>`;
-  else if(e.src==='c')body=`<h2 style="margin-top:10px">${esc(e.f)}</h2><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">Sent anonymously through Pass it on by someone further along in recovery.</p>`;
+  else if(e.src==='c')body=`<h2 style="margin-top:10px">${esc(e.f)}${e.r?` <span class="muted small" style="font-weight:400">${esc(e.r)}</span>`:''}</h2><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">Written in ${esc(e.f)}'s own words through Pass it on, ${esc(e.r||'')} when they wrote it.</p>`;
   else body=`<h2 style="margin-top:10px">For you, ${esc(P.name.trim()||'friend')}</h2><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">Picked for you: ${esc((e.why||[]).join(' · '))}. Written by the Year One team.</p>`;
   sheet(`<div class="kicker ${rare?'rare':''}">${k}</div>${why?`<p class="small muted">${why}</p>`:''}${body}<button class="btn pri" data-act="close" style="width:100%;margin-top:10px">Keep going</button>`)}
 function supportSheet(){const c=S.contract;
@@ -840,11 +840,11 @@ function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
 function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos')knock();S.soberIdx=t+1;S.lapses.push(t);S.booked=false}
 function lapse(){const t=ti();if(!lapseRecorded)recordLapse(t);lapseRecorded=false;
   render();sheet(`<div class="kicker">You told the truth</div><h2>Using was the addiction. Telling the truth is recovery.</h2><p>You didn't hide it, and you followed the plan you wrote for this moment. That's what recovery looks like right now: get safe, stay connected, and go back to doing what was working.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
-function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
+function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=COMM.find(c=>c.id==='c9');
   sheet(`<div class="kicker">Craving bridge</div><h2>Fifteen minutes. That's all this asks.</h2><div class="timer" id="tm">15:00</div>
   <div class="card"><h3>1. Your Day One tape</h3><p class="small muted">Recorded day 2, 4:10 am</p><p class="quote" style="font-size:17px">Hey. It's me. It's four in the morning and I've been sick for nine hours. If you're watching this, you want to use. Remember this room. Remember Mia's face at the door. You don't have to come back here. Call Dave. Then eat something. You can do the next fifteen minutes.</p></div>
   <div class="card"><h3>2. Call ${esc(who.n)}</h3><p class="small muted">Next in your Seven · last talk ${ago(ti()-who.l).toLowerCase()}</p><button class="btn ind" data-act="call" data-v="${esc(who.n)}">I called ${esc(who.n)}</button></div>
-  <div class="card"><h3>3. From someone at one year</h3><p class="quote" style="font-size:17px">${esc(one.x)}</p></div>
+  <div class="card"><h3>3. From ${esc(one.f)}, ${esc(one.r)}</h3><p class="quote" style="font-size:17px">${esc(one.x)}</p><p class="small muted">Passed on to you through Pass it on.</p></div>
   <div class="card"><h3>4. Move your body</h3>${['Step outside','Eat something','Cold water on your face'].map((x,k)=>`<label class="chk"><input type="checkbox" id="mv${k}"> ${x}</label>`).join('')}</div>
   <div class="row2"><button class="btn pri" data-act="through">Still here</button><button class="btn ghost" data-act="morehelp">I need more help</button></div><div id="mh"></div>`);
   const id=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(id);return}const left=Math.max(0,Math.round((end-Date.now())/1000));e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(id);e.textContent='You did it'}},1000);tmr=id}
@@ -923,7 +923,7 @@ document.addEventListener('click',e=>{
   else if(a==='open')openLetter(v);
   else if(a==='read')openLetter(v,true);
   else if(a==='chip'){const f=$('#fw');if(f)f.value=v}
-  else if(a==='send'){const f=$('#fw'),x=f?f.value.trim():'';if(!x){toast('Write one line first.');return}S.sent.push({m:fwdPending(),run:S.soberIdx,x});render();toast('Sent. Someone on day 3 will read it today.')}
+  else if(a==='send'){const f=$('#fw'),x=f?f.value.trim():'';if(!x){toast('Write one line first.');return}const signed=$('#fwsign')?$('#fwsign').checked:true;S.sent.push({m:fwdPending(),run:S.soberIdx,x,n:signed?(S.profile.name.trim()||'Anonymous'):'Anonymous',d:days()});render();toast('Sent. Someone in their first week will read it today.')}
   else if(a==='editplan'){S.edit=v;render()}
   else if(a==='saveplan'){const s=S.storms.find(x=>x.id===v),f=$('#pl-'+v);if(s&&f)s.p=f.value;S.edit='';render();toast('Plan saved.')}
   else if(a==='addstorm'){const n=$('#sn').value.trim(),d=$('#sd').value;if(!n||!d){toast('Add a name and a date.');return}const i=Math.round((parseYMD(d)-parseYMD(S.start))/DAY);if(i<t){toast('Pick a date ahead of today.');return}S.storms.push({id:'s'+Date.now(),n,i,p:''});render();toast('Added to your year.')}
