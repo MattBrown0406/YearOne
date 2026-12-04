@@ -24,7 +24,7 @@ export type Notif = { v: number; t: string; kind: string; body: string; go: stri
 export const inQuiet = (v: number, N: NotifPrefs) => {
   const a = tmin(N.quietStart);
   const b = tmin(N.quietEnd);
-  if (a === null || b === null) return false;
+  if (a === null || b === null || a === b) return false;
   return a < b ? v >= a && v < b : v >= a || v < b;
 };
 
@@ -58,14 +58,16 @@ export function notifsFor(s: AppState, date: DateStr): Notif[] {
   });
   if (K.evening && !s.kept[date]) add(tmin(N.evening), 'evening', "A few things are left on today's plan.", "Check in and finish today's plan to keep the day.", 'today');
 
-  const mo = out.find((x) => x.kind === 'morning');
-  if (mo) for (let j = out.length - 1; j >= 0; j--) {
-    const x = out[j];
-    if (x.kind === 'meds' && x.v === mo.v) { mo.body += N.discreet ? ` Your ${x.t} reminder too.` : ` ${x.body}`; out.splice(j, 1); }
-  }
   let n = 0;
-  return out
+  const kept = out
     .filter((x) => x.kind === 'meds' || !inQuiet(x.v, N))
     .sort((a, b) => a.v - b.v)
     .filter((x) => x.kind === 'meds' || ++n <= 4);
+  // A dose at the same minute as a morning check-in that made it through rides along with it.
+  const mo = kept.find((x) => x.kind === 'morning');
+  if (mo) for (let j = kept.length - 1; j >= 0; j--) {
+    const x = kept[j];
+    if (x.kind === 'meds' && x.v === mo.v) { mo.body += N.discreet ? ` Your ${x.t} reminder too.` : ` ${x.body}`; kept.splice(j, 1); }
+  }
+  return kept;
 }

@@ -19,6 +19,7 @@ export default function Onboarding() {
   const [other, setOther] = useState('');
   const [err, setErr] = useState('');
   const [notify, setNotify] = useState(true);
+  const [busy, setBusy] = useState(false);
   const up = (k: Partial<Profile>) => setP({ ...P, ...k });
   const soberDate = when === 'today' ? today : when === 'yesterday' ? addDays(today, -1) : parseUS(other);
   const next = () => {
@@ -28,7 +29,8 @@ export default function Onboarding() {
     setStep(step + 1);
   };
   const finish = async () => {
-    if (!soberDate) return;
+    if (!soberDate || busy) return;
+    setBusy(true);
     if (notify) await askForNotifications();
     const profile = { ...P, name: P.name.trim(), kid: P.kid.trim(), pet: P.pet.trim(), why: P.why.trim(), region: P.region.trim() };
     const s = D.createInitialState({ profile, soberDate, today });
@@ -98,7 +100,7 @@ export default function Onboarding() {
         {err ? <Small style={{ marginTop: 10, color: C.coralInk }} muted={false}>{err}</Small> : null}
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
           {step > 0 ? <Btn kind="ghost" label="Back" onPress={() => setStep(step - 1)} style={{ flex: 1 }} /> : null}
-          <Btn kind="pri" label={step === 4 ? 'Start building' : 'Next'} onPress={step === 4 ? finish : next} style={{ flex: 2 }} testID="ob-next" />
+          <Btn kind="pri" disabled={busy} label={step === 4 ? 'Start building' : 'Next'} onPress={step === 4 ? finish : next} style={{ flex: 2 }} testID="ob-next" />
         </View>
         <LinkBtn label="Sign out" onPress={signOut} style={{ marginTop: 18 }} />
       </Screen>

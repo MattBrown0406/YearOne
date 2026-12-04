@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
+import { deleteAccount } from '../lib/remote';
+import { saveFile } from '../lib/share';
 import { Sheet, SheetTitle } from '../components/Overlays';
 import { Btn, Check, Choice, Field, H2, Small } from '../components/ui';
 import { diffDays, fmtUS, parseUS, tfmt, tmin } from '../domain/dates';
@@ -9,6 +11,7 @@ import * as D from '../domain/state';
 import type { NotifPrefs, Profile, RecoveryPath, Tone } from '../domain/types';
 import { askForNotifications, sendTestNotification } from '../lib/notify';
 import { useLoaded } from '../lib/store';
+import { supabase } from '../lib/supabase';
 import { C } from '../lib/theme';
 
 export function ProfileFields({ P, set }: { P: Profile; set: (p: Profile) => void }) {
@@ -82,7 +85,7 @@ export function ProfileSheet() {
           }
           setState(D.update(s, (n) => {
             n.profile = { ...P, name: P.name.trim(), kid: P.kid.trim(), pet: P.pet.trim(), why: P.why.trim(), region: P.region.trim() };
-            if (soberDate !== n.soberDate) { n.soberDate = soberDate; n.cel = {}; n.medals = []; n.msSeen = {}; D.backfill(n); }
+            if (soberDate !== n.soberDate) { n.soberDate = soberDate; D.backfill(n); }
           }));
           closeSheet();
           toast('Profile saved. Your next postcard will fit it.');
@@ -93,16 +96,47 @@ export function ProfileSheet() {
       <Btn
         kind="ghost"
         label="Download a copy of my data"
-        onPress={() => Share.share({ message: JSON.stringify(s, null, 1) }).catch(() => {})}
+        onPress={() => saveFile(`year-one-${today}.json`, JSON.stringify(s, null, 1)).then((r) => { if (r === 'failed') toast("Couldn't save the file on this device."); })}
       />
       <Small style={{ marginTop: 10 }}>Signed in as {session?.user.email}. Your data is yours: it's private to your account, and you can download it any time.</Small>
       <Btn kind="ghost" label="Sign out" onPress={signOut} testID="sign-out" />
+      <Btn kind="ghost" label="Delete my account" onPress={() => openSheet(<DeleteAccountSheet />)} />
+    </Sheet>
+  );
+}
+
+function DeleteAccountSheet() {
+  const { closeSheet, toast, forget } = useLoaded();
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Sheet>
+      <SheetTitle kicker="Delete my account" title="This removes everything, for good" />
+      <Small muted={false}>Your wall, check-ins, plan, letters, journal, and every message your people sent you are deleted from our servers. Notes you passed on are removed too. This can't be undone. You may want to download a copy of your data first.</Small>
+      <Field label='Type DELETE to confirm' value={typed} onChangeText={setTyped} autoCapitalize="characters" maxLength={10} />
+      <Btn
+        kind="ind"
+        label={busy ? 'Deleting…' : 'Delete my account and data'}
+        disabled={typed.trim().toUpperCase() !== 'DELETE' || busy}
+        onPress={async () => {
+          setBusy(true);
+          try {
+            await deleteAccount();
+            await forget();
+            await supabase.auth.signOut();
+          } catch (e) {
+            toast(e instanceof Error ? e.message : "Couldn't delete your account.");
+            setBusy(false);
+          }
+        }}
+      />
+      <Btn kind="ghost" label="Keep my account" onPress={closeSheet} />
     </Sheet>
   );
 }
 
 export function RemindersSheet() {
-  const { state: s, today, setState, toast, closeSheet } = useLoaded();
+  const { state: s, today, update, toast, closeSheet } = useLoaded();
   const [N, setN] = useState<NotifPrefs>(s.notif);
   const [t, setT] = useState({ m: s.notif.morning, e: s.notif.evening, qs: s.notif.quietStart, qe: s.notif.quietEnd });
   const preview = notifsFor({ ...s, notif: N }, today);
@@ -131,7 +165,7 @@ export function RemindersSheet() {
         <Check key={k} label={l} sub={d} value={N.k[k]} onChange={(v) => setN({ ...N, k: { ...N.k, [k]: v } })} />
       ))}
       <H2>Today</H2>
-      {preview.length ? preview.map((x, i) => <Small key={i} muted={false}><Small muted={false} style={{ fontWeight: '700' }}>{x.t}</Small>  {x.body}</Small>)
+      {preview.length ? preview.map((x) => <Small key={`${x.v}${x.kind}${x.body}`} muted={false}><Small muted={false} style={{ fontWeight: '700' }}>{x.t}</Small>  {x.body}</Small>)
         : <Small>Nothing scheduled today.</Small>}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Btn
@@ -143,8 +177,9 @@ export function RemindersSheet() {
             const vals = [t.m, t.e, t.qs, t.qe].map(tmin);
             if (vals.some((v) => v === null)) { toast('Use times like 8:00 am or 9:30 pm.'); return; }
             const [m, e, qs, qe] = vals as number[];
-            setState(D.update(s, (n) => { n.notif = { ...N, morning: tfmt(m), evening: tfmt(e), quietStart: tfmt(qs), quietEnd: tfmt(qe) }; }));
+            // Ask first, so the reminders are scheduled with permission already in place.
             if (N.on) await askForNotifications();
+            update((cur) => D.update(cur, (n) => { n.notif = { ...N, morning: tfmt(m), evening: tfmt(e), quietStart: tfmt(qs), quietEnd: tfmt(qe) }; }));
             closeSheet();
             toast('Reminders saved.');
           }}

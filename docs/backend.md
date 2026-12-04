@@ -23,7 +23,7 @@
 5. **The app reads messages by purpose.** Postcards are drawn on kept days, milestone letters unseal at `open_at_days` of the current run, and hard-moment messages are always available.
 6. **The app reads undelivered postcards** (`delivered_at is null and status = 'ready'`), draws one after a kept day, and sets `delivered_at`. Audio plays through a short-lived signed URL:
    ```js
-   const { data } = await supabase.storage.from('postcard-audio').createSignedUrl(audio_path, 300)
+   const { data } = await supabase.storage.from('postcard-audio').createSignedUrl(audio_path, 900)
    ```
 
 ## Security (row-level security on every table)
@@ -80,3 +80,13 @@ All test data was deleted afterwards.
   - after a sober check-in: the morning reminder and the milestone note, with no evening nudge
   - on a return-to-use day: nothing
 - **Test send:** reached Expo's push service, which rejected the fake device token as expected (`DeviceNotRegistered`).
+
+## App state, Pass it on and accounts (December 2026)
+- **`user_state`:** the person's app state. Written only through `save_user_state(state, base_version)`, which
+  refuses a save that isn't based on the latest version. The app then merges and retries (`mobile/src/domain/sync.ts`).
+- **`community_notes`:** Pass it on notes.
+  - Inserted with only `body, signer, region, days_sober`.
+  - Read only through `community_feed()`: approved notes from others, signature fields only.
+  - Screening, review and reports: see `docs/moderation.md`.
+- **`claim_push_token(token, platform)`:** registers this device for the signed-in person.
+- **Function `delete-account`:** deletes the signed-in person's voice notes and account. Everything else cascades.

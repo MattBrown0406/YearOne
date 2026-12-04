@@ -1,26 +1,40 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
+import * as Notifications from 'expo-notifications';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState as RNAppState } from 'react-native';
-import { today as todayStr, type DateStr } from '../domain/dates';
+import { AppState as RNAppState, Platform } from 'react-native';
+import { addDays, today as todayStr, type DateStr } from '../domain/dates';
 import { awardMilestones, catchUp, migrate, type Celebration, type Pools } from '../domain/state';
+import { mergeStates } from '../domain/sync';
 import type { AppState } from '../domain/types';
 import { registerPush, scheduleReminders } from './notify';
-import { EMPTY_SERVER, loadRemoteState, loadServerData, saveNotifPrefs, saveProfile, saveRemoteState, type ServerData } from './remote';
+import {
+  EMPTY_SERVER, loadRemoteState, loadServerData, releasePushTokens, saveNotifPrefs, saveProfile, saveRemoteState,
+  syncCheckins, VersionConflict, type ServerData,
+} from './remote';
 import { supabase } from './supabase';
 
 const key = (uid: string) => `yearone:state:${uid}`;
+
+/** What this phone keeps: the state, the server version it was based on, and whether it has unsaved changes. */
+type Local = { state: AppState; base: number; dirty: boolean };
 
 type Ctx = {
   authReady: boolean;
   session: Session | null;
   loaded: boolean;
+  /** Set when the account's saved state couldn't be reached on a phone that has no copy of its own. */
+  loadError: boolean;
+  retryLoad: () => void;
   state: AppState | null;
   today: DateStr;
   server: ServerData;
   pools: Pools;
   sync: 'ok' | 'saving' | 'offline';
+  /** Replace the state (only for a value computed from the current state in the same tick). */
   setState: (s: AppState) => void;
+  /** Apply a change to the latest state. Safe after an await. */
+  update: (fn: (s: AppState) => AppState) => void;
   refreshServer: () => Promise<void>;
   sheets: ReactNode[];
   openSheet: (n: ReactNode) => void;
@@ -36,6 +50,8 @@ type Ctx = {
   celebrate: (m: Celebration) => void;
   doneCelebration: () => void;
   signOut: () => Promise<void>;
+  /** Clears everything on this phone for this account (after the account is deleted). */
+  forget: () => Promise<void>;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -46,17 +62,18 @@ export function useApp() {
   return c;
 }
 
-/** The app's state once loaded (screens under the tabs only render then). */
+/** The app's state once loaded. Screens under the tabs only render while it exists (see app/(tabs)/_layout). */
 export function useLoaded() {
   const c = useApp();
-  if (!c.state) throw new Error('state not loaded');
-  return { ...c, state: c.state };
+  return { ...c, state: c.state as AppState };
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [loadNonce, setLoadNonce] = useState(0);
   const [state, setStateRaw] = useState<AppState | null>(null);
   const [today, setToday] = useState(todayStr());
   const [server, setServer] = useState<ServerData>(EMPTY_SERVER);
@@ -67,8 +84,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [replay, setReplay] = useState<{ m: Celebration } | null>(null);
   const uid = session?.user.id ?? null;
   const stateRef = useRef<AppState | null>(null);
+  const base = useRef(0);
+  const dirty = useRef(false);
   const pushed = useRef<{ profile: string; notif: string }>({ profile: '', notif: '' });
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saving = useRef<Promise<void> | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Auth
@@ -81,13 +101,69 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // The calendar day rolls over at midnight and when the app comes back to the foreground.
-  useEffect(() => {
-    const tick = () => setToday((t) => (t === todayStr() ? t : todayStr()));
-    const id = setInterval(tick, 30_000);
-    const sub = RNAppState.addEventListener('change', (st) => { if (st === 'active') tick(); });
-    return () => { clearInterval(id); sub.remove(); };
+  const writeLocal = useCallback((u: string, s: AppState) => {
+    const l: Local = { state: s, base: base.current, dirty: dirty.current };
+    AsyncStorage.setItem(key(u), JSON.stringify(l)).catch(() => {});
   }, []);
+
+  const apply = useCallback((s: AppState) => {
+    stateRef.current = s;
+    setStateRaw(s);
+  }, []);
+
+  /**
+   * Push this phone's changes. Saved only on top of the server version this phone last saw; if another phone
+   * saved in between, the two are merged (nothing earned is lost) and saved again.
+   */
+  const pushNow = useCallback(async () => {
+    if (!uid) return;
+    const run = async () => {
+      for (let attempt = 0; attempt < 3 && dirty.current && stateRef.current; attempt++) {
+        const cur = stateRef.current;
+        try {
+          base.current = await saveRemoteState(cur, base.current);
+          if (stateRef.current === cur) dirty.current = false;
+          writeLocal(uid, stateRef.current!);
+          const s = stateRef.current!;
+          const prof = JSON.stringify([s.profile, s.soberDate]);
+          if (prof !== pushed.current.profile) { await saveProfile(uid, s); pushed.current.profile = prof; }
+          const nf = JSON.stringify(s.notif);
+          if (nf !== pushed.current.notif) { await saveNotifPrefs(uid, s.notif); pushed.current.notif = nf; }
+          await syncCheckins(s, [addDays(todayStr(), -2), addDays(todayStr(), -1), todayStr()]);
+          setSync(dirty.current ? 'saving' : 'ok');
+        } catch (e) {
+          if (e instanceof VersionConflict) {
+            const r = await loadRemoteState(uid);
+            const remote = r.state ? migrate(r.state, todayStr()) : null;
+            base.current = r.version;
+            if (remote && stateRef.current) apply(mergeStates(stateRef.current, remote));
+            continue;
+          }
+          setSync('offline');
+          return;
+        }
+      }
+    };
+    saving.current = (saving.current || Promise.resolve()).then(run, run);
+    await saving.current;
+  }, [uid, apply, writeLocal]);
+
+  const persist = useCallback((s: AppState) => {
+    if (!uid) return;
+    dirty.current = true;
+    writeLocal(uid, s);
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    setSync('saving');
+    saveTimer.current = setTimeout(() => { pushNow(); }, 1200);
+  }, [uid, pushNow, writeLocal]);
+
+  const setState = useCallback((s: AppState) => { apply(s); persist(s); }, [apply, persist]);
+  const update = useCallback((fn: (s: AppState) => AppState) => {
+    const cur = stateRef.current;
+    if (!cur) return;
+    const next = fn(cur);
+    if (next !== cur) setState(next);
+  }, [setState]);
 
   const refreshServer = useCallback(async () => {
     if (!uid) return;
@@ -98,62 +174,102 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [uid]);
 
-  // Load the person's state: the newer of this phone's copy and the server's.
+  /** Bring in changes saved from another phone. */
+  const pullRemote = useCallback(async () => {
+    if (!uid || !stateRef.current) return;
+    try {
+      const r = await loadRemoteState(uid);
+      if (r.version <= base.current || !r.state) return;
+      const remote = migrate(r.state, todayStr());
+      if (!remote) return;
+      base.current = r.version;
+      if (dirty.current) { apply(mergeStates(stateRef.current, remote)); persist(stateRef.current!); }
+      else { apply(remote); writeLocal(uid, remote); }
+    } catch { /* offline: try again next time */ }
+  }, [uid, apply, persist, writeLocal]);
+
+  // The calendar day rolls over at midnight; coming back to the app also brings in other phones' changes.
+  useEffect(() => {
+    const tick = () => setToday((t) => (t === todayStr() ? t : todayStr()));
+    const id = setInterval(tick, 30_000);
+    const sub = RNAppState.addEventListener('change', (st) => {
+      if (st === 'active') { tick(); pullRemote(); refreshServer(); }
+      else if (dirty.current) pushNow();
+    });
+    return () => { clearInterval(id); sub.remove(); };
+  }, [pullRemote, refreshServer, pushNow]);
+
+  // Load the person's state for this account.
   useEffect(() => {
     let live = true;
     setLoaded(false);
-    setStateRaw(null);
+    setLoadError(false);
+    apply(null as unknown as AppState);
     stateRef.current = null;
     setServer(EMPTY_SERVER);
+    setSheets([]);
+    setCelQ([]);
+    setReplay(null);
+    base.current = 0;
+    dirty.current = false;
     if (!uid) { setLoaded(true); return; }
     (async () => {
       const t = todayStr();
-      let local: AppState | null = null;
-      try { const raw = await AsyncStorage.getItem(key(uid)); local = raw ? migrate(JSON.parse(raw), t) : null; } catch { local = null; }
-      let remote: AppState | null = null;
-      try { const r = await loadRemoteState(uid); remote = r ? migrate(r.state, t) : null; } catch { setSync('offline'); }
-      let pick = local;
-      if (remote && (!local || remote.updatedAt > local.updatedAt)) pick = remote;
+      let local: Local | null = null;
+      try {
+        const raw = await AsyncStorage.getItem(key(uid));
+        if (raw) {
+          const j = JSON.parse(raw);
+          // Older builds stored the bare state.
+          const l: Local = j && j.state && typeof j.base === 'number' ? j : { state: j, base: 0, dirty: true };
+          const st = migrate(l.state, t);
+          local = st ? { state: st, base: l.base, dirty: l.dirty } : null;
+        }
+      } catch { local = null; }
+      let remote: { state: AppState | null; version: number } | null = null;
+      try {
+        const r = await loadRemoteState(uid);
+        remote = { state: r.state ? migrate(r.state, t) : null, version: r.version };
+      } catch { remote = null; }
       if (!live) return;
-      stateRef.current = pick;
-      setStateRaw(pick);
+      if (!remote && !local) {
+        // Never start onboarding over an account we couldn't check: that could replace a whole year.
+        setLoadError(true);
+        setLoaded(true);
+        return;
+      }
+      let pick: AppState | null;
+      if (!remote) {
+        pick = local!.state;
+        base.current = local!.base;
+        dirty.current = local!.dirty;
+        setSync('offline');
+      } else if (!local) {
+        pick = remote.state;
+        base.current = remote.version;
+      } else if (remote.version > local.base) {
+        base.current = remote.version;
+        pick = local.dirty && remote.state ? mergeStates(local.state, remote.state) : remote.state || local.state;
+        dirty.current = local.dirty;
+      } else {
+        pick = local.state;
+        base.current = local.base;
+        dirty.current = local.dirty;
+      }
+      apply(pick as AppState);
       setLoaded(true);
       if (pick) {
-        pushed.current = { profile: JSON.stringify([pick.profile, pick.soberDate]), notif: JSON.stringify(pick.notif) };
-        if (pick !== remote) { try { await saveRemoteState(uid, pick); } catch { /* retried on next save */ } }
+        pushed.current = { profile: JSON.stringify([pick.profile, pick.soberDate]), notif: '' };
+        writeLocal(uid, pick);
+        if (dirty.current) pushNow();
+        // Keeps the server's time zone current for this person (for reminders sent from the server).
+        saveNotifPrefs(uid, pick.notif).then(() => { pushed.current.notif = JSON.stringify(pick!.notif); }).catch(() => {});
       }
       refreshServer();
       registerPush();
     })();
     return () => { live = false; };
-  }, [uid, refreshServer]);
-
-  const persist = useCallback((s: AppState) => {
-    if (!uid) return;
-    AsyncStorage.setItem(key(uid), JSON.stringify(s)).catch(() => {});
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    setSync('saving');
-    saveTimer.current = setTimeout(async () => {
-      const cur = stateRef.current;
-      if (!cur) return;
-      try {
-        await saveRemoteState(uid, cur);
-        const prof = JSON.stringify([cur.profile, cur.soberDate]);
-        if (prof !== pushed.current.profile) { await saveProfile(uid, cur); pushed.current.profile = prof; }
-        const nf = JSON.stringify(cur.notif);
-        if (nf !== pushed.current.notif) { await saveNotifPrefs(uid, cur.notif); pushed.current.notif = nf; }
-        setSync('ok');
-      } catch {
-        setSync('offline');
-      }
-    }, 1200);
-  }, [uid]);
-
-  const setState = useCallback((s: AppState) => {
-    stateRef.current = s;
-    setStateRaw(s);
-    persist(s);
-  }, [persist]);
+  }, [uid, loadNonce, refreshServer, apply, writeLocal, pushNow]);
 
   const toast = useCallback((m: string) => {
     setToastMsg(m);
@@ -163,31 +279,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const pools = useMemo(() => ({ people: server.people, community: server.community }), [server]);
 
-  // Daily housekeeping when the day changes or the state first loads.
+  // Daily housekeeping (Contract changes, plan weeks, ladder) and milestones, applied in order to the latest state.
   const caught = useRef('');
   useEffect(() => {
     const s = stateRef.current;
     if (!s || !uid) return;
     const k = `${uid}:${today}`;
-    if (caught.current === k) return;
-    caught.current = k;
-    const r = catchUp(s, today, pools);
-    if (r.state !== s) setState(r.state);
-    r.effects.forEach((e) => {
-      if (e.toast) toast(e.toast);
-      if (e.card) toast(`${e.why} A postcard is in Rewards.`);
-    });
-  }, [today, uid, loaded, pools, setState, toast]);
-
-  // Award milestones whenever the state or the day changes.
-  useEffect(() => {
-    if (!state) return;
-    const r = awardMilestones(state, today);
-    if (r.state !== state) {
-      setState(r.state);
-      if (r.queue.length) setCelQ((q) => q.concat(r.queue));
+    let next = s;
+    if (caught.current !== k) {
+      caught.current = k;
+      const r = catchUp(next, today, pools);
+      next = r.state;
+      r.effects.forEach((e) => {
+        if (e.toast) toast(e.toast);
+        if (e.card) toast(`${e.why} A postcard is in Rewards.`);
+      });
     }
-  }, [state, today, setState]);
+    const m = awardMilestones(next, today);
+    next = m.state;
+    if (m.queue.length) setCelQ((q) => q.concat(m.queue));
+    if (next !== s) setState(next);
+  }, [state, today, uid, pools, setState, toast]);
 
   // Rebuild the phone's reminders a moment after anything changes.
   const remTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -197,16 +309,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
     remTimer.current = setTimeout(() => { scheduleReminders(state, today).catch(() => {}); }, 2000);
   }, [state, today]);
 
+  const forget = useCallback(async () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    dirty.current = false;
+    if (uid) await AsyncStorage.removeItem(key(uid)).catch(() => {});
+    if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    setSheets([]);
+    setCelQ([]);
+    setReplay(null);
+  }, [uid]);
+
   const value: Ctx = {
     authReady,
     session,
     loaded,
+    loadError,
+    retryLoad: () => setLoadNonce((n) => n + 1),
     state,
     today,
     server,
     pools,
     sync,
     setState,
+    update,
     refreshServer,
     sheets,
     openSheet: (n) => setSheets((x) => x.concat([n])),
@@ -222,11 +347,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     doneCelebration: () => { if (replay) setReplay(null); else setCelQ((q) => q.slice(1)); },
     signOut: async () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
-      const cur = stateRef.current;
-      if (uid && cur) { try { await saveRemoteState(uid, cur); } catch { /* local copy remains */ } }
-      setSheets([]);
+      if (dirty.current) await pushNow();
+      // If changes couldn't be saved, keep this phone's copy so they aren't lost; otherwise clear it.
+      const unsaved = dirty.current;
+      await releasePushTokens().catch(() => {});
+      if (!unsaved) await forget();
+      else {
+        if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+        setSheets([]); setCelQ([]); setReplay(null);
+      }
       await supabase.auth.signOut();
     },
+    forget,
   };
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }

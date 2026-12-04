@@ -54,7 +54,17 @@ const at = (date: DateStr, minutes: number) => {
  * one gentle "thinking of you" three days out (replaced every time the app opens, so it only arrives after
  * three days away). Everything is cancelled and rebuilt from the current state.
  */
-export async function scheduleReminders(s: AppState, today: DateStr) {
+let queue: Promise<void> = Promise.resolve();
+let generation = 0;
+
+export function scheduleReminders(s: AppState, today: DateStr): Promise<void> {
+  // One rebuild at a time; a newer request makes an older one stop scheduling.
+  const gen = ++generation;
+  queue = queue.then(() => rebuild(s, today, gen)).catch(() => {});
+  return queue;
+}
+
+async function rebuild(s: AppState, today: DateStr, gen: number) {
   if (!native || !(await notificationsAllowed())) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!s.notif.on) return;
@@ -76,6 +86,7 @@ export async function scheduleReminders(s: AppState, today: DateStr) {
     jobs.push({ date: at(addDays(today, 3), m + 1), body: `Thinking of you, ${name}. No catching up needed. Today counts.`, go: 'today' });
   }
   for (const j of jobs.filter((x) => x.date.getTime() > now + 30_000).slice(0, 60)) {
+    if (gen !== generation) return;
     await Notifications.scheduleNotificationAsync({
       content: { body: j.body, data: { go: j.go } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: j.date, channelId: 'reminders' },

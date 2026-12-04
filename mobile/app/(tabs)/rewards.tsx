@@ -1,5 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { G, Rect, Path, Circle } from 'react-native-svg';
@@ -142,8 +142,8 @@ function Letters() {
         <>
           <H2>Written in hard moments</H2>
           <Small>Private. Only you can see these.</Small>
-          {[...s.journal].reverse().slice(0, 5).map((j, i) => (
-            <View key={i} style={st.li}><View style={{ flex: 1 }}><Small>Day {j.day}</Small><Quote size={17}>{j.x}</Quote></View></View>
+          {[...s.journal].reverse().slice(0, 5).map((j) => (
+            <View key={`${j.date}${j.x.slice(0, 20)}`} style={st.li}><View style={{ flex: 1 }}><Small>Day {j.day}</Small><Quote size={17}>{j.x}</Quote></View></View>
           ))}
         </>
       ) : null}
@@ -187,9 +187,7 @@ function Ladder() {
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>
               <Small>{st2 === 'on' ? 'Earned' : st2 === 'paused' ? 'Back after 2 weeks' : `${pl(r.d - ds, 'day')} to go`}</Small>
-              <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${r.x}`} onPress={() => setState(D.update(s, (n) => { n.rungs = n.rungs.filter((q) => q.id !== r.id); }))}>
-                <Small style={{ textDecorationLine: 'underline' }}>Remove</Small>
-              </Pressable>
+              <Btn kind="ghost" mini label="Remove" accessibilityLabel={`Remove ${r.x}`} onPress={() => setState(D.update(s, (n) => { n.rungs = n.rungs.filter((q) => q.id !== r.id); }))} />
             </View>
           </Row>
         );
@@ -211,7 +209,7 @@ function Ladder() {
 const FW_CHIPS = ['It gets quieter. Not all at once, but it does.', 'Call someone before you think you need to.', 'I was sure I couldn\'t. I was wrong.'];
 
 function Forward() {
-  const { state: s, today, setState, toast } = useLoaded();
+  const { state: s, today, update, toast } = useLoaded();
   const fp = D.fwdPending(s, today);
   const ds = D.daysSoberOn(s, today);
   const [x, setX] = useState('');
@@ -237,7 +235,7 @@ function Forward() {
             setBusy(true);
             try {
               await sendCommunityNote({ body: x, signer: name, region: sign && reg ? s.profile.region : '', days: ds });
-              setState(D.recordSent(s, { m: fp, x, signed: sign, withRegion: sign && reg }, today));
+              update((cur) => D.recordSent(cur, { m: fp, x, signed: sign, withRegion: sign && reg }, today));
               setX('');
               toast('Sent. Once a reviewer approves it, it reaches someone in their first week.');
             } catch (e) {
@@ -269,8 +267,8 @@ function Forward() {
       {received.length ? (
         <>
           <H2>Notes passed on to you</H2>
-          {received.map((c, i) => (
-            <View key={i} style={st.li}><View style={{ flex: 1 }}><Quote size={17}>{c.x}</Quote><Small>{[c.f, c.r].filter(Boolean).join(' · ')}</Small></View></View>
+          {received.map((c) => (
+            <View key={`${c.id}${c.date}`} style={st.li}><View style={{ flex: 1 }}><Quote size={17}>{c.x}</Quote><Small>{[c.f, c.r].filter(Boolean).join(' · ')}</Small></View></View>
           ))}
         </>
       ) : null}
@@ -280,10 +278,15 @@ function Forward() {
 
 export default function Rewards() {
   const params = useLocalSearchParams<{ sub?: string }>();
+  const router = useRouter();
   const [sub, setSub] = useState<Sub>('cards');
-  useEffect(() => {
-    if (params.sub && ['cards', 'letters', 'ladder', 'forward'].includes(params.sub)) setSub(params.sub as Sub);
-  }, [params.sub]);
+  // A link like Today's "Write it" opens a section once, then the param is cleared so it works every time.
+  useFocusEffect(useCallback(() => {
+    if (params.sub && ['cards', 'letters', 'ladder', 'forward'].includes(params.sub)) {
+      setSub(params.sub as Sub);
+      router.setParams({ sub: undefined });
+    }
+  }, [params.sub, router]));
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.paper }}>
       <Screen testID="rewards">

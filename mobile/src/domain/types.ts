@@ -34,8 +34,9 @@ export type Plan = {
 
 /** Written by the person on a clear day. `signed` is the day it was first signed. */
 export type Contract = { call: string; stepUp: string; witness: string; signed: DateStr | null };
-export type ContractKey = 'call' | 'stepUp';
-export type Pending = { v: string; label: string; at: DateStr };
+export type ContractKey = 'call' | 'stepUp' | 'witness';
+/** A Contract change waiting out its 72 hours. `at` is when it takes effect (ISO timestamp). */
+export type Pending = { v: string; label: string; at: string };
 
 export type Person = { id: string; n: string; r: string; phone: string; last: DateStr | null };
 export type Storm = { id: string; n: string; date: DateStr; p: string };

@@ -7,6 +7,7 @@ import { medAdherence, weekHas, weekStart, weekStats } from '../../src/domain/pl
 import { notifsFor } from '../../src/domain/reminders';
 import * as D from '../../src/domain/state';
 import type { ContractKey } from '../../src/domain/types';
+import { shareText } from '../../src/lib/share';
 import { useLoaded } from '../../src/lib/store';
 import { C, F } from '../../src/lib/theme';
 import { PlanFormSheet, ServiceIdeasSheet } from '../../src/sheets/PlanForms';
@@ -26,12 +27,13 @@ function Contract() {
   const { state: s, today, setState, toast } = useLoaded();
   const c = s.contract;
   const [stepUp, setStepUp] = useState(s.pend.stepUp?.v ?? c.stepUp);
-  const [witness, setWitness] = useState(c.witness);
+  const [witness, setWitness] = useState(s.pend.witness?.v ?? c.witness);
+  const when = (at: string) => new Date(D.pendingAt(at)).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const callOpts = s.seven.map((p) => [p.id, p.n] as [string, string]);
   const callName = (id: string) => s.seven.find((p) => p.id === id)?.n || 'someone';
   const tellWitness = (label: string, at: string) => {
     if (!c.witness.trim()) return;
-    Share.share({ message: `${c.witness.trim()}, I'm changing my recovery Contract: ${label}. It takes effect ${fmtLong(at)}.` }).catch(() => {});
+    shareText(`${c.witness.trim()}, I'm changing my recovery Contract: ${label}. It takes effect ${when(at)}.`).then((r) => { if (r === 'copied') toast('Message copied. Paste it into a text to them.'); });
   };
   return (
     <>
@@ -40,9 +42,9 @@ function Contract() {
       {(Object.entries(s.pend) as [ContractKey, { v: string; label: string; at: string }][]).map(([k, p]) => (
         <Card key={k} style={{ borderWidth: 2, borderColor: C.bronze }}>
           <B>Change waiting</B>
-          <Small muted={false}>{p.label}. Takes effect {fmtLong(p.at)}.</Small>
+          <Small muted={false}>{p.label}. Takes effect {when(p.at)}.</Small>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Btn kind="ghost" mini label="Keep it as it was" style={{ marginTop: 8 }} onPress={() => { setState(D.cancelPending(s, k)); if (k === 'stepUp') setStepUp(c.stepUp); toast('Kept as it was.'); }} />
+            <Btn kind="ghost" mini label="Keep it as it was" style={{ marginTop: 8 }} onPress={() => { setState(D.cancelPending(s, k)); if (k === 'stepUp') setStepUp(c.stepUp); if (k === 'witness') setWitness(c.witness); toast('Kept as it was.'); }} />
             {c.witness.trim() ? <Btn kind="ghost" mini label={`Tell ${c.witness.trim()}`} style={{ marginTop: 8 }} onPress={() => tellWitness(p.label, p.at)} /> : null}
           </View>
         </Card>
@@ -78,7 +80,11 @@ function Contract() {
           <B>Witness (optional)</B>
           <Small>Someone who knows about this Contract: a sponsor, coach or counselor.</Small>
           <Field label="Their name" value={witness} onChangeText={setWitness} maxLength={40} />
-          <Btn kind="ghost" mini label="Save" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => { setState(D.update(s, (n) => { n.contract.witness = witness.trim(); })); toast('Saved.'); }} />
+          <Btn kind="ghost" mini label="Save" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => {
+            const r = D.changeContract(s, 'witness', witness, witness.trim() ? `My witness becomes ${witness.trim()}` : 'I remove my witness', today);
+            setState(r.state);
+            toast(r.message);
+          }} />
         </View>
         <View style={st.term}>
           <B>What a return to use never takes</B>

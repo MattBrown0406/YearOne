@@ -39,11 +39,19 @@ export function makeCtx(s: AppState, ev: string, todayStr: DateStr): Ctx {
   return { ev, ds, st: stageOf(ds), P: s.profile, next: nx, left: nx ? nx - ds : 0, storm: st ? st.n : '', comeback: s.runs.length > 0 && ds <= 21 };
 }
 
+/** When every card from a source has been heard, they all come back into the draw (as the library does). */
+function refill(heard: Record<string, true>, ids: string[]) {
+  if (ids.length && ids.every((id) => heard[id])) ids.forEach((id) => { delete heard[id]; });
+}
+
 export function fits(m: LibMsg, c: Ctx): boolean {
   const P = c.P;
   if (m.ms || (m.ev && m.ev !== c.ev) || (m.st && m.st !== c.st) || (m.meds && !P.meds) || (m.mt && !P.matters.includes(m.mt)) || (m.tone && m.tone !== P.tone) || (m.cb && !c.comeback) || (m.sp && !c.storm)) return false;
   if (m.path && !pathOk(m.path, P)) return false;
   const x = m.x;
+  // On the day of a return to use (day 0): no day counts, and after riding out obsessive thoughts only
+  // messages written for that moment or for starting again.
+  if (c.ds === 0 && (x.includes('{day}') || x.includes('{left}') || (c.ev === 'crave' && m.ev !== 'crave' && !m.cb))) return false;
   return !((x.includes('{kid}') && !P.kid.trim()) || (x.includes('{pet}') && !P.pet.trim()) || (x.includes('{why}') && !P.why.trim()) || (x.includes('{next}') && !c.next));
 }
 
@@ -51,15 +59,18 @@ const spec = (m: LibMsg) => (['ev', 'st', 'path', 'meds', 'mt', 'tone', 'cb', 's
 
 export function fill(x: string, c: Ctx): string {
   const P = c.P;
-  const s = x
-    .replace(/\{name\}/g, P.name.trim() || 'friend')
-    .replace(/\{day\}/g, String(c.ds))
-    .replace(/\{kid\}/g, P.kid.trim())
-    .replace(/\{pet\}/g, P.pet.trim())
-    .replace(/\{why\}/g, P.why.trim().replace(/[.!]+$/, ''))
-    .replace(/\{next\}/g, String(c.next ?? ''))
-    .replace(/\{left\}/g, String(c.left))
-    .replace(/\{storm\}/g, c.storm);
+  // Function replacers, so a "$" in someone's own words is never read as a replacement pattern.
+  const v: Record<string, string> = {
+    name: P.name.trim() || 'friend',
+    day: String(c.ds),
+    kid: P.kid.trim(),
+    pet: P.pet.trim(),
+    why: P.why.trim().replace(/[.!]+$/, ''),
+    next: String(c.next ?? ''),
+    left: String(c.left),
+    storm: c.storm,
+  };
+  const s = x.replace(/\{(name|day|kid|pet|why|next|left|storm)\}/g, (_, k: string) => v[k]);
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
@@ -131,8 +142,14 @@ export function drawPostcard(
   const order: Tier[] = tier === 'b' ? ['b', 'm', 's'] : tier === 'm' ? ['m', 's'] : ['s'];
   for (const tr of order) {
     const pool: Cand[] = [];
-    if (s.profile.people) pools.people.filter((m) => m.t === tr && !heard[m.id]).forEach((m) => pool.push({ src: 'p', w: 3, people: m }));
-    if (ev !== 'call' && tr === 'm') pools.community.filter((m) => !heard[m.id]).forEach((m) => pool.push({ src: 'c', w: 1.5, comm: m }));
+    if (s.profile.people) {
+      refill(heard, pools.people.filter((m) => m.t === tr).map((m) => m.id));
+      pools.people.filter((m) => m.t === tr && !heard[m.id]).forEach((m) => pool.push({ src: 'p', w: 3, people: m }));
+    }
+    if (ev !== 'call' && tr === 'm') {
+      refill(heard, pools.community.map((m) => m.id));
+      pools.community.filter((m) => !heard[m.id]).forEach((m) => pool.push({ src: 'c', w: 1.5, comm: m }));
+    }
     const lib = LIB.filter((m) => m.t === tr && fits(m, c));
     if (lib.length && lib.every((m) => heard[m.id])) lib.forEach((m) => { delete heard[m.id]; });
     lib.filter((m) => !heard[m.id]).forEach((m) => pool.push({ src: 'y', w: 1 + 2 * spec(m), lib: m }));

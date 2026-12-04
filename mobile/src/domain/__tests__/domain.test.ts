@@ -10,6 +10,10 @@ import {
 } from '../state';
 import { wallRows, rowUnits, stoneUnits, WALL_U } from '../wall';
 import type { AppState } from '../types';
+import { mergeStates } from '../sync';
+import { fill, makeCtx as ctxOf } from '../postcards';
+import { inQuiet } from '../reminders';
+import { migrate } from '../state';
 
 const T0 = '2026-03-02'; // a Monday
 const pools = { people: [], community: [] };
@@ -183,10 +187,13 @@ describe('contract', () => {
     expect(r.now).toBe(true);
     s = r.state;
     expect(s.contract.signed).toBe(T0);
-    r = changeContract(s, 'call', 'Kayla', 'Call Kayla', T0);
+    const t = new Date(2026, 2, 2, 23, 50).getTime();
+    r = changeContract(s, 'call', 'Kayla', 'Call Kayla', T0, t);
     expect(r.now).toBe(false);
     expect(r.state.contract.call).toBe('Dave');
-    const c = catchUp(r.state, addDays(T0, 3), pools, rnd);
+    // Not after 48 hours: a full 72.
+    expect(catchUp(r.state, addDays(T0, 3), pools, rnd, t + 48 * 3600_000).state.contract.call).toBe('Dave');
+    const c = catchUp(r.state, addDays(T0, 3), pools, rnd, t + 72 * 3600_000);
     expect(c.state.contract.call).toBe('Kayla');
     expect(c.state.pend.call).toBeUndefined();
   });
@@ -272,5 +279,75 @@ describe('starting with days already sober', () => {
     expect(Object.keys(s.kept).length).toBe(0);
     const r = returnToUse(s, T0);
     expect(foundation(r)).toBe(29);
+  });
+});
+
+describe('audit fixes', () => {
+  it('keeps "$" in someone\'s own words', () => {
+    const s = update(fresh(), (x) => { x.profile.why = "saving $$ for my kids' $& future"; });
+    expect(fill('For {why}.', ctxOf(s, 'day', T0))).toBe("For saving $$ for my kids' $& future.");
+  });
+  it('never drops a dose that shares the morning time inside quiet hours', () => {
+    const s = update(fresh(), (x) => { x.notif.morning = '6:30 am'; x.plan.meds.push({ id: 'm1', n: 'Med', times: ['6:30 am'], refill: T0 }); });
+    const n = notifsFor(s, T0);
+    expect(n.some((x) => x.kind === 'meds' && x.t === '6:30 am')).toBe(true);
+  });
+  it('treats equal quiet start and end as no quiet hours', () => {
+    const s = update(fresh(), (x) => { x.notif.quietStart = '10:00 pm'; x.notif.quietEnd = '10:00 pm'; });
+    expect(inQuiet(600, s.notif)).toBe(false);
+    expect(notifsFor(s, T0).length).toBeGreaterThan(0);
+  });
+  it('does not count a service in a week before its day came round', () => {
+    const s = update(fresh(), (x) => { x.plan.svc.push({ id: 'v1', n: 'Setup', w: '', day: 1, time: '', c: '', from: addDays(T0, 2) }); });
+    expect(weekStats(s, T0, addDays(T0, 6)).svc).toEqual([0, 0]);
+    expect(weekStats(s, addDays(T0, 7), addDays(T0, 13)).svc).toEqual([0, 1]);
+  });
+  it('on a return-to-use day, a ride-it-out card has no day count and fits the moment', () => {
+    let s = returnToUse(fresh(addDays(T0, -20)), T0);
+    for (let i = 0; i < 30; i++) {
+      const r = rodeItOut(s, T0, pools, Math.random);
+      if (r.card) {
+        const m = LIB.find((x) => x.id === r.card!.id)!;
+        expect(m.x.includes('{day}')).toBe(false);
+        expect(m.ev === 'crave' || m.cb).toBeTruthy();
+      }
+      s = update(r.state, (x) => { x.rideDraws = { date: null, n: 0 }; });
+    }
+  });
+  it('brings people and community cards back once all have been heard', () => {
+    let s = update(fresh(), (x) => { x.profile.people = true; });
+    const people = [{ id: 'p1', f: 'Kayla', r: '', t: 's' as const, x: 'Hi', audioPath: null, duration: null }];
+    let seen = 0;
+    for (let i = 0; i < 80; i++) { const r = drawPostcard(s, 'day', T0, { people, community: [] }, Math.random, 's'); if (r.card.id === 'p1') seen++; s = r.state; }
+    expect(seen).toBeGreaterThan(3);
+  });
+  it('migrate repairs a missing start date', () => {
+    const raw = { ...fresh(), startDate: null } as unknown;
+    const m = migrate(raw, T0)!;
+    expect(m.startDate).toBe(T0);
+    expect(() => catchUp(m, T0, pools, rnd)).not.toThrow();
+  });
+});
+
+describe('merging two phones', () => {
+  it('keeps check-ins from both and lets a return to use stand', () => {
+    const base = fresh(addDays(T0, -5), T0);
+    const a = checkIn(base, T0, pools, rnd).state;
+    const b = update(returnToUse(base, addDays(T0, -1)), (x) => { x.updatedAt = '2000-01-01T00:00:00.000Z'; });
+    const m = mergeStates(a, b);
+    expect(m.soberDate).toBe(T0);
+    expect(m.days[addDays(T0, -1)].lapse).toBe(true);
+    expect(m.days[T0].in).toBe(true);
+    expect(m.beat).toBe(b.beat);
+    expect(m.level).toBe(1);
+  });
+  it('unions letters, notes and journal, and keeps the newer plan', () => {
+    const base = fresh();
+    const a = update(base, (x) => { x.selfLetters.push({ id: 'u1', d: 30, f: 'me', w: 1, x: 'a' }); x.plan.meet.target = 5; x.updatedAt = '2030-01-01T00:00:00.000Z'; });
+    const b = update(base, (x) => { x.selfLetters.push({ id: 'u2', d: 60, f: 'me', w: 1, x: 'b' }); x.journal.push({ date: T0, day: 1, x: 'j' }); x.updatedAt = '2029-01-01T00:00:00.000Z'; });
+    const m = mergeStates(a, b);
+    expect(m.selfLetters.map((l) => l.id).sort()).toEqual(['u1', 'u2']);
+    expect(m.journal.length).toBe(1);
+    expect(m.plan.meet.target).toBe(5);
   });
 });

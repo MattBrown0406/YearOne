@@ -228,8 +228,8 @@ export default function Today() {
 
 const st = StyleSheet.create({
   hi: { fontFamily: F.heavy, fontSize: 28, color: C.ink, flexShrink: 1, marginTop: 8 },
-  sup: { borderRadius: 999, paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderWidth: 1.5, borderColor: C.coral },
-  av: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.indigo, alignItems: 'center', justifyContent: 'center' },
+  sup: { borderRadius: 999, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderWidth: 1.5, borderColor: C.coral },
+  av: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.indigo, alignItems: 'center', justifyContent: 'center' },
   hero: { backgroundColor: C.indigo, borderRadius: 24, padding: 18, marginTop: 10 },
   big: { fontFamily: F.heavy, fontSize: 80, lineHeight: 80, color: '#fff', letterSpacing: -3, fontVariant: ['tabular-nums'] },
   heroSub: { fontFamily: F.regular, fontSize: 14, lineHeight: 20, color: C.heroSub },

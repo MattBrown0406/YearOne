@@ -65,8 +65,14 @@ export function weekStats(s: AppState, w0: DateStr, todayStr: DateStr): WeekStat
     P.meds.forEach((x) => { if (counts(d, x.from)) x.times.forEach((_, k) => { mdT++; if (l[`${x.id}_${k}`]) md++; }); });
   }
   for (let d = w0; diffDays(d, lastDay) >= 0; d = addDays(d, 1)) P.ther.forEach((x) => { if (x.day === dow(d) && counts(d, x.from)) thT++; });
-  const svT = P.svc.filter((x) => counts(lastDay, x.from)).length;
-  P.svc.forEach((x) => { if (counts(lastDay, x.from)) { const h = weekHas(s, x.id, end); if (h && diffDays(w0, h) >= 0) sv++; } });
+  const svDue = (x: Plan['svc'][number]) => {
+    if (!counts(lastDay, x.from)) return false;
+    if (x.day === -1) return true;
+    for (let d = w0; diffDays(d, lastDay) >= 0; d = addDays(d, 1)) if (dow(d) === x.day && counts(d, x.from)) return true;
+    return false;
+  };
+  const svT = P.svc.filter(svDue).length;
+  P.svc.forEach((x) => { if (svDue(x)) { const h = weekHas(s, x.id, end); if (h && diffDays(w0, h) >= 0) sv++; } });
   const inp = m + th + sv;
   const parts = ([[m, P.meet.target], [th, thT], [md, mdT], [sv, svT], [inp, P.inTarget]] as [number, number][]).filter(([, T]) => T > 0);
   const score = Math.round((parts.reduce((a, [d, T]) => a + Math.min(1, d / T), 0) / (parts.length || 1)) * 100);

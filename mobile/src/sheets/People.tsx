@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Share, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
+import { shareText } from '../lib/share';
 import { Sheet, SheetTitle } from '../components/Overlays';
 import { Btn, Choice, Field, Quote, Small, T } from '../components/ui';
 import { MEDALS } from '../domain/milestones';
@@ -14,7 +15,7 @@ export function PersonSheet({ id }: { id?: string }) {
   const [n, setN] = useState(p?.n || '');
   const [r, setR] = useState(p?.r || '');
   const [phone, setPhone] = useState(p?.phone || '');
-  const onContract = !!p && s.contract.call === p.id;
+  const onContract = !!p && (s.contract.call === p.id || s.pend.call?.v === p.id);
   return (
     <Sheet testID="person">
       <SheetTitle kicker="Your Seven" title={p ? `Edit ${p.n}` : 'Add someone you would call'} />
@@ -64,6 +65,8 @@ export function InviteSheet({ contributor }: { contributor?: Contributor }) {
   const [ask, setAsk] = useState<Ask>('any');
   const [m, setM] = useState<number>(ahead[0]?.m || 365);
   const [busy, setBusy] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
   return (
     <Sheet testID="invite">
       <SheetTitle kicker={contributor ? 'New link' : 'Invite someone'} title={contributor ? `A new link for ${contributor.name}` : 'Who would you like to hear from?'} />
@@ -90,11 +93,12 @@ export function InviteSheet({ contributor }: { contributor?: Contributor }) {
             const link = await newInviteLink(id, ask, ask === 'milestone' ? m : undefined);
             const msg = inviteMessage({ to: contributor?.name || n.trim(), from: s.profile.name.trim() || 'me', ask, milestoneLabel: MEDALS.find((M) => M.m === m)?.lbl, link });
             refreshServer();
+            if (!mounted.current) { toast(`Invite for ${contributor?.name || n.trim()} is ready. Find them under your people.`); return; }
             replaceSheet(<InviteReadySheet name={contributor?.name || n.trim()} message={msg} />);
           } catch (e) {
             toast(e instanceof Error && e.message ? e.message : "Couldn't make the link. Check your connection.");
           } finally {
-            setBusy(false);
+            if (mounted.current) setBusy(false);
           }
         }}
       />
@@ -111,7 +115,7 @@ function InviteReadySheet({ name, message }: { name: string; message: string }) 
       <View style={{ marginTop: 10, padding: 12, borderRadius: 12, borderWidth: 1.5, borderColor: '#e0dff0' }}>
         <T selectable testID="invite-text">{message}</T>
       </View>
-      <Btn kind="pri" label="Send it" onPress={() => Share.share({ message }).catch(() => toast('Select the message above and copy it.'))} />
+      <Btn kind="pri" label="Send it" onPress={() => shareText(message).then((r) => { if (r === 'copied') toast('Invite copied. Paste it into a text or email.'); else if (r === 'failed') toast('Select the message above and copy it.'); })} />
     </Sheet>
   );
 }
@@ -137,7 +141,7 @@ export function ContributorSheet({ c }: { c: Contributor }) {
           kind="ghost"
           label="Turn off their link"
           onPress={async () => {
-            try { await turnOffLink(c.id); await refreshServer(); closeSheet(); toast(`${c.name}'s link is off. What they already sent stays.`); }
+            try { await turnOffLink(c.id); await refreshServer(); toast(`${c.name}'s link is off. What they already sent stays.`); closeSheet(); }
             catch { toast("Couldn't turn it off. Check your connection."); }
           }}
         />

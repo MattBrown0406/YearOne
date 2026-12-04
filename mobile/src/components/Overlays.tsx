@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, Easing, Modal, Platform, Pressable, Scroll
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pl } from '../domain/dates';
 import { BEAT, MEDALS } from '../domain/milestones';
+import { shareText } from '../lib/share';
 import { useApp } from '../lib/store';
 import { C, F } from '../lib/theme';
 import { BeatIcon, MedalIcon } from './Medal';
@@ -31,8 +32,20 @@ function SheetHost() {
       <View style={o.scrim}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={closeSheet} />
         <View style={[o.sheet, { paddingBottom: 16 + insets.bottom }]} accessibilityViewIsModal>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 24 }}>{top}</ScrollView>
+          {/* Sheets underneath stay mounted (hidden), so a flow like Ride it out keeps its timer and ticks. */}
+          {sheets.map((sh, i) => (
+            <ScrollView
+              key={i}
+              keyboardShouldPersistTaps="handled"
+              style={i === sheets.length - 1 ? undefined : { display: 'none' }}
+              contentContainerStyle={{ padding: 18, paddingBottom: 24 }}
+            >
+              {sh}
+            </ScrollView>
+          ))}
         </View>
+        {/* On phones a modal covers everything, so messages for an open sheet show inside it. */}
+        <Toast />
       </View>
     </Modal>
   );
@@ -87,7 +100,7 @@ function Burst({ x, y, delay, c, parts }: { x: number; y: number; delay: number;
 }
 
 function CelebrationHost() {
-  const { celQ, replay, doneCelebration, state } = useApp();
+  const { celQ, replay, doneCelebration, state, toast } = useApp();
   const [reduce, setReduce] = useState(false);
   useEffect(() => { AccessibilityInfo.isReduceMotionEnabled().then(setReduce).catch(() => {}); }, []);
   const m = replay ? replay.m : celQ[0];
@@ -134,7 +147,7 @@ function CelebrationHost() {
           {body}
           <Btn kind="pri" label="Keep going" onPress={doneCelebration} testID="cel-close" />
           {isReplay ? null : (
-            <Btn kind="ghost" label="Share with my people" onPress={() => { Share.share({ message: m === 'beat' ? `Day ${state.beat} today. That's one day farther than I've gone before.` : `I reached ${MEDALS.find((x) => x.m === m)?.lbl} sober today.` }).catch(() => {}); }} />
+            <Btn kind="ghost" label="Share with my people" onPress={() => { shareText(m === 'beat' ? `Day ${state.beat} today. That's one day farther than I've gone before.` : `I reached ${MEDALS.find((x) => x.m === m)?.lbl} sober today.`).then((r) => { if (r === 'copied') toast('Copied. Paste it into a message to your people.'); }); }} />
           )}
         </View>
       </View>
@@ -156,11 +169,12 @@ function Toast() {
 }
 
 export function Overlays() {
+  const { sheets } = useApp();
   return (
     <>
       <SheetHost />
       <CelebrationHost />
-      <Toast />
+      {sheets.length ? null : <Toast />}
     </>
   );
 }

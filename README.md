@@ -1,4 +1,4 @@
-# Year One
+# Year One: Addiction Recovery
 
 A recovery app **owned by the person in recovery**, built around one goal: reaching one year of continuous sobriety.
 
@@ -12,10 +12,13 @@ Year One is the third product alongside Sober Helpline and Family Bridge, and it
 
 ## Status
 
-**Design prototype.** There is no production app yet.
+**First build of the app.** Not yet released to the app stores. The site will be yearoneapp.com.
 
-- `prototype/index.html` is a single-file, clickable prototype of the reward center and core screens. Open it in any browser; it runs with sample data and saves progress in that browser only.
-- `docs/` holds the product design.
+- `mobile/` is the app for iOS, Android and the web (Expo + Supabase). See `mobile/README.md`.
+- `supabase/` holds the database migrations and server functions. `recorder/` is the page family members use to
+  send messages without an account.
+- `prototype/index.html` is the original single-file, clickable prototype, with sample data.
+- `docs/` holds the product design, backend notes, moderation guide and bug audits.
 
 ## The idea in one paragraph
 

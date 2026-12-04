@@ -114,6 +114,7 @@ export function Seg<V extends string>({ options, value, onChange }: { options: [
           key={v}
           accessibilityRole="tab"
           accessibilityState={{ selected: v === value }}
+          aria-selected={v === value}
           onPress={() => onChange(v)}
           style={[s.segB, v === value && s.segOn]}
         >
@@ -184,7 +185,7 @@ export const s = StyleSheet.create({
   outline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: C.line },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   btn: { minHeight: 44, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  mini: { minHeight: 40, paddingHorizontal: 12, paddingVertical: 8, marginTop: 0 },
+  mini: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, marginTop: 0 },
   btnT: { fontFamily: F.semibold, fontSize: 16, color: C.ink, textAlign: 'center' },
   pri: { backgroundColor: C.coral },
   ind: { backgroundColor: C.indigo },
@@ -193,10 +194,10 @@ export const s = StyleSheet.create({
   link: { fontFamily: F.semibold, fontSize: 16, color: C.coralInk, textDecorationLine: 'underline' },
   input: { borderWidth: 1.5, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12, minHeight: 46, fontSize: 16, fontFamily: F.regular, color: C.ink, backgroundColor: C.paper },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
-  chip: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: C.mist, minHeight: 40, justifyContent: 'center' },
+  chip: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: C.mist, minHeight: 44, justifyContent: 'center' },
   chipOn: { backgroundColor: C.coralTint, borderWidth: 2, borderColor: C.coral, paddingHorizontal: 10, paddingVertical: 7 },
   seg: { flexDirection: 'row', backgroundColor: C.mist, borderRadius: 14, padding: 4, gap: 4, marginTop: 10 },
-  segB: { flex: 1, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  segB: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   segOn: { backgroundColor: C.paper },
   segT: { fontFamily: F.semibold, fontSize: 14, color: C.soft },
   check: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 8, minHeight: 44 },

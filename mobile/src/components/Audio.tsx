@@ -1,4 +1,4 @@
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { audioUrl } from '../lib/remote';
@@ -8,6 +8,8 @@ const mmss = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).
 
 function Player({ uri, duration }: { uri: string; duration: number | null }) {
   const player = useAudioPlayer({ uri });
+  // Voice notes from family should play even when the phone's silent switch is on.
+  useEffect(() => { setAudioModeAsync({ playsInSilentMode: true }).catch(() => {}); }, []);
   const st = useAudioPlayerStatus(player);
   const total = st.duration || duration || 0;
   return (

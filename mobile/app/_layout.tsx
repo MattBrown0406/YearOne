@@ -8,34 +8,47 @@ import React, { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Overlays } from '../src/components/Overlays';
+import { Btn, H2, Small } from '../src/components/ui';
 import { AppProvider, useApp } from '../src/lib/store';
 import { C } from '../src/lib/theme';
 
 const TABS = ['today', 'rewards', 'seven', 'year', 'plan'];
 
 function Gate() {
-  const { authReady, loaded, session, state } = useApp();
+  const { authReady, loaded, session, state, loadError, retryLoad, signOut } = useApp();
   const segs = useSegments();
   const router = useRouter();
   const where = segs[0] as string | undefined;
   const ready = authReady && loaded;
+  const lastResponse = Platform.OS === 'web' ? null : Notifications.useLastNotificationResponse();
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || loadError) return;
     if (!session) { if (where !== 'sign-in') router.replace('/sign-in'); }
     else if (!state) { if (where !== 'onboarding') router.replace('/onboarding'); }
     else if (where === 'sign-in' || where === 'onboarding' || !where) router.replace('/(tabs)');
-  }, [ready, session, state, where, router]);
+  }, [ready, session, state, where, router, loadError]);
 
-  // Tapping a reminder opens the tab it is about.
+  // Tapping a reminder opens the tab it is about, including when the tap started the app.
   useEffect(() => {
-    if (Platform.OS === 'web') return;
-    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
-      const go = r.notification.request.content.data?.go;
-      if (typeof go === 'string' && TABS.includes(go)) router.navigate(go === 'today' ? '/(tabs)' : `/(tabs)/${go}`);
-    });
-    return () => sub.remove();
-  }, [router]);
+    if (!lastResponse || !state || where !== '(tabs)') return;
+    const go = lastResponse.notification.request.content.data?.go;
+    Notifications.clearLastNotificationResponse();
+    if (typeof go === 'string' && TABS.includes(go) && go !== 'today') router.navigate(`/(tabs)/${go}` as never);
+  }, [lastResponse, state, where, router]);
 
+  if (ready && loadError) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.paper, padding: 24 }}>
+        <View style={{ maxWidth: 420, width: '100%' }}>
+          <H2>We couldn't reach your account</H2>
+          <Small>Your progress is saved on our server, and we didn't want to start you over by mistake. Check your connection and try again.</Small>
+          <Btn kind="pri" label="Try again" onPress={retryLoad} testID="retry-load" />
+          <Btn kind="ghost" label="Sign out" onPress={signOut} />
+          <Small style={{ marginTop: 14 }}>In crisis? Call or text 988, any time. In danger right now: 911.</Small>
+        </View>
+      </View>
+    );
+  }
   if (!ready) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.field }}>

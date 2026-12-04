@@ -55,13 +55,7 @@ export async function loadServerData(uid: string): Promise<ServerData> {
       .eq('status', 'ready')
       .order('created_at', { ascending: true })
       .limit(500),
-    supabase
-      .from('community_notes')
-      .select('id, body, signer, region, days_sober')
-      .eq('status', 'approved')
-      .neq('author_id', uid)
-      .order('created_at', { ascending: false })
-      .limit(200),
+    supabase.rpc('community_feed', { p_limit: 200 }),
     supabase.from('contributors').select('id, display_name, relationship, can_send').eq('owner_id', uid).order('created_at'),
     supabase.from('contributor_invites').select('contributor_id, expires_at, revoked_at').eq('owner_id', uid),
   ]);
@@ -76,7 +70,7 @@ export async function loadServerData(uid: string): Promise<ServerData> {
     else if (r.purpose === 'hard_moment') hard.push(base);
     else people.push({ ...base, t: r.tier });
   });
-  const community: CommunityCard[] = (cn.data || []).map((n) => ({
+  const community: CommunityCard[] = ((cn.data || []) as { id: string; body: string; signer: string; region: string; days_sober: number }[]).map((n) => ({
     id: n.id,
     f: n.signer,
     r: [regionLabel(n.region), daysSoberLabel(n.days_sober)].filter(Boolean).join(' · '),
@@ -109,21 +103,38 @@ export async function markDelivered(id: string) {
 }
 
 export async function audioUrl(path: string): Promise<string | null> {
-  const { data, error } = await supabase.storage.from('postcard-audio').createSignedUrl(path, 3600);
+  const { data, error } = await supabase.storage.from('postcard-audio').createSignedUrl(path, 900);
   return error ? null : data.signedUrl;
 }
 
 // App state
 
-export async function loadRemoteState(uid: string): Promise<{ state: unknown; updatedAt: string } | null> {
-  const { data, error } = await supabase.from('user_state').select('state, updated_at').eq('owner_id', uid).maybeSingle();
+/** The server copy and its version. Version 0 means there is no copy yet. Throws when it can't be reached. */
+export async function loadRemoteState(uid: string): Promise<{ state: unknown | null; version: number }> {
+  const { data, error } = await supabase.from('user_state').select('state, version').eq('owner_id', uid).maybeSingle();
   if (error) throw error;
-  if (!data || !data.state || Object.keys(data.state as object).length === 0) return null;
-  return { state: data.state, updatedAt: data.updated_at };
+  if (!data) return { state: null, version: 0 };
+  const empty = !data.state || Object.keys(data.state as object).length === 0;
+  return { state: empty ? null : data.state, version: data.version };
 }
 
-export async function saveRemoteState(uid: string, s: AppState) {
-  const { error } = await supabase.from('user_state').upsert({ owner_id: uid, state: s, version: s.v, updated_at: s.updatedAt });
+export class VersionConflict extends Error {}
+
+/** Save on top of the version this phone last saw. Returns the new version, or throws VersionConflict. */
+export async function saveRemoteState(s: AppState, base: number): Promise<number> {
+  const { data, error } = await supabase.rpc('save_user_state', { p_state: s, p_base: base });
+  if (error) {
+    if (error.code === '40001' || /version conflict/i.test(error.message)) throw new VersionConflict('version conflict');
+    throw new Error(error.message);
+  }
+  return data as number;
+}
+
+/** Record check-ins for recent days, so the server knows about a return to use even if the first write failed. */
+export async function syncCheckins(s: AppState, days: DateStr[]) {
+  const rows = days.filter((d) => s.days[d]?.in || s.days[d]?.lapse).map((d) => ({ day: d, sober: !s.days[d].lapse }));
+  if (!rows.length) return;
+  const { error } = await supabase.from('checkins').upsert(rows, { onConflict: 'owner_id,day' });
   if (error) throw error;
 }
 
@@ -176,7 +187,24 @@ export async function saveNotifPrefs(uid: string, N: NotifPrefs) {
 
 export async function savePushToken(token: string) {
   const platform = Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'web';
-  await supabase.from('push_tokens').upsert({ token, platform, last_seen_at: new Date().toISOString() }, { onConflict: 'token' });
+  await supabase.rpc('claim_push_token', { p_token: token, p_platform: platform });
+}
+
+/** On sign-out: this device stops receiving this account's pushes. */
+export async function releasePushTokens() {
+  const uid = (await supabase.auth.getUser()).data.user?.id;
+  if (uid) await supabase.from('push_tokens').delete().eq('owner_id', uid);
+}
+
+/** Delete the account and everything in it (server function, with the person's own session). */
+export async function deleteAccount() {
+  const { error } = await supabase.functions.invoke('delete-account', { method: 'POST', body: { confirm: true } });
+  if (error) throw new Error("Couldn't delete your account. Check your connection and try again.");
+}
+
+export async function reportNote(noteId: string, reason: 'not-helpful' | 'harmful' | 'contact' | 'other') {
+  const { error } = await supabase.from('community_note_reports').insert({ note_id: noteId, reason });
+  if (error && error.code !== '23505') throw new Error("Couldn't send the report. Try again.");
 }
 
 // Pass it on
@@ -190,7 +218,8 @@ export async function sendCommunityNote(note: { body: string; signer: string; re
   });
   if (error) {
     if (/daily limit/i.test(error.message)) throw new Error("You've passed on five notes today. Thank you. Try again tomorrow.");
-    throw error;
+    if (/^Notes can't/.test(error.message)) throw new Error(`${error.message} Notes reach people in their first week, so they stay inside the app.`);
+    throw new Error("Couldn't send. Check your connection and try again.");
   }
 }
 

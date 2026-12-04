@@ -1,4 +1,4 @@
-import { addDays, diffDays, isValidDate, type DateStr } from './dates';
+import { addDays, diffDays, fmtShort, isValidDate, parse, type DateStr } from './dates';
 import { bump, knock } from './level';
 import { LETTER_DAYS, MEDALS, FWD } from './milestones';
 import { dayKept, due, weekStart, weekStats } from './plan';
@@ -83,7 +83,9 @@ export function migrate(raw: unknown, today: DateStr): AppState | null {
   const r = raw as Partial<AppState>;
   if (!r.soberDate || !isValidDate(r.soberDate) || !r.profile) return null;
   const base = baseState({ profile: r.profile as Profile, soberDate: r.soberDate, today: r.startDate && isValidDate(r.startDate) ? r.startDate : today });
-  const out = { ...base, ...r, soberDate: r.soberDate } as AppState;
+  const out = { ...base, ...r, soberDate: r.soberDate, startDate: base.startDate } as AppState;
+  if (out.wkEval && !isValidDate(out.wkEval)) out.wkEval = null;
+  if (!out.updatedAt || typeof out.updatedAt !== 'string') out.updatedAt = new Date(0).toISOString();
   out.profile = { ...PROFILE_DEFAULT, ...r.profile };
   out.plan = { ...base.plan, ...(r.plan || {}), meet: { ...base.plan.meet, ...(r.plan?.meet || {}) } };
   out.contract = { ...base.contract, ...(r.contract || {}) };
@@ -243,12 +245,15 @@ export const medalEarnedBefore = (s: AppState, m: number) => !medalEarned(s, m) 
  * Daily housekeeping: apply Contract changes whose 72 hours are up, score finished plan weeks
  * (a kept week, 80% or more, brings a postcard) and sync ladder rungs.
  */
-export function catchUp(s0: AppState, today: DateStr, pools: Pools, rnd: () => number = Math.random): { state: AppState; effects: Effect[] } {
+/** When a pending Contract change takes effect, in ms. Older saves stored a date: the start of that day. */
+export const pendingAt = (at: string) => (at.length === 10 ? parse(at).getTime() : Date.parse(at));
+
+export function catchUp(s0: AppState, today: DateStr, pools: Pools, rnd: () => number = Math.random, now: number = Date.now()): { state: AppState; effects: Effect[] } {
   let s = clone(s0);
   const effects: Effect[] = [];
   (Object.keys(s.pend) as ContractKey[]).forEach((k) => {
     const p = s.pend[k];
-    if (p && diffDays(p.at, today) >= 0) {
+    if (p && pendingAt(p.at) <= now) {
       s.contract[k] = p.v;
       delete s.pend[k];
       effects.push({ toast: `A Contract change took effect: ${p.label}` });
@@ -262,9 +267,12 @@ export function catchUp(s0: AppState, today: DateStr, pools: Pools, rnd: () => n
     s.wkEval = w;
     if (sc >= 80) {
       s.keptWeeks++;
-      const r = drawPostcard(s, 'plan', today, pools, rnd);
-      s = r.state;
-      effects.push({ card: r.card, why: `Plan kept the week of ${w} (${sc}%).` });
+      // No postcard on the day of a return to use; the kept week still counts.
+      if (!s.days[today]?.lapse) {
+        const r = drawPostcard(s, 'plan', today, pools, rnd);
+        s = r.state;
+        effects.push({ card: r.card, why: `Plan kept the week of ${fmtShort(w)} (${sc}%).` });
+      } else effects.push({ toast: `Plan kept the week of ${fmtShort(w)} (${sc}%).` });
     }
     w = addDays(w, 7);
   }
@@ -286,7 +294,7 @@ export function rungState(s: AppState, id: string, d: number, today: DateStr): '
  * Change a Contract term. Setting a term for the first time takes effect now. Changing or removing an
  * existing commitment waits 72 hours, so it is decided on a clear day, and the witness can be told.
  */
-export function changeContract(s0: AppState, k: ContractKey, v: string, label: string, today: DateStr): { state: AppState; now: boolean; message: string } {
+export function changeContract(s0: AppState, k: ContractKey, v: string, label: string, today: DateStr, now: number = Date.now()): { state: AppState; now: boolean; message: string } {
   const s = clone(s0);
   const cur = s.contract[k];
   v = v.trim();
@@ -303,7 +311,7 @@ export function changeContract(s0: AppState, k: ContractKey, v: string, label: s
     touch(s);
     return { state: s, now: true, message: 'Added to your Contract. In effect now.' };
   }
-  s.pend[k] = { v, label, at: addDays(today, 3) };
+  s.pend[k] = { v, label, at: new Date(now + 72 * 3600_000).toISOString() };
   touch(s);
   return { state: s, now: false, message: 'This change waits 72 hours.' };
 }

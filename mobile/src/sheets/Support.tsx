@@ -143,9 +143,9 @@ export function RideItOutSheet() {
         <H3>Write it out</H3>
         <Small>Put the thought on paper, or send a few words to someone.</Small>
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-          <Btn kind="ghost" mini label="To myself" onPress={() => openSheet(<WriteSheet mode="self" />)} style={{ marginTop: 8 }} />
-          <Btn kind="ghost" mini label="To my people" onPress={() => openSheet(<WriteSheet mode="person" />)} style={{ marginTop: 8 }} />
-          <Btn kind="ghost" mini label="To someone new" onPress={() => openSheet(<WriteSheet mode="new" />)} style={{ marginTop: 8 }} />
+          <Btn kind="ghost" mini label="To myself" onPress={() => openSheet(<WriteSheet mode="self" back />)} style={{ marginTop: 8 }} />
+          <Btn kind="ghost" mini label="To my people" onPress={() => openSheet(<WriteSheet mode="person" back />)} style={{ marginTop: 8 }} />
+          <Btn kind="ghost" mini label="To someone new" onPress={() => openSheet(<WriteSheet mode="new" back />)} style={{ marginTop: 8 }} />
         </View>
       </Card>
       <Card>
@@ -199,12 +199,15 @@ const addStarter = (cur: string, x: string) => {
 };
 
 /** Writing as a way through obsessive thoughts about returning to use: to yourself, to one of your people, or to someone new. */
-export function WriteSheet({ mode: m0 }: { mode: 'self' | 'person' | 'new' }) {
-  const { state: s, today, setState, toast, closeAll } = useLoaded();
+/** `back`: opened from inside another flow (Ride it out), so finishing returns there instead of closing everything. */
+export function WriteSheet({ mode: m0, back }: { mode: 'self' | 'person' | 'new'; back?: boolean }) {
+  const { state: s, today, setState, update, toast, closeAll: closeAllSheets, closeSheet } = useLoaded();
+  const closeAll = back ? closeSheet : closeAllSheets;
   const [mode, setMode] = useState(m0);
   const [x, setX] = useState('');
   const [keep, setKeep] = useState(false);
   const [sign, setSign] = useState(true);
+  const [withRegion, setWithRegion] = useState(true);
   const [to, setTo] = useState(s.seven[0]?.id || '');
   const [busy, setBusy] = useState(false);
   const ds = D.daysSoberOn(s, today);
@@ -232,8 +235,9 @@ export function WriteSheet({ mode: m0 }: { mode: 'self' | 'person' | 'new' }) {
       if (ds <= 0) { toast('You can pass a note on from tomorrow, your new day 1.'); return; }
       setBusy(true);
       try {
-        await sendCommunityNote({ body: t, signer: sign ? s.profile.name.trim() || 'Anonymous' : 'Anonymous', region: sign ? s.profile.region : '', days: ds });
-        setState(D.recordSent(s, { m: null, x: t, signed: sign, withRegion: sign }, today));
+        const reg = sign && withRegion;
+        await sendCommunityNote({ body: t, signer: sign ? s.profile.name.trim() || 'Anonymous' : 'Anonymous', region: reg ? s.profile.region : '', days: ds });
+        update((cur) => D.recordSent(cur, { m: null, x: t, signed: sign, withRegion: reg }, today));
         closeAll();
         toast('Sent. Once a reviewer approves it, it reaches someone in their first week.');
       } catch (e) {
@@ -257,7 +261,9 @@ export function WriteSheet({ mode: m0 }: { mode: 'self' | 'person' | 'new' }) {
       {mode === 'self' ? <Check label="Keep it as a letter for a future hard moment" value={keep} onChange={setKeep} /> : null}
       {mode === 'new' ? (
         <>
-          <Check label={`Sign it "${D.signature(s.profile.name.trim() || 'Anonymous', s.profile.region, ds)}"`} sub="Otherwise it's signed Anonymous with your days sober." value={sign} onChange={setSign} />
+          <Check label="Sign with my first name" sub="Otherwise it's signed Anonymous with your days sober." value={sign} onChange={setSign} />
+          {sign && s.profile.region.trim() ? <Check label={`Include where I live (${D.regionLabel(s.profile.region)})`} value={withRegion} onChange={setWithRegion} /> : null}
+          <Small>Signed: {D.signature(sign ? s.profile.name.trim() || 'Anonymous' : 'Anonymous', sign && withRegion ? s.profile.region : '', ds)}</Small>
           <Small>Notes are read by a reviewer before anyone sees them.</Small>
         </>
       ) : null}
