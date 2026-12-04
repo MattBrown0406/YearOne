@@ -31,7 +31,7 @@ Risk is not spread evenly across the year, so the app isn't either.
 1. **The Contract.** Written on a strong day, it sets:
    - verified-testing frequency, once the premium testing feature launches
    - who hears about verified results
-   - who the person calls within an hour of using
+   - who the person calls at their first sober moment after using (never under the influence)
    - the step up in care after a return to use
    - what a return to use never takes away
 
@@ -93,7 +93,7 @@ In production, organizers or meeting secretaries confirm attendance, for example
 When the person reports use, or a test is positive, the day count resets honestly. The goal of what follows is to get them safe and back into care fast:
 
 1. **Safety.** Tolerance has dropped, so overdose risk is high. Remind them about naloxone and not using alone. Show the Never Use Alone line, 911 and 988.
-2. **Call within the hour**, the person named in the Contract.
+2. **Call at the first sober moment**: the person named in the Contract, not while under the influence. Safety calls to 911 or 988 never wait.
 3. **Step up care this week**, the step named in the Contract. In production this hands off to ReferralFit.
 4. **A 72-hour plan.**
 

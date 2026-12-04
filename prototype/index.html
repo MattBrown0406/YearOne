@@ -69,6 +69,19 @@ p{margin:6px 0}
 .row3>div{flex:1}
 .mini{min-height:40px;padding:6px 12px;font-size:14px}
 .fl label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
+.wr i.ms{box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.35)}
+.medals{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}
+.medals button{background:none;border:0;padding:4px 0;display:grid;justify-items:center;gap:4px;font:inherit;font-size:13px;color:var(--soft);cursor:pointer;min-height:44px}
+.medals button svg{width:100%;max-width:52px;height:auto}
+.medals button.no svg{opacity:.22;filter:grayscale(1)}
+.medals button.got{color:var(--ink);font-weight:600}
+.cel{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(8,8,28,.86);padding:20px}
+.cel.on{display:flex}
+.cel canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.celcard{position:relative;background:var(--paper);color:var(--ink);border-radius:28px;padding:26px 22px;max-width:360px;width:100%;text-align:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.celcard{animation:none}}
+@media (max-width:899px){.cel{position:fixed}}
 .hero{background:var(--indigo);color:#fff;border-radius:24px;padding:18px;display:block;gap:12px;margin-top:8px}
 .big{font-size:clamp(64px,18vw,86px);font-weight:800;line-height:.92;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .hero .sub{font-size:14px;color:#d4d6ff;margin-top:8px}
@@ -182,6 +195,7 @@ textarea{min-height:84px;resize:vertical}
     <div class="sb"><span id="clock">9:41</span><span>Year One</span></div>
     <main class="scr" id="scr" tabindex="-1"></main>
     <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+    <div class="cel" id="cel" role="dialog" aria-modal="true" aria-labelledby="cel-title"><canvas id="celcv"></canvas><div class="celcard" id="celcard"></div></div>
     <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div></div>
     <div class="toast" id="toast" role="status"></div>
   </div>
@@ -196,7 +210,7 @@ textarea{min-height:84px;resize:vertical}
       <dt>Reset, not punishment</dt><dd>A return to use drops the level to 1, as does a missed or positive verified test when testing is on. Three kept days bring the old level back. Bricks, opened letters and earned rungs are never taken away.</dd>
       <dt>Unpredictable</dt><dd>You never know who the next postcard is from.</dd>
       <dt>Verified testing (premium, coming soon)</dt><dd>Observed, lab-backed testing through a lab partner, added to the Contract as a premium feature. Until it launches the app shows it as coming soon, and nothing self-reported ever counts as a test.</dd>
-      <dt>Personal, even alone</dt><dd>Postcards come from the person's own people, from people further along in recovery, and from 134 messages written for their profile: day, pathway, what matters to them, and their own reason.</dd>
+      <dt>Personal, even alone</dt><dd>Postcards come from the person's own people, from people further along in recovery, and from 148 messages written for their profile: day, pathway, what matters to them, and their own reason.</dd>
     </dl>
     <h2 id="oddsh">Postcard odds</h2>
     <div class="odds" id="odds"></div>
@@ -230,7 +244,7 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v5';
+const DAY=864e5, KEY='year-one-proto-v6';
 const MSG=[
 ['m1','Dave','sponsor','s',14,"Another one in the books. Call me tonight if you want to, or don't. Either way, I'm proud of you."],
 ['m2','Renee','peer coach','s',9,"Clean result logged. That's a fact nobody gets to take from you."],
@@ -326,10 +340,10 @@ const LIB=[
 ['y49','m','path=12step',"Whatever step you're on, today you practised the one that matters most: you didn't pick up. Tell your sponsor."],
 ['y50','s','path=12step',"Meeting, phone call, honest day. The simple program, done simply."],
 ['y51','m','path=12step',"Somebody in your home group was where you are once. One day somebody will look at you the same way."],
-['y52','s','path=smart',"You noticed the urge, weighed it, and chose. That's the skill, and you're getting good at it."],
+['y52','s','path=secular',"You noticed the urge, weighed it, and chose. That's the skill, and you're getting good at it."],
 ['y53','m','path=smart',"Your own cost-benefit list said no, and you listened. Every time you do, you have more evidence that you can."],
 ['y54','s','path=smart',"Self-management in action: another day where your long-term goals beat a short-term urge."],
-['y55','s','path=smart',"Your plan worked today. Keep using it, and keep adjusting it when it needs adjusting."],
+['y55','s','path=secular',"Your plan worked today. Keep using it, and keep adjusting it when it needs adjusting."],
 ['y56','s','path=faith',"Grace showed up today, and so did you. Both count."],
 ['y57','m','path=faith',"“His mercies are new every morning.” So is your chance to stay sober, and today you took it."],
 ['y58','s','path=faith',"You didn't have to carry today alone. Thank God for that, and give yourself a little credit too."],
@@ -413,10 +427,32 @@ const LIB=[
 ['y131','s','ev=day',"Every box checked today, {name}. That's what a kept day looks like."],
 ['y132','s','ev=day',"You did what you said you'd do today. All of it."],
 ['y133','m','ev=day',"Meetings, medication, the people in your plan: today you showed up for every part of your recovery. Days like this are how a year gets built."],
-['y134','s','ev=day',"Day {day}, kept. Rest well."]
+['y134','s','ev=day',"Day {day}, kept. Rest well."],
+['y135','s','path=celebrate',"\u201cRealize I'm not God.\u201d It's the first principle, and today you lived it."],
+['y136','m','path=celebrate',"Hurts, habits and hang-ups don't get the last word. You showed up for your recovery today, and your story is becoming a testimony."],
+['y137','s','path=celebrate',"Another week closer to sharing your testimony. Day {day}."],
+['y138','s','path=dharma',"Another day of renunciation, chosen freely. That's freedom, not loss."],
+['y139','m','path=dharma',"Cravings arise, peak and pass. You sat with one, breathed with it, and let it go. That's the practice."],
+['y140','s','path=dharma',"Your sangha is part of your recovery. Showing up for them is practice too."],
+['y141','s','path=dharma',"Wise action today, {name}. One mindful choice after another."],
+['y142','s','path=lifering',"Your Sober Self ran the show today. Keep feeding it."],
+['y143','m','path=lifering',"Sobriety, secularity, self-help: today you practised all three, on your own terms."],
+['y144','s','path=wfs',"\u201cHappiness is a habit I am developing.\u201d Today was practice, and you practised."],
+['y145','m','path=wfs',"\u201cI am a competent woman and have much to give life.\u201d Day {day} is proof."],
+['y146','s','path=wellbriety',"Another day walking the Red Road. Day {day}."],
+['y147','m','path=wellbriety',"Wellbriety heals the whole circle: you, your family, your community. Today your part of the circle grew stronger."],
+['y148','s','path=secular',"Evidence, not willpower alone: another day where your tools worked."]
 ].map(([id,t,c,x])=>{const o={id,t,x};c.split(';').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');o[k]=v===undefined?true:v});return o});
 const MS=[7,14,30,60,90,100,120,180,270,365];
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MEDALS=[
+ {m:30,n:'Bronze',lbl:'30 days',a:'#e7a86f',b:'#8c5326',x:'One month. Thirty mornings you chose this.'},
+ {m:60,n:'Silver',lbl:'60 days',a:'#f4f6fa',b:'#949cab',x:"Two months, and it's starting to feel like yours."},
+ {m:90,n:'Gold',lbl:'90 days',a:'#ffe08a',b:'#bf870f',x:'Ninety days. In a lot of rooms, this is the number people remember.'},
+ {m:180,n:'Platinum',lbl:'6 months',a:'#f5f8fc',b:'#a9b6c9',x:'Six months. Half a year of honest days.'},
+ {m:270,n:'Emerald',lbl:'9 months',a:'#7ce8b8',b:'#0f7a54',x:'Nine months. Long enough to grow something new.'},
+ {m:365,n:'Diamond',lbl:'1 year',a:'#ecfcff',b:'#7cc9ef',x:'One year. Every single day of it, chosen.'}];
+const medalSvg=(M,size=64)=>`<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="g${M.m}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${M.a}"/><stop offset="1" stop-color="${M.b}"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#g${M.m})"/><circle cx="32" cy="32" r="23" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M14 22a20 20 0 0 1 14-11" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/><text x="32" y="${M.m<180?38:37}" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="${M.m<180?18:13}" fill="#1b0c06" fill-opacity=".8">${M.m<180?M.m:M.lbl.replace(' months','mo').replace(' year','yr')}</text></svg>`;
 const BOARD=[
 {id:'b1',c:'Home group',t:'Greeter',w:'Tuesday Night Big Book',day:2,time:'6:30 pm',min:0,x:"Shake hands at the door. You're the first face a newcomer sees."},
 {id:'b2',c:'Home group',t:'Chair setup',w:'Sunday Morning Serenity',day:0,time:'9:00 am',min:0,x:'Twenty minutes early, ten minutes of work, a room ready for forty people.'},
@@ -432,11 +468,15 @@ const BOARD=[
 {id:'b12',c:'Get out and connect',t:'Sunrise hike',w:'Recovery Hiking Club',day:6,time:'6:30 am',min:0,x:'Four miles, a summit and breakfast after.'},
 {id:'b13',c:'Get out and connect',t:'Recovery yoga',w:'Studio North',day:1,time:'6:00 pm',min:0,x:'A class for people in recovery. Mats provided.'}];
 const BCATS=['Home group','Carry the message','Community','Get out and connect'];
-const PATHS=[['12step','12-step program'],['smart','SMART Recovery or secular'],['faith','Faith-based'],['other','Still figuring it out']];
+const PATHS=[['12step','12-step: AA, NA, CA and others'],['celebrate','Celebrate Recovery'],['dharma','Recovery Dharma or Refuge Recovery'],['smart','SMART Recovery'],['lifering','LifeRing Secular Recovery'],['wfs','Women for Sobriety'],['wellbriety','Wellbriety'],['faith','Faith-based: church or ministry'],['other','Still figuring it out']];
+// Each path also matches the messages written for its wider family.
+const FAMILY={'12step':['12step'],celebrate:['faith'],dharma:[],smart:['secular'],lifering:['secular'],wfs:['secular'],wellbriety:['12step'],faith:['faith'],other:[]};
+const FAMLBL={secular:'secular recovery',faith:'faith'};
+const pathOk=(tag,P)=>tag===P.path||(FAMILY[P.path]||[]).includes(tag)||(tag==='faith'&&P.matters.includes('faith'));
 const MATTERS=[['kids','Kids'],['family','Family'],['work','Work'],['faith','Faith'],['fitness','Fitness'],['outdoors','Outdoors'],['create','Music and art'],['pets','Pets'],['learning','School and learning']];
 const TONES=[['warm','Warm'],['direct','Straight talk'],['light','A little humor']];
 const STAGE={landing:'Landing',build:'Build',prove:'Prove',own:'Own'};
-const PROFILE0={name:'Jordan',path:'12step',meds:true,matters:['kids','family','outdoors'],kid:'Mia',pet:'',why:'being there for Mia',tone:'warm',people:true};
+const PROFILE0={name:'Jordan',path:'12step',meds:true,matters:['kids','family','outdoors'],kid:'Mia',pet:'',why:"Mia and the life we're building",tone:'warm',people:true};
 const TIER={s:['Short','var(--sky)'],m:['Longer','var(--coral)'],b:['Rare','var(--bronze)']};
 const TABS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],['rewards','Rewards','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>'],['people','Seven','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.9"/>'],['year','Year','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['plan','Plan','<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3.5 5l1.5 1.5L7.5 4M3.5 12l1.5 1.5 2.5-2.5M3.5 19l1.5 1.5 2.5-2.5"/>']];
 const $=s=>document.querySelector(s);
@@ -468,7 +508,7 @@ function seed(){
     contract:{tests:3,share:'milestones',call:'Dave'},
     storms:[]};
   for(let i=0;i<41;i++)S.days[i]={in:1};
-  S.profile=JSON.parse(JSON.stringify(PROFILE0));S.msSeen={};S.cards=34;
+  S.profile=JSON.parse(JSON.stringify(PROFILE0));S.msSeen={};S.cards=34;S.cel={'30@0':1};S.medals=[{m:30,i:29}];S.celQueue=0;
   [['m9',29],['y50',30],['m3',31],['m20',33],['c4',35],['m2',36],['y66',37],['m13',38],['m16',40]].forEach(([id,i])=>{const m=id[0]==='m'?msg(id):id[0]==='c'?COMM.find(c=>c.id===id):LIB.find(l=>l.id===id);S.heard[id]=1;
     S.draws.unshift(id[0]==='y'?{id,src:'y',i,t:m.t,f:'Year One',x:fill(m.x,ctx('test',i-S.soberIdx+1)),why:[]}:{id,src:id[0]==='m'?'p':'c',i,t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x})});
   ['m5','m8','m12'].forEach(id=>S.heard[id]=1);
@@ -526,11 +566,11 @@ function ctx(ev,dsOver){const ds=dsOver??days(),P=S.profile,t=ti(),nx=MS.find(m=
   return{ev,ds,st:stageOf(ds),P,next:nx,left:nx?nx-ds:0,storm:st?st.n:'',comeback:S.lapses.length>0&&ds<=21,faith:P.path==='faith'||P.matters.includes('faith')}}
 function fits(m,c){const P=c.P;
   if(m.ms||(m.ev&&m.ev!==c.ev)||(m.st&&m.st!==c.st)||(m.meds&&!P.meds)||(m.mt&&!P.matters.includes(m.mt))||(m.tone&&m.tone!==P.tone)||(m.cb&&!c.comeback)||(m.sp&&!c.storm))return false;
-  if(m.path&&(m.path==='faith'?!c.faith:m.path!==P.path))return false;
+  if(m.path&&!pathOk(m.path,P))return false;
   const x=m.x;return !((x.includes('{kid}')&&!P.kid.trim())||(x.includes('{pet}')&&!P.pet.trim())||(x.includes('{why}')&&!P.why.trim())||(x.includes('{next}')&&!c.next))}
 const spec=m=>['ev','st','path','meds','mt','tone','cb','sp'].filter(k=>m[k]).length+(/\{(kid|pet|why|storm)\}/.test(m.x)?1:0);
 function fill(x,c){const P=c.P,s=x.replace(/\{name\}/g,P.name.trim()||'friend').replace(/\{day\}/g,c.ds).replace(/\{kid\}/g,P.kid.trim()).replace(/\{pet\}/g,P.pet.trim()).replace(/\{why\}/g,P.why.trim().replace(/[.!]+$/,'')).replace(/\{next\}/g,c.next).replace(/\{left\}/g,c.left).replace(/\{storm\}/g,c.storm);return s.charAt(0).toUpperCase()+s.slice(1)}
-function reasons(m,c){const r=['day '+c.ds];if(m.st)r.push(STAGE[m.st]+' stage');if(m.ms)r.push('a milestone');if(m.path)r.push((PATHS.find(p=>p[0]===m.path)||['','faith'])[1]);if(m.meds)r.push('medication');if(m.mt)r.push((MATTERS.find(x=>x[0]===m.mt)||['',''])[1].toLowerCase());
+function reasons(m,c){const r=['day '+c.ds];if(m.st)r.push(STAGE[m.st]+' stage');if(m.ms)r.push('a milestone');if(m.path)r.push((PATHS.find(p=>p[0]===m.path)||[])[1]||FAMLBL[m.path]||m.path);if(m.meds)r.push('medication');if(m.mt)r.push((MATTERS.find(x=>x[0]===m.mt)||['',''])[1].toLowerCase());
   if(m.x.includes('{why}'))r.push('your own reason');if(m.tone)r.push((TONES.find(x=>x[0]===m.tone)||['',''])[1].toLowerCase());if(m.cb)r.push('starting again');if(m.sp)r.push(c.storm);return r}
 function wpick(pool){const tot=pool.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot;for(const x of pool){r-=x.w;if(r<=0)return x}return pool[pool.length-1]}
 function record(src,m,c){const e=src==='y'?{id:m.id,src,i:ti(),t:m.t,f:'Year One',x:fill(m.x,c),why:reasons(m,c)}:{id:m.id,src,i:ti(),t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x};
@@ -557,10 +597,10 @@ const nextLetter=()=>LET.find(l=>!S.opened[l.id]);
 const proof=skip=>{let n=0;const t=ti();for(let i=0;i<=Math.min(t,364);i++){const d=S.days[i];if(i!==skip&&d&&!d.lapse&&(d.in||d.t==='neg'))n++}return n};
 
 function wall(){
-  const t=ti();let h='',n=0,row=0;
+  const t=ti(),mb={};(S.medals||[]).forEach(x=>{const M=MEDALS.find(q=>q.m===x.m);if(M)mb[x.i]=M});let h='',n=0,row=0;
   while(n<365){const odd=row%2,full=odd?13:14;h+='<div class="wr">'+(odd?'<i class="h"></i>':'');
-    for(let k=0;k<full&&n<365;k++,n++){const d=S.days[n]||{};let c=n>t?'fu':d.lapse?'lp':d.t==='neg'?'ts':d.in?'in':n===t?'':'no';if(n===t)c+=' td';
-      h+=`<i class="${c}" title="${fmt(dateOf(n))}"></i>`}
+    for(let k=0;k<full&&n<365;k++,n++){const d=S.days[n]||{};let c=n>t?'fu':d.lapse?'lp':d.t==='neg'?'ts':d.in?'in':n===t?'':'no';if(n===t)c+=' td';const M=mb[n];if(M)c+=' ms';
+      h+=`<i class="${c}" title="${fmt(dateOf(n))}${M?' · '+M.n+', '+M.lbl:''}"${M?` style="background:linear-gradient(135deg,${M.a},${M.b})"`:''}></i>`}
     h+=(odd&&n<365?'<i class="h"></i>':'')+'</div>';row++}
   return `<div class="wall" role="img" aria-label="Proof wall: ${proof()} of 365 bricks laid">${h}</div>`;
 }
@@ -587,7 +627,9 @@ function vToday(){
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
   h+=`<h2>Proof wall</h2><p class="muted small">${pl(proof(),'brick')} laid this year. Every one is proof, and none of them ever come down.</p>${wall()}
-  <div class="key"><span style="--c:var(--coral)">Clean test</span><span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:var(--ink)">Return to use</span><span style="--c:var(--line)">Ahead</span></div>`;
+  <div class="key"><span style="--c:var(--coral)">Clean test</span><span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:linear-gradient(135deg,#ffe08a,#bf870f)">Milestone</span><span style="--c:var(--ink)">Return to use</span><span style="--c:var(--line)">Ahead</span></div>
+  <h2>Milestones</h2><p class="muted small">Each one turns its brick a new color for good. Tap one you've earned to celebrate again.</p>
+  <div class="medals">${MEDALS.map(M=>{const got=!!(S.cel||{})[M.m+'@'+S.soberIdx],before=!got&&(S.medals||[]).some(x=>x.m===M.m);return `<button class="${got||before?'got':'no'}" data-act="${got||before?'celebrate':'nomedal'}" data-v="${M.m}" aria-label="${M.n}, ${M.lbl}${got?', earned':before?', earned before':', in '+pl(M.m-ds,'day')}">${medalSvg(M)}<span>${M.lbl}</span></button>`}).join('')}</div>`;
   if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="muted small">Send one line to someone in their first week.</p><button class="btn ind" data-act="go" data-v="forward">Write it</button></div>`;
   if(storm)h+=`<div class="card"><h3>${esc(storm.n)} ${storm.i===t?'is today':'in '+pl(storm.i-t,'day')}</h3><p class="muted small">No plan written yet. Write it while it's calm.</p><button class="btn ind" data-act="go" data-v="year">Plan for it</button></div>`;
   h+=`
@@ -695,7 +737,7 @@ function vContract(){const c=S.contract,p=S.pend;
   <div class="doc">
     ${!(S.testing&&S.testing.on)?`<div class="term"><div class="hrow" style="align-items:center"><b>Verified testing</b><span class="pill" style="background:var(--bronze);color:var(--sealink)">Premium · Coming soon</span></div><p class="small">Random, observed saliva testing through a lab partner, with positives confirmed by a lab. Clean results count toward your level, and testing eases off as trust is rebuilt. Self-reported results never count as tests.</p><button class="btn ghost mini" data-act="notify" ${S.notifyTesting?'disabled':''}>${S.notifyTesting?"We'll let you know":'Notify me when it launches'}</button></div>`:`<div class="term"><div class="hrow" style="align-items:center"><b>Verified testing</b><span class="pill" style="background:var(--bronze);color:var(--sealink)">Premium preview</span></div><div class="small muted">Random, observed saliva tests through a lab partner; positives confirmed by a lab.</div><div class="ctl"><div class="step"><button class="btn ghost" data-act="tests" data-v="-1" aria-label="Fewer tests">−</button><b>${p.tests?p.tests.v:c.tests}</b><button class="btn ghost" data-act="tests" data-v="1" aria-label="More tests">+</button></div><span>a week${p.tests?` <span class="st">from ${fmt(dateOf(p.tests.at))}, now ${c.tests}</span>`:''}</span></div></div>`}
     <div class="term"><b>Who hears about verified results</b><div class="small muted">Mom and Kayla.</div><div class="ctl"><select id="share" aria-label="What family hears">${Object.entries(share).map(([k,v])=>`<option value="${k}" ${c.share===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
-    <div class="term"><b>If I use, within the hour I call</b><div class="ctl"><select id="callw" aria-label="Who you call if you use">${S.seven.map(p=>`<option ${c.call===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div></div>
+    <div class="term"><b>If I use, I call at my first sober moment</b><div class="small muted">Not while I'm under the influence. If I'm in danger, I call 911 or 988 right away.</div><div class="ctl"><select id="callw" aria-label="Who you call if you use">${S.seven.map(p=>`<option ${c.call===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div></div>
     <div class="term"><b>If I use, I step up care</b><p class="small">IOP three evenings a week for four weeks, booked by Renee the same week.</p></div>
     <div class="term"><b>What a return to use never takes</b><p class="small">My bricks, my opened letters, my notes sent, and earned ladder rungs, which come back after two clean weeks.</p></div>
     <div class="term"><div class="sig">${esc(S.profile.name)}</div><div class="small muted">Signed day 3 · Witness: Renee, peer coach</div></div>
@@ -704,8 +746,31 @@ function vContract(){const c=S.contract,p=S.pend;
 let opener=null;
 const keyOf=el=>el&&el.dataset&&el.dataset.act?{a:el.dataset.act,v:el.dataset.v}:null;
 function refocus(k){if(!k)return;const sel=`[data-act="${CSS.escape(k.a)}"]`+(k.v!==undefined?`[data-v="${CSS.escape(k.v)}"]`:'');const el=document.querySelector(sel);if(el&&!el.closest('[inert]'))el.focus({preventScroll:true})}
+// Awards any milestone reached in the current run; queues a celebration for a recent one.
+function awardMilestones(){S.cel=S.cel||{};S.medals=S.medals||[];const ds=days();let top=null;
+  MEDALS.forEach(M=>{const k=M.m+'@'+S.soberIdx;if(ds>=M.m&&!S.cel[k]){S.cel[k]=1;S.medals.push({m:M.m,i:S.soberIdx+M.m-1});top=M}});
+  if(top&&ds-top.m<=7)S.celQueue=top.m}
+let celRAF=0;
+function fireworks(cv,colors,dur){cancelAnimationFrame(celRAF);const ctx=cv.getContext('2d'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  let parts=[],rockets=[],t0=performance.now(),last=t0,next=t0;
+  const launch=()=>{const h=H*(.35+Math.random()*.3);rockets.push({x:W*(.15+Math.random()*.7),y:H,vx:(Math.random()-.5)*1.4,vy:-Math.sqrt(2*.06*h),c:colors[Math.floor(Math.random()*colors.length)]})};
+  const burst=r=>{const n=55+Math.random()*35;for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*4.2;parts.push({x:r.x,y:r.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,c:Math.random()<.75?r.c:'#ffffff'})}};
+  const frame=now=>{const dt=Math.min(2,(now-last)/16.7);last=now;ctx.clearRect(0,0,W,H);
+    if(now-t0<dur&&now>=next){launch();next=now+240+Math.random()*320}
+    rockets=rockets.filter(r=>{r.x+=r.vx*dt;r.y+=r.vy*dt;r.vy+=.06*dt;ctx.fillStyle=r.c;ctx.fillRect(r.x-1.5,r.y-3,3,6);if(r.vy>=-.4){burst(r);return false}return true});
+    parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=.045*dt;q.vx*=.985;q.l-=.011*dt;if(q.l<=0)return false;ctx.globalAlpha=q.l;ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,2.1,0,7);ctx.fill();return true});ctx.globalAlpha=1;
+    if(now-t0<dur||rockets.length||parts.length)celRAF=requestAnimationFrame(frame)};
+  celRAF=requestAnimationFrame(frame)}
+function celebrate(m,replay){if($('#ov').classList.contains('on')||$('#cel').classList.contains('on')){S.celQueue=m;return}
+  const M=MEDALS.find(x=>x.m===m);if(!M)return;const name=esc(S.profile.name.trim()||'friend');
+  opener=keyOf(document.activeElement);
+  $('#celcard').innerHTML=`<div style="display:grid;justify-items:center">${medalSvg(M,112)}</div><div class="kicker rare" style="margin-top:10px">${M.n} milestone</div><h2 id="cel-title" style="font-size:40px;line-height:1.05;margin:4px 0 8px">${M.lbl}</h2><p style="font-size:18px">${esc(M.x)}</p><p class="small muted">${replay?'You earned this one, '+name+'. It stays yours.':`Congratulations, ${name}. Your day-${M.m} brick on the Proof Wall is now ${M.n.toLowerCase()}, for good.`}</p>
+  <button class="btn pri" data-act="celclose" style="width:100%;margin-top:12px">Keep going</button>${replay?'':`<button class="btn ghost" data-act="celshare" style="width:100%;margin-top:8px">Share with my Seven</button>`}`;
+  $('#cel').classList.add('on');bg().forEach(e=>e.inert=true);setTimeout(()=>$('#celcard .btn.pri').focus(),60);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fireworks($('#celcv'),[M.a,M.b,'#ff6a4d','#aebdff','#ffffff'],replay?2600:4800)}
+function closeCel(){cancelAnimationFrame(celRAF);const cv=$('#celcv');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);$('#cel').classList.remove('on');bg().forEach(e=>e.inert=false);render();refocus(opener);opener=null}
 function render(){
-  catchUp();
+  catchUp();awardMilestones();
   const ae=document.activeElement,fk=(ae&&(ae.closest('#scr')||ae.closest('#tabs')))?keyOf(ae):null;
   const same=render.last===tab,sc=$('#scr').scrollTop;
   $('#scr').innerHTML=({today:vToday,rewards:vRewards,people:vPeople,year:vYear,plan:vPlan}[tab]||vToday)();
@@ -719,6 +784,7 @@ function render(){
   const nx=LET.find(l=>l.d>days()),sk=$('#skipl');sk.disabled=!nx;sk.textContent=nx?`Skip to day ${nx.d} (next letter)`:'All letters reached';
   $('#peopleb').textContent=S.profile.people?'Try with no support system':'Try with a support system';
   if(fk)refocus(fk);
+  if(S.celQueue&&!$('#ov').classList.contains('on')&&!$('#cel').classList.contains('on')){const m=S.celQueue;S.celQueue=0;setTimeout(()=>celebrate(m),250)}
   save();
 }
 const bg=()=>['#scr','#tabs','.sb','.panel'].map(q=>$(q));
@@ -764,8 +830,8 @@ function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   const bar=`<div class="steps">${[0,1,2,3].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div>`;
   const next=(l,a='lnext')=>`<button class="btn pri" data-act="${a}" style="width:100%;margin-top:14px">${l}</button>`;
   let h='';
-  if(st===0)h=`<div class="kicker">The first hour</div>${lapseWhy?`<p class="small muted">${lapseWhy}</p>`:''}<h2>First, stay safe</h2><p>Your tolerance has dropped. An amount you used to handle can now cause an overdose.</p><ul><li>Keep naloxone (Narcan) within reach.</li><li>Don't use alone. Never Use Alone line: <b>800-484-3731</b>.</li><li>Emergency: <b>911</b>. Crisis line: call or text <b>988</b>.</li></ul>${next('Next: who I call')}`;
-  if(st===1)h=`<div class="kicker">The first hour</div><h2>Call ${esc(c.call)}</h2><p>Your Contract says you call ${esc(c.call)} within the hour. You don't have to explain it well. "I used" is enough.</p><button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">I called ${esc(c.call)}</button>${next('Next: this week')}`;
+  if(st===0)h=`<div class="kicker">Right now</div>${lapseWhy?`<p class="small muted">${lapseWhy}</p>`:''}<h2>First, stay safe</h2><p>Your tolerance has dropped. An amount you used to handle can now cause an overdose.</p><ul><li>Keep naloxone (Narcan) within reach.</li><li>Don't use alone. Never Use Alone line: <b>800-484-3731</b>.</li><li>Emergency: <b>911</b>. Crisis line: call or text <b>988</b>.</li></ul>${next('Next: who I call')}`;
+  if(st===1)h=`<div class="kicker">At your first sober moment</div><h2>Call ${esc(c.call)}</h2><p>Your Contract says you call ${esc(c.call)} at your first sober moment, not while you're under the influence. You don't have to explain it well. "I used" is enough.</p><p class="small muted">If you're in danger now, don't wait: call 911, or call or text 988.</p><button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">I called ${esc(c.call)}</button>${next('Next: this week')}`;
   if(st===2)h=`<div class="kicker">This week</div><h2>Step up care</h2><p>Your Contract says: IOP three evenings a week for four weeks. Renee can book it today.</p><button class="btn ind" data-act="book" style="width:100%;margin-top:10px" ${S.booked?'disabled':''}>${S.booked?'Renee is booking it':'Ask Renee to book it'}</button>${next('Next: the next 72 hours')}`;
   if(st===3)h=`<div class="kicker">The next 72 hours</div><h2>Your date resets. What you built stays.</h2><p class="small">Tonight: stay at Jess's or have Jess stay with you. Tomorrow: the 7 am meeting with Marcus. Day 3: check-in with Renee.</p>
   <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(ti()),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>${pl(S.cravings,'craving')} outlasted<br>${pl(S.sent.length,'note')} sent</p></div>
@@ -784,7 +850,7 @@ function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
   const id=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(id);return}const left=Math.max(0,Math.round((end-Date.now())/1000));e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(id);e.textContent='You did it'}},1000);tmr=id}
 function adv(n){
   for(let k=0;k<n;k++){const t=ti(),d=S.days[t]||(S.days[t]={});
-    if(n>1&&!d.lapse){d.in=1;fillDay(t,.88);keepDay(t,true);if(S.testing&&S.testing.on&&S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
+    if(n>1&&!d.lapse){d.in=1;fillDay(t,.88);if(Math.random()<.7){const q=S.seven[Math.floor(Math.random()*S.seven.length)];q.l=t}keepDay(t,true);if(S.testing&&S.testing.on&&S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
     S.offset++;catchUp()}
   render();
   if(n>1)toast(`${pl(n,'day')} passed. Check-ins, plan items and postcards logged.`);
@@ -825,6 +891,10 @@ document.addEventListener('click',e=>{
   else if(a==='replay'){const e=S.draws[+v];if(e)showCard(e)}
   else if(a==='profile')profileSheet();
   else if(a==='support')supportSheet();
+  else if(a==='celebrate')celebrate(+v,true);
+  else if(a==='nomedal'){toast(`${MEDALS.find(x=>x.m===+v).lbl}: ${pl(+v-days(),'day')} to go.`)}
+  else if(a==='celclose')closeCel();
+  else if(a==='celshare'){toast('Your Seven will see your milestone.');closeCel()}
   else if(a==='pdo'){const l=L(t),on=!l[v];if(on)l[v]=1;else delete l[v];const it=due(t).find(x=>x.key===v);
     if(on&&it&&it.kind==='Service'&&S.svcDraw!==t){S.svcDraw=t;const m=drawPostcard('svc','s');render();showCard(m,`You showed up: ${it.label}.`)}
     else{const m=on?keepDay(t):null;render();if(m)showCard(m,'Day kept: checked in and every item on today\'s plan done.');else if(on&&it)toast(it.kind==='Medication'?'Dose logged.':it.kind==='Meeting'?`Meeting logged. ${weekStats(Math.floor(t/7)).meet[0]} this week.`:'Logged. Nice work.')}}
@@ -864,9 +934,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='share'){const v=e.target.value,lab={every:'every result',milestones:'milestones only',none:'nothing'}[v];change('share',v,'Family hears: '+lab)}
-  if(e.target.id==='callw')change('call',e.target.value,'If I use, I call '+e.target.value)
+  if(e.target.id==='callw')change('call',e.target.value,'If I use, I call '+e.target.value+' at my first sober moment')
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#cel').classList.contains('on'))closeCel();else if($('#ov').classList.contains('on'))closeSheet()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1)==='contract'?'plan':location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==tab){tab=h;render()}});
 function clock(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/,'')}
 function start(data){

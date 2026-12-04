@@ -25,7 +25,8 @@ Physicians and pilots in monitored recovery programs have some of the best long-
 
 - **Today:** the day count and progress toward one year, the level (1 to 10), today's plan as a checklist, a daily check-in (a check-in plus a finished plan makes a kept day), and the Proof Wall of 365 bricks.
 - **Rewards:**
-  - **Postcards:** each kept day brings a postcard. It comes from the person's own people, from people further along in recovery, or from a library of 134 messages picked to fit their profile, so someone with no support system still gets real encouragement.
+  - **Postcards:** each kept day brings a postcard. It comes from the person's own people, from people further along in recovery, or from a library of 148 messages picked to fit their profile, so someone with no support system still gets real encouragement.
+  - **Milestones:** 30, 60 and 90 days, then 6, 9 and 12 months, each with a fireworks celebration (shown without fireworks when the phone's reduced-motion setting is on). The milestone's brick on the Proof Wall turns bronze, silver, gold, platinum, emerald or diamond, and keeps that color for good.
   - **Sealed letters** open at days 30, 60, 90, 180, 270 and 365 of the current sober run.
   - **The Trust Ladder:** freedoms the person negotiated with family.
   - **Pass it on:** notes sent to people in their first week.
@@ -35,8 +36,8 @@ Physicians and pilots in monitored recovery programs have some of the best long-
 - **Verified testing:** a premium feature marked "Coming soon". It will be observed, lab-backed testing through a lab partner. The demo panel can preview it. Nothing self-reported ever counts as a test.
 - **Contract** (inside Plan): stricter terms take effect immediately; looser terms wait 72 hours and the witness is told.
 - **Craving bridge:** a 15-minute guided routine.
-- **Support:** a Support button at the top of Today and a support card at the bottom. They cover craving help, 988 and 911, and an honest way to report a return to use: safety first, call within the hour, step up care, then an honest date reset. Nothing already earned is taken.
-- **Profile:** path, medication, what matters to the person, a child's or pet's name, their own reason, and how they like to be encouraged. All of it shapes their postcards.
+- **Support:** a Support button at the top of Today and a support card at the bottom. They cover craving help, 988 and 911, and an honest way to report a return to use: safety first, call your person at your first sober moment (never under the influence, while 911 and 988 never wait), step up care, then an honest date reset. Nothing already earned is taken.
+- **Profile:** recovery path (12-step, Celebrate Recovery, Recovery Dharma or Refuge Recovery, SMART Recovery, LifeRing, Women for Sobriety, Wellbriety, faith-based, or still figuring it out), medication, what matters to the person, a child's or pet's name, their own reason, and how they like to be encouraged. All of it shapes their postcards.
 
 **Sample content:** Jordan, their people, the messages, letters and dates.
 
