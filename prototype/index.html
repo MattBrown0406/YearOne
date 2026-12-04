@@ -95,6 +95,7 @@ p{margin:6px 0}
 .dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.2)}
 .dots i.on{background:var(--coral)}
 .wall{display:grid;gap:3px;margin-top:10px}
+.footing{height:8px;border-radius:2px;margin-top:2px;background:repeating-linear-gradient(90deg,var(--soft) 0 10px,color-mix(in srgb,var(--soft) 70%,var(--paper)) 10px 20px)}
 .wr{display:flex;gap:3px;--bw:calc((100% - 39px) / 14)}
 .wr i{width:var(--bw);height:11px;border-radius:2px;flex:none}
 .wr i.h{width:calc((var(--bw) - 3px) / 2);background:var(--line)}
@@ -624,12 +625,13 @@ const nextLetter=()=>allLetters().find(l=>!S.opened[l.id]);
 const proof=skip=>{let n=0;const t=ti();for(let i=0;i<=Math.min(t,364);i++){const d=S.days[i];if(i!==skip&&d&&!d.lapse&&(d.in||d.t==='neg'))n++}return n};
 
 function wall(){
-  const t=ti(),mb={};(S.medals||[]).forEach(x=>{const M=MEDALS.find(q=>q.m===x.m);if(M)mb[x.i]=M});let h='',n=0,row=0;
-  while(n<365){const odd=row%2,full=odd?13:14;h+='<div class="wr">'+(odd?'<i class="h"></i>':'');
+  // Built from the ground up: day 1 is the bottom-left brick, and each row of 14 (or 13 plus two half bricks) stacks on the one below.
+  const t=ti(),mb={};(S.medals||[]).forEach(x=>{const M=MEDALS.find(q=>q.m===x.m);if(M)mb[x.i]=M});const rows=[];let h='',n=0,row=0;
+  while(n<365){const odd=row%2,full=odd?13:14;h='<div class="wr">'+(odd?'<i class="h"></i>':'');
     for(let k=0;k<full&&n<365;k++,n++){const d=S.days[n]||{};let c=n>t?'fu':d.lapse?'lp':d.t==='neg'?'ts':d.in?'in':n===t?'':'no';if(n===t)c+=' td';const M=mb[n];if(M)c+=' ms';
       h+=`<i class="${c}" title="${fmt(dateOf(n))}${M?' · '+M.n+', '+M.lbl:''}"${M?` style="background:linear-gradient(135deg,${M.a},${M.b})"`:''}></i>`}
-    h+=(odd&&n<365?'<i class="h"></i>':'')+'</div>';row++}
-  return `<div class="wall" role="img" aria-label="Proof wall: ${proof()} of 365 bricks laid">${h}</div>`;
+    h+=(odd?'<i class="h"></i>':'')+'</div>';rows.push(h);row++}
+  return `<div class="wall" role="img" aria-label="Proof wall, built from the ground up: ${proof()} of 365 bricks laid">${rows.reverse().join('')}<div class="footing"></div></div>`;
 }
 function levelBlock(){
   let dots='';for(let k=1;k<=10;k++)dots+=`<i class="${k<=S.level?'on':''}"></i>`;
@@ -653,8 +655,8 @@ function vToday(){
   if(S.testing&&S.testing.on&&S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Verified test today</h3><p class="muted small">Observed saliva test through your testing partner, any time before 2 pm. Positives are confirmed by a lab.</p><button class="btn ind" data-act="test" data-v="neg">Start observed test</button></div>`;
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
-  h+=`<h2>Proof wall</h2><p class="muted small">${pl(proof(),'brick')} laid this year. Every one is proof, and none of them ever come down.</p>${wall()}
-  <div class="key"><span style="--c:var(--coral)">Clean test</span><span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:linear-gradient(135deg,#ffe08a,#bf870f)">Milestone</span><span style="--c:var(--ink)">Return to use</span><span style="--c:var(--line)">Ahead</span></div>
+  h+=`<h2>Proof wall</h2><p class="muted small">Built from the ground up, one brick a day. ${pl(proof(),'brick')} laid this year, and none of them ever come down.</p>${wall()}
+  <div class="key">${S.testing&&S.testing.on?'<span style="--c:var(--coral)">Clean test</span>':''}<span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:linear-gradient(135deg,#ffe08a,#bf870f)">Milestone</span><span style="--c:var(--ink)">Return to use</span><span style="--c:var(--line)">Ahead</span></div>
   <h2>Milestones</h2><p class="muted small">Each one turns its brick a new color for good. Tap one you've earned to celebrate again.</p>
   <div class="medals">${MEDALS.map(M=>{const got=!!(S.cel||{})[M.m+'@'+S.soberIdx],before=!got&&(S.medals||[]).some(x=>x.m===M.m);return `<button class="${got||before?'got':'no'}" data-act="${got||before?'celebrate':'nomedal'}" data-v="${M.m}" aria-label="${M.n}, ${M.lbl}${got?', earned':before?', earned before':', in '+pl(M.m-ds,'day')}">${medalSvg(M)}<span>${M.lbl}</span></button>`}).join('')}</div>`;
   if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="muted small">Send one line to someone in their first week.</p><button class="btn ind" data-act="go" data-v="forward">Write it</button></div>`;
