@@ -96,7 +96,9 @@ p{margin:6px 0}
 .dots i.on{background:var(--coral)}
 .wall{display:grid;gap:2px;margin-top:10px}
 .footing{min-height:7px;border-radius:2px;margin-top:2px;font-size:13px;font-weight:600;text-align:center;background:repeating-linear-gradient(90deg,var(--soft) 0 10px,color-mix(in srgb,var(--soft) 70%,var(--paper)) 10px 20px)}
-.footing.has{background:var(--soft);color:var(--paper);padding:3px 8px}
+.found{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.found b{color:var(--ink)}
+.found::before{content:"";display:inline-block;vertical-align:-1px;margin-right:8px;width:26px;height:10px;border-radius:2px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--coral) 42%,var(--paper)) 0 7px,var(--paper) 7px 9px)}
 .wr{display:flex;gap:2px}
 .wr i{flex:1 1 0;height:12px;border-radius:2px}
 .wr.cap i{height:16px;font-size:11px}
@@ -105,7 +107,7 @@ p{margin:6px 0}
 .wr i.mk{color:var(--bronze);box-shadow:inset 0 0 0 1.5px var(--bronze)}
 .wr i.mk.fu{background:color-mix(in srgb,var(--bronze) 10%,var(--paper))}
 .wr i.ms{color:#1b0c06}
-.wr i.qs{background:color-mix(in srgb,var(--soft) 30%,var(--paper))}
+.wr i.qs{background:color-mix(in srgb,var(--soft) 9%,var(--paper));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--soft) 18%,var(--paper))}
 .wr i.rb{display:grid;place-items:center;font:800 9px/1 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;letter-spacing:-.03em;overflow:hidden;color:var(--coralink);box-shadow:inset 0 0 0 1.5px var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--paper))}
 .wr i.rb.rbg{color:#1b0c06;box-shadow:none}
 .wr i.rec{box-shadow:0 0 0 2px var(--coral)}
@@ -182,6 +184,15 @@ textarea{min-height:84px;resize:vertical}
 .timer{font-size:44px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--coral)}
+.push{position:absolute;left:10px;right:10px;top:10px;z-index:35;display:flex;gap:10px;align-items:flex-start;text-align:left;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(12px);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:10px 12px;font:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(10,10,40,.18);animation:drop .35s ease-out}
+.push .ic{width:34px;height:34px;border-radius:9px;background:var(--indigo);flex:none;display:grid;place-items:center}
+.push .ic svg{width:22px;height:22px}
+.push b{font-size:14px}
+.push .when{float:right;font-size:13px;color:var(--soft);margin-left:8px}
+.push .txt{font-size:15px;line-height:1.35;display:block;margin-top:2px}
+@keyframes drop{from{transform:translateY(-120%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.push{animation:none}}
+@media (max-width:899px){.push{position:fixed;max-width:580px;margin:0 auto}}
 .toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--ink);color:var(--paper);padding:12px 14px;border-radius:14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:30}
 .toast.on{opacity:1;transform:none}
 .panel h1{font-size:clamp(40px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 10px}
@@ -214,6 +225,7 @@ textarea{min-height:84px;resize:vertical}
     <div class="cel" id="cel" role="dialog" aria-modal="true" aria-labelledby="cel-title"><canvas id="celcv"></canvas><div class="celcard" id="celcard"></div></div>
     <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div></div>
     <div class="toast" id="toast" role="status"></div>
+    <div id="push" aria-live="polite"></div>
   </div>
   <aside class="panel">
     <h1>Year One</h1>
@@ -254,13 +266,14 @@ textarea{min-height:84px;resize:vertical}
     <div class="ctr">
       <button class="btn" data-act="profile">Edit profile</button>
       <button class="btn" data-act="people" id="peopleb">Try with no support system</button>
+      <button class="btn" data-act="pushdemo">Show a notification</button>
     </div>
     <p class="note">Jordan, their people, their recorded messages, notes from the recovery community, letters and dates are sample content. The Year One library messages are real copy. Progress stays in this browser only. In production: Expo and Supabase, family records messages from Family Bridge, and a return to use hands off to ReferralFit for a step up in care.</p>
   </aside>
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v11';
+const DAY=864e5, KEY='year-one-proto-v13';
 const daysSober=n=>n.toLocaleString('en-US')+(n===1?' day':' days')+' sober';
 const US_STATES=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
 // Demo stand-in for "fewer than about 50 members in this state". In production this comes from live member counts.
@@ -543,7 +556,7 @@ function seed(){
     {id:'h1',f:'Mom',r:'',d:24,x:"Hey, it's Mom. If you're hearing this, it's loud in your head right now. It always passes. It has passed every single time. Call Dave, then call me. I love you."},
     {id:'h2',f:'Dave',r:'sponsor',d:0,x:"This is the obsession talking, not you. Play the tape forward: you know exactly how that night ends. Then call me, any hour. I mean any hour."},
     {id:'h3',f:'Kayla',r:'sister',d:18,x:"It's Kayla. Remember the coast, the car dying, and you making it the best day? That person is stronger than this moment. Go outside and text me a picture of the sky."}];
-  S.extraPeople=[];S.famLetters=[];
+  S.extraPeople=[];S.famLetters=[];S.journal=[];S.notif=JSON.parse(JSON.stringify(NOTIF0));
   S.selfLetters=[{id:'u0',d:-1,f:'You, day 9',w:9,x:"Hey. If you're reading this, today is hard. I know, because I'm writing this on day 9 and my skin still doesn't fit. Here's what I know right now: the obsession lies. It says this feeling is forever and it isn't. Call Dave. Eat something. Go stand outside for ten minutes. You already did the hardest days. Don't hand them back."}];
   [['m9',29],['y50',30],['m3',31],['m20',33],['c4',35],['m2',36],['y66',37],['m13',38],['m16',40]].forEach(([id,i])=>{const m=id[0]==='m'?msg(id):id[0]==='c'?COMM.find(c=>c.id===id):LIB.find(l=>l.id===id);S.heard[id]=1;
     S.draws.unshift(id[0]==='y'?{id,src:'y',i,t:m.t,f:'Year One',x:fill(m.x,ctx('test',i-S.soberIdx+1)),why:[]}:{id,src:id[0]==='m'?'p':'c',i,t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x})});
@@ -655,7 +668,7 @@ function wall(){
       h+=`<i class="${c}" title="Day ${k} · ${fmt(dateOf(idx))}${tip}"${bg2?` style="${bg2}"`:''}>${M||B?k:''}</i>`});
     out.push(h+st+'</div>')});
   let e=0;for(let i=0;i<run&&i<=t;i++)if(laid(S.days[i]))e++;
-  return `<div class="wall" role="img" aria-label="Proof wall, built from the ground up: ${runBricks()} bricks in this wall${e?', on a foundation of '+e+' earlier bricks':''}">${out.reverse().join('')}<div class="footing${e?' has':''}">${e?`Foundation: ${pl(e,'brick')} from before`:''}</div></div>`;
+  return `<div class="wall" role="img" aria-label="Proof wall, built from the ground up: ${runBricks()} bricks in this wall${e?', on a foundation of '+e+' earlier bricks':''}">${out.reverse().join('')}<div class="footing"></div></div>${e?`<p class="found">This wall stands on a foundation of <b>${pl(e,'brick')} from before</b>.</p>`:''}`;
 }
 function levelBlock(){
   let dots='';for(let k=1;k<=10;k++)dots+=`<i class="${k<=S.level?'on':''}"></i>`;
@@ -722,6 +735,7 @@ function vRewards(){
     <label class="small muted" for="slwhen" style="display:block;margin-top:10px">Open it</label><select id="slwhen">${opts}<option value="-1">On a hard day, from Support, any time</option></select>
     <button class="btn pri" data-act="seal" style="margin-top:10px">Seal it</button></div>
     ${hardLetters().length?`<h2>For a hard day</h2>${hardLetters().map(l=>`<div class="row3"><div><b>${esc(l.f)}</b><div class="small muted">Open it whenever you need it. It's also under Support.</div></div><button class="btn ghost mini" data-act="read" data-v="${l.id}">Read it</button></div>`).join('')}`:''}
+    ${(S.journal||[]).length?`<h2>Written in hard moments</h2><p class="small muted" style="margin-top:0">Private. Only you can see these.</p><ul class="list">${[...S.journal].reverse().slice(0,5).map(j=>`<li><div><div class="small muted">Day ${j.d}</div><div class="quote" style="font-size:17px">${esc(j.x)}</div></div></li>`).join('')}</ul>`:''}
     <h2>Sealed letters</h2><p class="small muted" style="margin-top:0">Each opens on a milestone of your current run. Once opened, a letter is yours for good.</p><div class="envs">${allLetters().map(l=>{const o=S.opened[l.id],ready=!o&&ds>=l.d;
     return `<div class="env ${o?'open':''}"><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100L50 40Z" fill="var(--line)"/></svg><div class="seal">${l.d}</div><div><b>${esc(l.f)}</b><div class="st">${o?'Opened at day '+o:ready?'Ready to open':'Day '+l.d+' · '+pl(l.d-ds,'day')+' to go'}</div></div>
     ${o?`<button class="btn ghost" data-act="read" data-v="${l.id}">Read again</button>`:ready?`<button class="btn pri" data-act="open" data-v="${l.id}">Open</button>`:'<button class="btn ghost" disabled>Sealed</button>'}</div>`}).join('')}</div>`}
@@ -730,7 +744,7 @@ function vRewards(){
   if(sub==='forward'){const fp=fwdPending(),lh=Math.min(100,ds/180*100);
     if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="small">Someone in their first week needs to hear from a person who's been there. Today, that's you.</p><textarea id="fw" maxlength="240" aria-label="Your note"></textarea><label class="chk"><input type="checkbox" id="fwsign" checked> Sign with my first name</label>${(S.profile.region||'').trim()?`<label class="chk"><input type="checkbox" id="fwreg" checked> Include where I live (${esc(regionLabel(S.profile.region))})</label>`:''}<p class="small muted" style="margin:0" id="fwprev">Signed: ${esc(signature(S.profile.name.trim()||'Anonymous',S.profile.region,days()))}</p>
       <div class="chips">${["It gets quieter. Not all at once, but it does.","Call someone before you think you need to.","I was sure I couldn't. I was wrong."].map(x=>`<button data-act="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><button class="btn pri" data-act="send">Send to someone new</button></div>`;
-    h+=`<div class="card"><h3>${pl(S.sent.length,'note')} sent</h3><p class="small muted">Each reached one person in their first week.</p><div class="small" style="margin-top:10px"><b>Lighthouse mentoring</b> opens at day 180</div><div class="bar"><i style="width:${lh}%"></i></div><div class="small muted">${ds>=180?'Open':pl(180-ds,'day')+' to go'}</div></div>
+    h+=`<div class="card"><h3>${pl(S.sent.length,'note')} sent</h3><p class="small muted">Each reached one person in their first week.</p><div class="small" style="margin-top:10px"><b>Lighthouse mentoring</b> opens at day 180</div><p class="small muted" style="margin:2px 0 0">At 6 months you can volunteer to be a Lighthouse: a steady peer who checks in once a week with someone in their first 30 days.</p><div class="bar"><i style="width:${lh}%"></i></div><div class="small muted">${ds>=180?'Open':pl(180-ds,'day')+' to go'}</div></div>
     <h2>Notes you sent</h2><ul class="list">${[...S.sent].reverse().map(s=>`<li><div><div class="quote" style="font-size:17px">${esc(s.x)}</div><div class="small muted">${esc(signature(s.n||S.profile.name,s.g,s.d||s.m))}</div></div></li>`).join('')}</ul>
     <h2>Notes you received in week one</h2><ul class="list">${COMM.slice(0,3).map(c=>`<li><div><div class="quote" style="font-size:17px">${esc(c.x)}</div><div class="small muted">${esc(signature(c.f,c.g,c.days))}</div></div></li>`).join('')}</ul>`}
   return h;
@@ -761,7 +775,9 @@ function vPlan(){const t=ti(),cw=Math.floor(t/7),st=weekStats(cw),P=S.plan;
   const weeks=[];for(let w=Math.max(0,cw-7);w<=cw;w++)weeks.push([w,w<cw&&S.wkScores[w]!=null?S.wkScores[w]:weekStats(w).score]);
   const bar=(n,[d,T],note)=>`<div class="pr"><span>${n}</span><div class="bar" style="margin:0"><i style="width:${T?Math.min(100,d/T*100):0}%"></i></div><span>${d} of ${T}${note||''}</span></div>`;
   const dayOpt=(v)=>[[-1,'Any day']].concat(DOW.map((d,i)=>[i,d])).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
+  const nt=notifsFor(t);
   return `<h1 class="t">Your plan</h1><p class="muted small">Built by you, measured every week. A week counts as kept at 80% or more.</p>
+  <div class="card" style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><b>Reminders</b><div class="small muted">${(S.notif||NOTIF0).on?`${pl(nt.length,'reminder')} today${nt[0]?', first at '+nt[0].t:''}`:'Off'}</div></div><button class="btn ghost mini" data-act="reminders">Edit</button></div>
   <div class="card"><div class="hrow"><div><div class="big" style="font-size:52px">${st.score}%</div><div class="small muted">this week${st.partial?' so far':''}</div></div><div style="text-align:right"><b style="font-size:22px">${S.keptWeeks}</b><div class="small muted">weeks kept</div></div></div>
     <div class="wk" role="img" aria-label="Weekly plan scores">${weeks.map(([w,sc])=>`<div class="${w===cw?'cur':''}"><i class="${sc>=80?'k':''}" style="height:${Math.max(4,sc*.7)}px"></i>${w===cw?'Now':'W'+(w+1)}</div>`).join('')}</div>
     <div style="margin-top:12px">${bar('Meetings',st.meet)}${bar('Therapy',st.ther)}${bar('Medication',st.meds)}${bar('Service',st.svc)}${bar('In person',st.inp)}</div></div>
@@ -877,6 +893,24 @@ function showCard(e,why){const P=S.profile,rare=e.t==='b';
   else body=`<h2 style="margin-top:10px">For you, ${esc(P.name.trim()||'friend')}</h2><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">Picked for you: ${esc((e.why||[]).join(' · '))}. Written by the Year One team.</p>`;
   sheet(`<div class="kicker ${rare?'rare':''}">${k}</div>${why?`<p class="small muted">${why}</p>`:''}${body}<button class="btn pri" data-act="close" style="width:100%;margin-top:10px">Keep going</button>`)}
 const hardCard=h=>`<div class="card"><b>${esc(h.f)}</b>${h.r?` <span class="muted small">${esc(h.r)}</span>`:''}${h.d?`${wave(h.id)}<div class="small muted">Voice message · 0:${String(h.d).padStart(2,'0')}</div>`:'<div class="small muted">Written message</div>'}<p class="quote" style="font-size:17px;margin:8px 0 0">${esc(h.x)}</p></div>`;
+const WRITE_STARTERS={
+  self:["Right now the thought is telling me…","What I know is true:","In the next hour I'll…","The person I'm staying sober for:"],
+  person:["I'm having a hard moment. Can you talk?","Obsessive thoughts are loud today. Can you check in on me?","Not in danger, just need a voice. Call me when you can?"],
+  new:["It gets quieter. Not all at once, but it does.","Call someone before you think you need to.","I'm in a hard moment too, and I'm still here."]};
+// Writing as a way through obsessive thoughts about returning to use: to yourself, to one of your people, or to someone new.
+function writeSheet(mode){mode=mode||'self';const tabs=[['self','To myself'],['person','To one of my people'],['new','To someone new']];
+  const who=S.seven.map(p=>`<option value="${esc(p.n)}">${esc(p.n)} · ${esc(p.r)}</option>`).join('');
+  const intro={self:"Get the thought out of your head and onto the page, where it's smaller. Only you will see this.",person:'Reaching out is the opposite of isolation. You don\'t have to explain it well.',new:'Someone in their first week needs to hear that it can be done. Writing it can steady you too.'}[mode];
+  sheet(`<div class="kicker">Write it out</div><h2>${mode==='self'?'Write to yourself':mode==='person'?'Write to one of your people':'Write to someone new in recovery'}</h2>
+  <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${tabs.map(([k,l])=>`<button data-act="write" data-v="${k}" aria-pressed="${mode===k}">${l}</button>`).join('')}</div>
+  <p class="small muted" style="margin-top:10px">${intro}</p>
+  ${mode==='person'?`<div class="fl"><label for="wr-to">To</label><select id="wr-to">${who}</select></div>`:''}
+  <textarea id="wr-x" maxlength="${mode==='self'?2000:500}" aria-label="Your message" style="margin-top:10px"></textarea>
+  <div class="chips">${WRITE_STARTERS[mode].map(x=>`<button data-act="wrst" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  ${mode==='self'?`<label class="chk"><input type="checkbox" id="wr-keep"> Keep it as a letter for a future hard moment</label>`:''}
+  ${mode==='new'?`<label class="chk"><input type="checkbox" id="wr-sign" checked> Sign it "${esc(signature(S.profile.name.trim()||'Anonymous',S.profile.region,days()))}"</label>`:''}
+  <button class="btn pri" data-act="wrdone" data-v="${mode}" style="width:100%;margin-top:12px">${mode==='self'?'Save':mode==='person'?'Send as a text':'Send to someone new'}</button>
+  <p class="small muted" style="margin-top:10px">In danger right now? Call 911, or call or text 988.</p>`)}
 function hardSheet(){sheet(`<div class="kicker">For hard moments</div><h2>From your people</h2><p class="small muted">Recorded or written for exactly this: when obsessive thoughts about returning to use show up. Listen to as many as you need.</p>${S.hard.map(hardCard).join('')}<button class="btn pri" data-act="crave" style="width:100%;margin-top:12px">Ride it out with the 15-minute steps</button>`)}
 function inviteSheet(){sheet(`<div class="kicker">Invite someone</div><h2>Who would you like to hear from?</h2><div class="fl">
   <label for="iv1">First name</label><input type="text" id="iv1" maxlength="40" placeholder="Aunt Rosa">
@@ -902,8 +936,39 @@ function supportSheet(){const c=S.contract;
   <button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">Call ${esc(c.call)}</button>
   ${(S.hard||[]).length?`<button class="btn ghost" data-act="hardlist" style="width:100%;margin-top:10px">Messages from your people for hard moments (${S.hard.length})</button>`:''}
   ${hardLetters().length?`<button class="btn ghost" data-act="read" data-v="${hardLetters().slice(-1)[0].id}" style="width:100%;margin-top:10px">Read the letter you wrote for a hard day</button>`:''}
+  <button class="btn ghost" data-act="write" data-v="self" style="width:100%;margin-top:10px">Write it out</button>
   <div class="card"><p style="margin:0"><b>In crisis?</b> Call or text <b>988</b>, any time. In danger right now: <b>911</b>.</p></div>
   <div class="card"><h3>I used</h3><p class="small muted">Using is the addiction. Telling the truth is recovery. We'll get you safe, connected and back on your plan.</p><button class="btn ghost" data-act="slip">Help me reset honestly</button></div>`)}
+const NOTIF0={on:true,discreet:true,morning:'8:00 am',evening:'8:00 pm',quietStart:'10:00 pm',quietEnd:'7:00 am',k:{morning:true,evening:true,meds:true,meetings:true,milestones:true,storms:true,arrivals:true,quiet:true}};
+const NKINDS=[['morning','Morning check-in','A short good morning with today\'s plan.'],['evening','Evening nudge','Only if something is left on today\'s plan.'],['meds','Medication','At each dose time in your plan.'],['meetings','Meetings, sessions and service','One hour before.'],['milestones','Milestones','The day before a milestone or sealed letter.'],['storms','Hard dates','Two weeks ahead to write a plan, and the morning of.'],['arrivals','Postcards and messages','When something arrives from your people.'],['quiet','Thinking of you','If you haven\'t opened the app in three days. Never a guilt trip.']];
+const tmin=s=>{const m=/^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec((s||'').trim());if(!m)return null;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
+const tfmt=v=>{v=((v%1440)+1440)%1440;const h=Math.floor(v/60),mm=v%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'am':'pm'}`};
+const inQuiet=(v,N)=>{const a=tmin(N.quietStart),b=tmin(N.quietEnd);if(a==null||b==null||v==null)return false;return a<b?v>=a&&v<b:v>=a||v<b};
+// Today's reminders for program day i. Discreet text never mentions recovery or substances on the lock screen.
+function notifsFor(i){const N=S.notif||NOTIF0;if(!N.on)return [];const P=S.plan,K=N.k,name=S.profile.name.trim()||'friend',out=[],ds=Math.max(0,i-S.soberIdx+1),d=S.days[i]||{};
+  const add=(t,kind,dsc,full,go)=>{const v=tmin(t);if(v!=null)out.push({v,t:tfmt(v),kind,body:N.discreet?dsc:full,go})};
+  if(d.lapse||ds===0)return []; // no nudges on the day of a return to use
+  if(K.morning)add(N.morning,'morning',`Good morning, ${name}. Today's plan is ready.`,`Good morning, ${name}. Check in and see today's plan.`,'today');
+  if(K.meds)P.meds.forEach(m=>m.times.forEach(tm=>add(tm,'meds',`Reminder for ${tm}.`,`Time for ${m.n}.`,'today')));
+  if(K.meetings)due(i).filter(it=>['Meeting','Service'].includes(it.kind)||P.ther.some(x=>x.id===it.key)).forEach(it=>{const raw=(it.sub.match(/\d{1,2}:\d{2}\s*[ap]m/i)||[])[0];const v=tmin(raw);if(v!=null)add(tfmt(v-60),'meetings',`Coming up at ${raw}.`,`${it.label} at ${raw}.`,'today')});
+  if(K.milestones){const nx=ds+1,M=MEDALS.find(x=>x.m===nx),L=allLetters().find(l=>l.d===nx&&!S.opened[l.id]);if(M||L||S.beat===nx)add(N.evening,'milestones','Something good happens tomorrow.',`Tomorrow is day ${nx}.${L?' A sealed letter is waiting.':''}`,'today')}
+  if(K.storms)S.storms.forEach(x=>{if(x.i===i)add(N.morning,'storms',"Today's plan has a note for you.",`Today is ${x.n}. Your plan is ready.`,'year');if(x.i===i+14&&!x.p.trim())add(N.morning,'storms','A date is coming up. Plan it while it\'s calm.',`${x.n} is in two weeks. Write your plan while it's calm.`,'year')});
+  if(K.evening&&!(S.kept||{})[i])add(N.evening,'evening',"A few things are left on today's plan.","Check in and finish today's plan to keep the day.",'today');
+  // Quiet hours apply to everything except dose times the person set; at most 4 others a day.
+  // A dose at the same minute as the morning check-in rides along in one notification.
+  const mo=out.find(x=>x.kind==='morning');if(mo)for(let j=out.length-1;j>=0;j--){const x=out[j];if(x.kind==='meds'&&x.v===mo.v){mo.body+=N.discreet?' Your '+x.t+' reminder too.':' '+x.body;out.splice(j,1)}}
+  let n=0;return out.filter(x=>x.kind==='meds'||!inQuiet(x.v,N)).sort((a,b)=>a.v-b.v).filter(x=>x.kind==='meds'||++n<=4)}
+const pushIcon=`<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#ff6a4d"><rect x="3" y="14" width="8" height="5" rx="1"/><rect x="13" y="14" width="8" height="5" rx="1"/><rect x="8" y="8" width="8" height="5" rx="1"/></g></svg>`;
+function showPush(n,when){if(!n)return;const el=$('#push');el.innerHTML=`<button class="push" data-act="pushgo" data-v="${n.go}"><span class="ic">${pushIcon}</span><span style="flex:1"><span class="when">${esc(when||'now')}</span><b>Year One</b><span class="txt">${esc(n.body)}</span></span></button>`;clearTimeout(showPush.h);showPush.h=setTimeout(()=>{el.innerHTML=''},7000)}
+function remindersSheet(){const N=S.notif||NOTIF0,today=notifsFor(ti());
+  sheet(`<div class="kicker">Reminders</div><h2>Notifications that help, not nag</h2><p class="small muted">At most four a day, plus any dose times you set. Never a guilt trip, never a streak threat.</p>
+  <label class="chk"><input type="checkbox" id="nf-on" ${N.on?'checked':''}> Reminders on</label>
+  <label class="chk"><input type="checkbox" id="nf-disc" ${N.discreet?'checked':''}> <span>Keep my lock screen private<br><span class="small muted">Recommended. Shows "Good morning, ${esc(S.profile.name.trim()||'friend')}. Today's plan is ready." instead of anything about recovery.</span></span></label>
+  <div class="fl cols"><div><label for="nf-m">Morning</label><input type="text" id="nf-m" value="${esc(N.morning)}" maxlength="8"></div><div><label for="nf-e">Evening</label><input type="text" id="nf-e" value="${esc(N.evening)}" maxlength="8"></div>
+  <div><label for="nf-qs">Quiet from</label><input type="text" id="nf-qs" value="${esc(N.quietStart)}" maxlength="8"></div><div><label for="nf-qe">Quiet until</label><input type="text" id="nf-qe" value="${esc(N.quietEnd)}" maxlength="8"></div></div>
+  <h2>What to remind me about</h2>${NKINDS.map(([k,l,d])=>`<label class="chk"><input type="checkbox" name="nf-k" value="${k}" ${N.k[k]?'checked':''}> <span>${l}<br><span class="small muted">${d}</span></span></label>`).join('')}
+  <h2>Today</h2>${today.length?`<ul class="list">${today.map(x=>`<li><div><b style="white-space:nowrap">${x.t}</b> <span class="small">${esc(x.body)}</span></div></li>`).join('')}</ul>`:'<p class="small muted">Nothing scheduled today.</p>'}
+  <div class="row2"><button class="btn pri" data-act="nfsave">Save</button><button class="btn ghost" data-act="nftest">Send me a test</button></div>`)}
 function profileSheet(){const P=S.profile;
   sheet(`<div class="kicker">Your profile</div><h2>So postcards fit your life</h2><p class="small muted">Only you see this. It shapes which Year One messages reach you.</p>
   <label class="small muted" for="pf-name" style="display:block;margin-top:10px">First name</label><input type="text" id="pf-name" value="${esc(P.name)}" maxlength="40">
@@ -917,7 +982,8 @@ function profileSheet(){const P=S.profile;
   <label class="small muted" for="pf-why" style="display:block;margin-top:10px">I'm staying sober for…</label><input type="text" id="pf-why" value="${esc(P.why)}" maxlength="60" placeholder="being there for my kids">
   <label class="small muted" for="pf-tone" style="display:block;margin-top:10px">How you like to be encouraged</label><select id="pf-tone">${TONES.map(([k,l])=>`<option value="${k}" ${P.tone===k?'selected':''}>${l}</option>`).join('')}</select>
   <label class="small muted" for="pf-people" style="display:block;margin-top:10px">Postcards come from</label><select id="pf-people"><option value="1" ${P.people?'selected':''}>My people, people further along, and Year One</option><option value="0" ${P.people?'':'selected'}>People further along and Year One</option></select>
-  <button class="btn pri" data-act="saveprofile" style="width:100%;margin-top:16px">Save profile</button>`)}
+  <button class="btn pri" data-act="saveprofile" style="width:100%;margin-top:16px">Save profile</button>
+  <button class="btn ghost" data-act="reminders" style="width:100%;margin-top:8px">Reminders and notifications</button>`)}
 function doTest(res){const t=ti(),d=S.days[t]||{};
   if(!(S.testing&&S.testing.on)){toast('Verified testing is a premium feature coming soon. Preview it from the demo panel.');return}
   if(d.lapse){toast('Today is already logged as a return to use. Try the next day.');return}
@@ -950,6 +1016,7 @@ function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=COMM.find(
   <div class="card"><h3>1. Your Day One tape</h3><p class="small muted">Recorded day 2, 4:10 am</p><p class="quote" style="font-size:17px">Hey. It's me. It's four in the morning and I've been sick for nine hours. If you're watching this, you want to use. Remember this room. Remember Mia's face at the door. You don't have to come back here. Call Dave. Then eat something. You can do the next fifteen minutes.</p></div>
   <div class="card"><h3>2. Call ${esc(who.n)}</h3><p class="small muted">Next in your Seven · last talk ${ago(ti()-who.l).toLowerCase()}</p><button class="btn ind" data-act="call" data-v="${esc(who.n)}">I called ${esc(who.n)}</button></div>
   <div class="card"><h3>3. From ${esc(signature(one.f,one.g,one.days))}</h3><p class="quote" style="font-size:17px">${esc(one.x)}</p><p class="small muted">Passed on to you through Pass it on.</p></div>
+  <div class="card"><h3>Write it out</h3><p class="small muted">Put the thought on paper, or send a few words to someone.</p><div class="row2" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="btn ghost mini" data-act="write" data-v="self">To myself</button><button class="btn ghost mini" data-act="write" data-v="person">To my people</button><button class="btn ghost mini" data-act="write" data-v="new">To someone new</button></div></div>
   <div class="card"><h3>4. Move your body</h3>${['Step outside','Eat something','Cold water on your face'].map((x,k)=>`<label class="chk"><input type="checkbox" id="mv${k}"> ${x}</label>`).join('')}</div>
   <div class="row2"><button class="btn pri" data-act="through">Still here</button><button class="btn ghost" data-act="morehelp">I need more help</button></div><div id="mh"></div>`);
   const id=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(id);return}const left=Math.max(0,Math.round((end-Date.now())/1000));e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(id);e.textContent='You did it'}},1000);tmr=id}
@@ -957,7 +1024,7 @@ function adv(n){
   for(let k=0;k<n;k++){const t=ti(),d=S.days[t]||(S.days[t]={});
     if(n>1&&!d.lapse){d.in=1;fillDay(t,.88);if(Math.random()<.7){const q=S.seven[Math.floor(Math.random()*S.seven.length)];q.l=t}keepDay(t,true);if(S.testing&&S.testing.on&&S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
     S.offset++;catchUp()}
-  render();
+  render();const first=notifsFor(ti())[0];if(first)showPush(first,first.t);
   if(n>1)toast(`${pl(n,'day')} passed. Check-ins, plan items and postcards logged.`);
   const lr=letterReady();if(lr&&n>1)setTimeout(()=>toast('A sealed letter is ready on Today.'),3000);
 }
@@ -996,6 +1063,14 @@ document.addEventListener('click',e=>{
   else if(a==='replay'){const e=S.draws[+v];if(e)showCard(e)}
   else if(a==='profile')profileSheet();
   else if(a==='support')supportSheet();
+  else if(a==='reminders')remindersSheet();
+  else if(a==='pushgo'){$('#push').innerHTML='';if($('#ov').classList.contains('on'))closeSheet();tab=v;location.hash=v;render()}
+  else if(a==='pushdemo'){const l=notifsFor(ti());S.pushI=((S.pushI||0)+1)%Math.max(1,l.length);showPush(l[S.pushI]||{body:'Good morning. Today\'s plan is ready.',go:'today'},l[S.pushI]?l[S.pushI].t:'now')}
+  else if(a==='nftest'){showPush({body:'This is a test. Your reminders are working.',go:'today'});toast('Test sent to this phone.')}
+  else if(a==='nfsave'){const g=id=>$('#'+id).value.trim(),N=S.notif=S.notif||JSON.parse(JSON.stringify(NOTIF0));const times={m:g('nf-m'),e:g('nf-e'),qs:g('nf-qs'),qe:g('nf-qe')};
+    if(Object.values(times).some(x=>tmin(x)==null)){toast('Use times like 8:00 am or 9:30 pm.');return}
+    N.on=$('#nf-on').checked;N.discreet=$('#nf-disc').checked;N.morning=tfmt(tmin(times.m));N.evening=tfmt(tmin(times.e));N.quietStart=tfmt(tmin(times.qs));N.quietEnd=tfmt(tmin(times.qe));
+    document.querySelectorAll('input[name=nf-k]').forEach(x=>N.k[x.value]=x.checked);closeSheet();toast('Reminders saved.')}
   else if(a==='celebrate')celebrate(+v,true);
   else if(a==='nomedal'){toast(`${MEDALS.find(x=>x.m===+v).lbl}: ${pl(+v-days(),'day')} to go.`)}
   else if(a==='celclose')closeCel();
@@ -1025,6 +1100,14 @@ document.addEventListener('click',e=>{
   else if(a==='saveprofile'){const P=S.profile,g=id=>$('#'+id);P.name=g('pf-name').value.trim()||P.name;P.path=g('pf-path').value;P.meds=g('pf-meds').checked;P.matters=[...document.querySelectorAll('input[name=pf-m]:checked')].map(x=>x.value);
     P.kid=g('pf-kid').value.trim();P.pet=g('pf-pet').value.trim();P.why=g('pf-why').value.trim();P.region=g('pf-region').value.trim().slice(0,40);P.tone=g('pf-tone').value;P.people=g('pf-people').value==='1';closeSheet();toast('Profile saved. Your next postcard will fit it.')}
   else if(a==='hardlist')hardSheet();
+  else if(a==='write')writeSheet(v);
+  else if(a==='wrst'){const f=$('#wr-x');if(f){f.value=(f.value.trim()?f.value.trim()+(/[.?!:…]$/.test(f.value.trim())?' ':'. '):'')+v+' ';f.focus()}}
+  else if(a==='wrdone'){const x=($('#wr-x')||{}).value?.trim();if(!x){toast('Write a few words first.');return}
+    if(v==='self'){S.journal=S.journal||[];S.journal.push({d:days(),x});if($('#wr-keep')&&$('#wr-keep').checked){S.selfLetters=S.selfLetters||[];S.selfLetters.push({id:'u'+Date.now(),d:-1,f:'You, day '+days()+', in a hard moment',w:days(),x})}
+      closeSheet();toast($('#wr-keep')?.checked?'Saved, and kept for a future hard moment.':'Saved. Only you can see it, under Rewards → Letters.')}
+    else if(v==='person'){const to=$('#wr-to').value,p=S.seven.find(q=>q.n===to);if(p)p.l=ti();
+      (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).catch(()=>{});closeSheet();toast(`Message to ${to} ready. In the app this opens a text to ${to}.`)}
+    else{const signed=$('#wr-sign')?$('#wr-sign').checked:true;S.sent.push({m:null,run:S.soberIdx,x,n:signed?(S.profile.name.trim()||'Anonymous'):'Anonymous',g:signed?(S.profile.region||'').trim():'',d:days()});closeSheet();toast('Sent. Someone in their first week will read it today.')}}
   else if(a==='invite')inviteSheet();
   else if(a==='mkinvite'){const n=$('#iv1').value.trim(),r=$('#iv2').value.trim(),ask=$('#iv3').value,m=+($('#iv4')||{}).value||0;if(!n){toast('Add their first name.');return}
     const tok=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,'0')).join('');const k={id:'k'+Date.now(),n,r,st:'invited',ask,m:ask==='milestone'?m:0,tok,sent:{postcard:0,milestone:0,hard:0}};
@@ -1038,7 +1121,8 @@ document.addEventListener('click',e=>{
     let note=`${k.n}'s postcard joins the stack. It can arrive on a kept day.`;
     if(pur==='milestone'){const m=+$('#pvms').value;S.famLetters.push({id:'f'+Date.now(),d:m,f:k.n,x});note=`${k.n}'s letter is sealed until ${MEDALS.find(M=>M.m===m).lbl}.`}
     else if(pur==='hard'){S.hard.push({id:'h'+Date.now(),f:k.n,r:k.r,d:0,x});note=`${k.n}'s message is ready under Support, for hard moments.`}
-    k.st='joined';k.sent[pur]=(k.sent[pur]||0)+1;closeSheet();toast(note)}
+    k.st='joined';k.sent[pur]=(k.sent[pur]||0)+1;closeSheet();toast(note);
+    const N=S.notif||NOTIF0;if(N.on&&N.k.arrivals)showPush({body:N.discreet?'Something arrived for you.':`${k.n} sent you ${pur==='milestone'?'a sealed letter':pur==='hard'?'a message for hard moments':'a postcard'}.`,go:pur==='hard'?'today':'rewards'})}
   else if(a==='open')openLetter(v);
   else if(a==='read')openLetter(v,true);
   else if(a==='slp'){const f=$('#sl');if(f){f.value=(f.value.trim()?f.value.trim()+'\n\n':'')+v+' ';f.focus()}}

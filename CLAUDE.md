@@ -26,5 +26,11 @@ Year One is a recovery app owned by the person in recovery, built to reach one y
 - **Say "obsessive thoughts about returning to use", not "cravings".** In tight labels, "obsessive thoughts about using" or "obsessive thoughts" is fine. The 15-minute routine is called "Ride it out".
 - **Lead with hope and success.** The first screen shows progress and today's wins. Support for obsessive thoughts and reporting use are always one tap away (the Support button) but never lead the screen.
 
+## Notifications
+- **Discreet by default:** lock-screen text never mentions recovery, sobriety or substances.
+- **Limits:** quiet hours, and at most 4 a day plus dose times the person set.
+- **Tone:** no guilt, no "you missed", no streak threats.
+- **Return to use:** no nudges on a day the person reported a return to use.
+
 ## Writing
 Warm, plain and specific. No guilt language in messages from family. Postcard library messages (`LIB` in the prototype) praise specific behaviour, make no unverifiable claims, and are written by the Year One team. Never present them as written by a real person.

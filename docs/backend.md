@@ -53,3 +53,30 @@ All test data was deleted afterwards.
 - A 2,000-character milestone letter was accepted.
 - In the browser, the recorder page preselected a 6-month letter from the link, and sent a milestone letter, a voice message for hard moments, and a "big moment" postcard. All were stored with the right purpose.
 - All test data was deleted.
+
+## Reminders (push notifications)
+
+- **Tables:**
+  - `notification_prefs`: one row per member, created at signup. It holds on/off, discreet text (on by default), time zone, morning and evening times, quiet hours, and which kinds are on.
+  - `push_tokens`: each device's Expo push token.
+  - `checkins`: one row per day, sober or not.
+  - `notification_log`: one row per member, kind and local day, so a reminder is never sent twice in a day.
+- **Function `send-reminders`** (requires a signed-in user or the service-role key):
+  - **Scheduled run** (service role, every 15 minutes) sends what's due in each person's time zone:
+    - a morning check-in, or "Thinking of you" after three days without a check-in
+    - the evening nudge, only if today has no check-in
+    - the evening before a milestone
+  - **Rules:** quiet hours, at most 4 a day, and nothing on a day the person reported a return to use.
+  - **Signed-in member:** `{"action":"preview"}` lists today's reminders; `{"action":"test"}` sends a test to their own devices.
+  - **Devices that uninstalled:** Expo reports them as `DeviceNotRegistered`, and those tokens are deleted.
+- **Not yet server-side:** dose, meeting, service and hard-date reminders need plan data that isn't in the database yet, so the app schedules them on the device for now.
+- **To turn on the schedule:** add a Supabase Cron job (Dashboard → Integrations → Cron) that calls `send-reminders` every 15 minutes with the service-role key. Nothing is scheduled yet, because there is no app to receive notifications.
+
+**Tested on 2026-12-04 with a temporary member (since deleted):**
+- **Access:** requests without a signed-in member were refused.
+- **Settings at signup:** default reminder settings were created automatically.
+- **Preview** returned what was expected:
+  - with no check-ins: "Thinking of you", the evening-before-milestone note, and the evening nudge
+  - after a sober check-in: the morning reminder and the milestone note, with no evening nudge
+  - on a return-to-use day: nothing
+- **Test send:** reached Expo's push service, which rejected the fake device token as expected (`DeviceNotRegistered`).

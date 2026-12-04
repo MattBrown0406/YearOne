@@ -124,3 +124,14 @@ The person invites anyone from the Seven tab ("Invite someone"). They choose wha
 - A link can ask for a specific kind of message (for example, "a letter I'll open at 90 days"), or let the person choose.
 - The Seven tab shows who has sent what, and who hasn't opened their invite yet.
 - The recorder page gives guidance for each kind. For hard moments: speak to the moment ("it will pass"), give one reason, one person and one next step, and steady them rather than scare them.
+
+## Write it out
+
+When obsessive thoughts about returning to use show up, "Write it out" is available from Support and in Ride it out. It works three ways:
+- **To myself:** private writing with prompts ("Right now the thought is telling me…", "What I know is true:", "In the next hour I'll…"). It's saved under Rewards → Letters as "Written in hard moments", and can also be kept as a letter for a future hard moment.
+- **To one of my people:** pick someone from the Seven and use a starter ("Obsessive thoughts are loud today. Can you check in on me?"). In production this opens a text message, and it counts as reaching out to that person.
+- **To someone new:** a Pass it on note, signed with first name, state and days sober, available any time rather than only at milestones.
+
+## Lighthouse mentoring (planned)
+
+At 6 months of continuous sobriety, a person can volunteer to check in once a week with someone in their first 30 days. It is shown as a countdown in Pass it on and isn't built yet. It needs matching (by recovery path and state), short training, clear boundaries (peer support, not counseling; crisis goes to 988), and a way for either person to end it.
