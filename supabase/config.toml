@@ -1,0 +1,6 @@
+# Supabase project for this app (us-west-1). Link locally with: supabase link --project-ref akrfdndkswugtncxvbfp
+project_id = "akrfdndkswugtncxvbfp"
+
+[functions.send-postcard]
+# Contributors have no accounts; the function checks the invite token itself.
+verify_jwt = false

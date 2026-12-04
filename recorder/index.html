@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Send a postcard · Year One</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* Page a contributor opens from their private invite link. Records a voice postcard
+   (MediaRecorder) or takes a written one, and sends it to the send-postcard function. */
+:root{color-scheme:light dark;--bg:light-dark(#23265c,#0c0d24);--paper:light-dark(#fff,#14152f);--ink:light-dark(#17183d,#eeeefe);--soft:light-dark(#575a7e,#aeb0d6);--mist:light-dark(#f2f1fa,#1e2045);--line:light-dark(#e0dff0,#30325f);--coral:#ff6a4d;--coralink:light-dark(#c8401f,#ff8f77);--indigo:#2a2d72}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;padding:24px 16px 48px}
+main{max-width:560px;margin:0 auto;background:var(--paper);border-radius:28px;padding:26px 22px 30px}
+h1{font-size:clamp(28px,7vw,36px);line-height:1.08;letter-spacing:-.02em;margin:4px 0 8px}
+h2{font-size:18px;margin:22px 0 6px}
+p{margin:6px 0}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+.kicker{font-weight:600;color:var(--coralink);font-size:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--mist);border-radius:14px;padding:4px;margin-top:18px}
+.seg button{border:0;background:none;min-height:44px;border-radius:10px;font:inherit;font-weight:600;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.btn{min-height:48px;border-radius:14px;border:0;font:inherit;font-weight:600;line-height:1.2;padding:12px 18px;cursor:pointer;background:var(--mist);color:var(--ink)}
+.btn.pri{background:var(--coral);color:#1b0c06}
+.btn.ind{background:var(--indigo);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--coralink);outline-offset:2px}
+.rec{display:grid;justify-items:center;gap:10px;padding:22px 0 6px}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--coral);cursor:pointer;display:grid;place-items:center}
+.mic svg{width:40px;height:40px;fill:#1b0c06}
+.mic.on{background:var(--indigo)}
+.mic.on svg{fill:#fff}
+.mic.on{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--coral) 30%,transparent)}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.time{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+audio{width:100%;margin-top:6px}
+textarea{width:100%;min-height:130px;font:inherit;font-size:16px;line-height:1.5;padding:12px;border-radius:14px;border:1.5px solid var(--soft);background:var(--paper);color:var(--ink);resize:vertical}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer}
+label.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--coral);flex:none}
+.tips{background:var(--mist);border-radius:18px;padding:14px 16px;margin-top:22px}
+.tips ul{margin:6px 0 0;padding-left:20px}
+.tips li{margin:4px 0}
+.quote{font-family:Newsreader,Georgia,serif;font-style:italic;font-size:18px}
+.err{color:var(--coralink);font-weight:600;min-height:1.5em;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row .btn{flex:1 1 180px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div id="loading"><p class="muted">Opening your link…</p></div>
+
+  <div id="gone" hidden>
+    <div class="kicker">Year One</div>
+    <h1>This link isn't working</h1>
+    <p id="gonemsg">It may have expired or been turned off. Ask for a new one.</p>
+  </div>
+
+  <div id="compose" hidden>
+    <div class="kicker">Year One · a postcard from <span id="from"></span></div>
+    <h1>Send <span id="to1"></span> a postcard</h1>
+    <p class="muted"><span id="to2"></span> gets it after a verified sober day, when it means the most. Only they will see or hear it.</p>
+
+    <div class="seg" role="group" aria-label="Postcard type">
+      <button type="button" id="tvoice" aria-pressed="true">Voice</button>
+      <button type="button" id="ttext" aria-pressed="false">Written</button>
+    </div>
+
+    <section id="voice">
+      <div class="rec">
+        <button type="button" class="mic" id="mic" aria-label="Start recording"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+        <div class="time" id="time">0:00</div>
+        <p class="small muted" id="mstatus">Tap to record. Up to 90 seconds.</p>
+      </div>
+      <div id="preview" hidden>
+        <audio id="player" controls></audio>
+        <button type="button" class="btn" id="redo" style="margin-top:10px">Record again</button>
+        <h2>Write it out too <span class="muted small" style="font-weight:400">(optional)</span></h2>
+        <textarea id="transcript" maxlength="1000" aria-label="Written version of your voice postcard" placeholder="So they can read it when they can't listen."></textarea>
+      </div>
+    </section>
+
+    <section id="written" hidden>
+      <h2>Your message</h2>
+      <textarea id="body" maxlength="1000" aria-label="Your written postcard"></textarea>
+      <p class="small muted" id="count">0 of 1000</p>
+    </section>
+
+    <label class="chk"><input type="checkbox" id="special"> <span>Save this one for a big moment<br><span class="small muted">It becomes a rare postcard, more likely to arrive after a run of clean results.</span></span></label>
+
+    <div class="err" id="err" role="alert"></div>
+    <button type="button" class="btn pri" id="send" style="width:100%" disabled>Send postcard</button>
+
+    <div class="tips">
+      <b>What helps most</b>
+      <ul>
+        <li>Name something specific you've noticed: they called you back, they showed up, they laughed again.</li>
+        <li>Talk about now and what's ahead, not the past.</li>
+        <li>Skip "finally", "don't mess this up", and anything about what it cost you.</li>
+        <li>Short is fine. Twenty heartfelt seconds beats two careful minutes.</li>
+      </ul>
+      <p class="quote" style="margin-top:10px">"Saw you laughing with Mia on Sunday. I'd forgotten that sound. Proud of you."</p>
+    </div>
+  </div>
+
+  <div id="done" hidden>
+    <div class="kicker">Sent</div>
+    <h1>Your postcard is on its way</h1>
+    <p><span id="to3"></span> will get it after a verified sober day. Thank you for being part of their year.</p>
+    <div class="row"><button type="button" class="btn ind" id="another">Send another</button></div>
+  </div>
+</main>
+<script>
+{
+const FUNCTION_URL = 'https://akrfdndkswugtncxvbfp.supabase.co/functions/v1/send-postcard';
+const MAX_SECONDS = 90;
+const $ = id => document.getElementById(id);
+const token = new URLSearchParams(location.search).get('t') || '';
+let mode = 'voice', rec = null, chunks = [], blob = null, seconds = 0, tick = null, started = 0, stream = null;
+
+function show(id){ for (const s of ['loading','gone','compose','done']) $(s).hidden = s !== id; }
+function setErr(m){ $('err').textContent = m || ''; }
+function fmt(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function pickType(){
+  const types = ['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];
+  return types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+}
+function canSend(){
+  $('send').disabled = mode === 'voice' ? !blob : !$('body').value.trim();
+}
+function setMode(m){
+  mode = m; $('tvoice').setAttribute('aria-pressed', m === 'voice'); $('ttext').setAttribute('aria-pressed', m === 'text');
+  $('voice').hidden = m !== 'voice'; $('written').hidden = m !== 'text'; setErr(''); canSend();
+}
+async function startRec(){
+  setErr('');
+  if (!navigator.mediaDevices || !window.MediaRecorder) { setErr("This browser can't record audio. Try the Written option instead."); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { setErr('Microphone access was blocked. Allow it in your browser settings, or send a written postcard.'); return; }
+  const type = pickType();
+  rec = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+  chunks = []; blob = null;
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    blob = new Blob(chunks, { type: (rec.mimeType || type || 'audio/webm') });
+    seconds = Math.max(1, Math.round((Date.now() - started) / 1000));
+    $('player').src = URL.createObjectURL(blob);
+    $('preview').hidden = false; $('mstatus').textContent = 'Listen back, then send. Or record again.';
+    $('mic').classList.remove('on'); $('mic').setAttribute('aria-label', 'Start recording'); canSend();
+  };
+  rec.start(250); started = Date.now();
+  $('mic').classList.add('on'); $('mic').setAttribute('aria-label', 'Stop recording');
+  $('mstatus').textContent = 'Recording. Tap again to stop.'; $('preview').hidden = true; canSend();
+  tick = setInterval(() => {
+    const s = Math.floor((Date.now() - started) / 1000);
+    $('time').textContent = fmt(s);
+    if (s >= MAX_SECONDS) stopRec();
+  }, 250);
+}
+function stopRec(){ clearInterval(tick); if (rec && rec.state === 'recording') rec.stop(); }
+function resetVoice(){ blob = null; seconds = 0; $('time').textContent = '0:00'; $('preview').hidden = true; $('player').removeAttribute('src'); $('transcript').value = ''; $('mstatus').textContent = 'Tap to record. Up to 90 seconds.'; canSend(); }
+
+async function send(){
+  setErr(''); $('send').disabled = true; $('send').textContent = 'Sending…';
+  const fd = new FormData();
+  fd.append('token', token); fd.append('kind', mode === 'voice' ? 'audio' : 'text');
+  fd.append('special', String($('special').checked));
+  if (mode === 'voice') {
+    const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+    fd.append('audio', blob, 'postcard.' + ext); fd.append('duration', String(Math.min(seconds, 120)));
+    fd.append('body', $('transcript').value.trim());
+  } else fd.append('body', $('body').value.trim());
+  try {
+    const r = await fetch(FUNCTION_URL, { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Something went wrong. Please try again.');
+    show('done');
+  } catch (e) { setErr(e.message); }
+  finally { $('send').textContent = 'Send postcard'; canSend(); }
+}
+
+$('tvoice').onclick = () => setMode('voice');
+$('ttext').onclick = () => setMode('text');
+$('mic').onclick = () => (rec && rec.state === 'recording') ? stopRec() : startRec();
+$('redo').onclick = resetVoice;
+$('body').oninput = () => { $('count').textContent = $('body').value.length + ' of 1000'; canSend(); };
+$('send').onclick = send;
+$('another').onclick = () => { resetVoice(); $('body').value = ''; $('count').textContent = '0 of 1000'; $('special').checked = false; show('compose'); setMode(mode); };
+
+(async () => {
+  if (!/^[a-f0-9]{48}$/.test(token)) { show('gone'); return; }
+  try {
+    const r = await fetch(FUNCTION_URL + '?token=' + encodeURIComponent(token));
+    const j = await r.json();
+    if (!r.ok) { $('gonemsg').textContent = j.error || $('gonemsg').textContent; show('gone'); return; }
+    $('from').textContent = j.from; for (const id of ['to1','to2','to3']) $(id).textContent = j.recipient;
+    show('compose'); canSend();
+  } catch (e) { $('gonemsg').textContent = "We couldn't reach Year One. Check your connection and try again."; show('gone'); }
+})();
+}
+</script>
+</body>
+</html>
