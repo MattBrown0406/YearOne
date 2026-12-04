@@ -17,12 +17,12 @@ A deposit contract funded by the person themselves is the only money option wort
 | What makes it work | How Year One does it |
 |---|---|
 | **Verified** | Random spot tests (breath or observed saliva) plus a daily self-reported check-in. With no cash at stake there is little reason to cheat, so occasional tests are enough. |
-| **Immediate** | A clean result draws from the Bowl within seconds. |
+| **Immediate** | A clean result brings a postcard within seconds. |
 | **Growing** | Every 3 clean results in a row raise the level, from 1 to 10. |
 | **Reset, not punishment** | A missed or positive test drops the level to 1. Three clean results in a row restore the previous level. Bricks, opened letters, earned rungs and notes sent are never taken away. |
 | **Unpredictable** | Draws are weighted by level, so the person never knows whose voice comes next. |
 
-### Bowl odds by level (as used in the prototype)
+### Postcard odds by level (as used in the prototype)
 
 - Rare: `3 + 1.5 × level` %
 - Longer: `20 + 2.5 × level` %
@@ -38,17 +38,21 @@ These numbers are design starting points. They are not research values; tune the
 
 ## The four currencies
 
-1. **The Bowl.**
-   - **Messages:** short recorded voice notes from the person's Seven, family, sponsor, and people at one year or more. They come in three tiers: short, longer and rare.
-   - **Draws:** a clean test triggers a weighted draw. Calls to the Seven and outlasted cravings draw short notes only, at most one call draw a day.
-   - **Refills:** when fewer than about 8 unheard messages remain, contributors are prompted to record more.
+1. **Postcards.** Each clean result brings one immediately. There are three sources:
+   - **The person's own people.** Short recorded voice notes from their Seven, family and sponsor. When fewer than about 8 unheard recordings remain, contributors are prompted to record more.
+   - **People further along in recovery.** Anonymous notes sent through Pass it on. In production these are real notes from other members.
+   - **The Year One library.** 123 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, SMART or secular, faith-based), whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (clean test, call, craving outlasted), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
+
+   **With no support system,** postcards come only from people further along and the library, so nobody is left without encouragement. The person can add people later.
+
+   **Draws.** Clean tests use the level odds. Calls and outlasted cravings bring short postcards: one call postcard a day and two craving postcards a day. Milestone postcards (days 7, 14, 30, 60, 90, 100, 120, 180, 270, 365) arrive at the first clean test within a week of the milestone.
 2. **Sealed letters.**
    - Written at the start and opened at days 30, 60, 90, 180, 270 and 365 of the current continuous run.
    - Day 30 is the person's own Day One letter. The day-365 letter is read aloud at the one-year ceremony.
    - Once opened, a letter stays the person's for good.
 3. **The Trust Ladder.**
    - Freedoms negotiated between the person and their family, signed by everyone. Family can't add rungs alone.
-   - Rungs unlock at continuous-day thresholds. After a lapse, earned rungs pause and return after 14 clean days.
+   - Rungs unlock at continuous-day thresholds. After a return to use, earned rungs pause and return after 14 clean days.
    - Custody and court matters belong to courts and lawyers, never the ladder.
 4. **Pass it on.**
    - At each milestone (7, 14, 21, 30, 42, 60, 90, 120, 180, 270, 365) the person sends one anonymous line to someone in their first week.
@@ -68,8 +72,8 @@ These numbers are design starting points. They are not research values; tune the
 There is far less research on non-cash rewards than on cash ones, so treat this as a hypothesis from day one:
 
 - the share of scheduled tests and check-ins actually completed
-- time to the first lapse, and the share reaching 365 continuous days
-- people who engage with the Bowl and letters compared with those who don't
+- time to the first return to use, and the share reaching 365 continuous days
+- people who engage with postcards and letters compared with those who don't
 - retention at months 1, 3, 6 and 12
 
 If it underperforms, the self-funded deposit option is the fallback to test.

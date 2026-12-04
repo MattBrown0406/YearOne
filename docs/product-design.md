@@ -31,9 +31,9 @@ Risk is not spread evenly across the year, so the app isn't either.
 1. **The Contract.** Written on a strong day, it sets:
    - spot-test frequency
    - who hears about verified results
-   - who the person calls within an hour of a slip
-   - the step up in care after a lapse
-   - what a slip never takes away
+   - who the person calls within an hour of using
+   - the step up in care after a return to use
+   - what a return to use never takes away
 
    **Stricter terms take effect immediately. Looser terms wait 72 hours, and the witness is told.**
 2. **The reward center.** Non-money rewards: see [reward-center.md](reward-center.md).
@@ -55,16 +55,20 @@ Risk is not spread evenly across the year, so the app isn't either.
 
    It ends with "Still here?", and outlasted cravings are counted.
 
-## 3. The lapse protocol
+## 3. Returning to use
 
-The day count is honest and resets. The design goal is to stop a lapse turning into a full relapse.
+**Relapse is part of addiction, not part of recovery.** Year One never presents a return to use as normal, expected or part of the journey. Using is the addiction; telling the truth and coming back is recovery.
+
+**The first screen leads with progress and today's wins.** Craving help and reporting use sit behind a Support button at the top and a support card at the bottom. Crisis numbers are always one tap away.
+
+When the person reports use, or a test is positive, the day count resets honestly. The goal of what follows is to get them safe and back into care fast:
 
 1. **Safety.** Tolerance has dropped, so overdose risk is high. Remind them about naloxone and not using alone. Show the Never Use Alone line, 911 and 988.
 2. **Call within the hour**, the person named in the Contract.
 3. **Step up care this week**, the step named in the Contract. In production this hands off to ReferralFit.
 4. **A 72-hour plan.**
 
-The message is: "Your date changed. Your year didn't end." Bricks, opened letters, cravings outlasted and notes sent all stay. The level resets to 1 and returns after three clean results. The next sealed letter waits for its milestone again. Ladder rungs pause and return after two clean weeks.
+The message is: "Using was the addiction. Telling the truth is recovery." Bricks, opened letters, cravings outlasted and notes sent all stay. The level resets to 1 and returns after three clean results. The next sealed letter waits for its milestone again. Ladder rungs pause and return after two clean weeks.
 
 A human recovery check-up every quarter is part of the year (the "recovery management checkup" model).
 
@@ -79,8 +83,8 @@ A human recovery check-up every quarter is part of the year (the "recovery manag
 ## 5. Connections to the other products
 
 - **Starts in treatment.** A treatment center's alumni coordinator enrolls the person before discharge and plans days 1 to 14 with them.
-- **Family Bridge.** The person chooses what is shared with family. Family records Bowl messages and sealed letters from inside Family Bridge, and the Trust Ladder there is the same idea.
-- **ReferralFit.** A lapse that needs a higher level of care becomes a warm referral.
+- **Family Bridge.** The person chooses what is shared with family. Family records postcards and sealed letters from inside Family Bridge, and the Trust Ladder there is the same idea.
+- **ReferralFit.** A return to use that needs a higher level of care becomes a warm referral.
 - **Who pays.** Treatment centers buy seats as their alumni program, in exchange for anonymized one-year outcomes. Employers, employee assistance programs and drug courts are other buyers. The product is not sold as a prescription app.
 
 ## 6. MVP
@@ -90,8 +94,8 @@ A human recovery check-up every quarter is part of the year (the "recovery manag
 - The Contract with the 72-hour cooling-off
 - The Seven and the daily call
 - Craving Bridge with the Day One Tape
-- Lapse protocol
-- Reward center: Bowl, sealed letters, Trust Ladder, Proof Wall, Pass it on
+- Return-to-use protocol
+- Reward center: Postcards (with the personalized library), sealed letters, Trust Ladder, Proof Wall, Pass it on
 - Weekly BARC-10 survey
 
 **Phase 2:**

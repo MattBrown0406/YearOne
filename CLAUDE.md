@@ -9,12 +9,18 @@ Year One is a recovery app owned by the person in recovery, built to reach one y
 ## Product rules (don't break these without asking)
 - **The person in recovery owns the app and their data.** Family and coaches see only what the Contract allows.
 - **Rewards are never money or exchangeable for money**, and are never funded by treatment programs. See `docs/reward-center.md`.
-- **A lapse never takes away what was earned:** bricks, opened letters, earned ladder rungs or notes sent. The continuous day count resets honestly.
+- **A return to use never takes away what was earned:** bricks, opened letters, earned ladder rungs or notes sent. The continuous day count resets honestly.
 - **Contract:** stricter terms take effect immediately; looser terms wait 72 hours and notify the witness.
 - **No shame mechanics:** no public leaderboards and no comparing streaks.
 - **Crisis help always shows 911 and 988**, and is never gated. Verify every crisis number before release.
 - **Early warning signals are analysed on the device.**
 - **Medication taken as prescribed counts as recovery.**
 
+## Language about returning to use (founder's rule: never break it)
+- **Relapse is part of addiction, not part of recovery.** No copy, message or doc may suggest that relapse is a normal or expected part of recovery. That includes "everyone has setbacks", "most people who make it had slips", or "relapse is part of the journey".
+- **Frame it this way instead:** using is the addiction; telling the truth and coming back is recovery.
+- **Say "return to use" or "I used".** Don't say "slip", which minimizes.
+- **Lead with hope and success.** The first screen shows progress and today's wins. Craving support and reporting use are always one tap away (the Support button) but never lead the screen.
+
 ## Writing
-Warm, plain and specific. No guilt language in messages from family.
+Warm, plain and specific. No guilt language in messages from family. Postcard library messages (`LIB` in the prototype) praise specific behaviour, make no unverifiable claims, and are written by the Year One team. Never present them as written by a real person.

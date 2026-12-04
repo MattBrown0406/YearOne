@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE tender everyday app: calm, warm, nothing clinical
-   IDEA a keepsake box: a brick wall of proven days, a glass bowl of folded voice notes, wax-sealed letters
-   PICTURE the Proof Wall of 365 bricks on Today; the Bowl and the envelopes in Rewards
+   IDEA a keepsake box: a brick wall of proven days, a stack of postcards, wax-sealed letters
+   PICTURE the Proof Wall of 365 bricks on Today; the postcard stack and the envelopes in Rewards
    COLOUR indigo night field, white paper, coral for proven days, bronze for seals and rare messages
    TYPE Plus Jakarta Sans 800 for counts + Plus Jakarta Sans; Newsreader italic for words from people
    LAYOUT laptop: phone-sized app left, how-it-works panel right on the indigo field; phone: app full width, panel below */
@@ -45,7 +45,14 @@ p{margin:6px 0}
 .card{background:var(--mist);border-radius:18px;padding:14px 16px;margin-top:12px}
 .card h3{margin:0 0 4px;font-size:17px}
 .card .btn{margin-top:10px}
-.hero{background:var(--indigo);color:#fff;border-radius:24px;padding:18px;display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.hrow{display:flex;justify-content:space-between;gap:12px}
+.yr{height:10px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:14px}
+.yr i{display:block;height:100%;background:var(--coral);border-radius:5px}
+.hd2{display:flex;align-items:center;gap:8px}
+.av{width:44px;height:44px;border-radius:50%;border:0;background:var(--mist);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer;flex:none}
+.sup{background:none;border:1.5px solid var(--soft);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--coralink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.hero{background:var(--indigo);color:#fff;border-radius:24px;padding:18px;display:block;gap:12px;margin-top:8px}
 .big{font-size:clamp(64px,18vw,86px);font-weight:800;line-height:.92;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .hero .sub{font-size:14px;color:#d4d6ff;margin-top:8px}
 .lvl{text-align:right;font-size:14px;color:#d4d6ff;white-space:nowrap}
@@ -167,12 +174,13 @@ textarea{min-height:84px;resize:vertical}
     <h2>How the rewards work</h2>
     <dl class="mech">
       <dt>Verified</dt><dd>Random spot tests plus a daily check-in. With no cash at stake there is little reason to cheat, so occasional tests are enough.</dd>
-      <dt>Immediate</dt><dd>A clean result draws from the Bowl within seconds.</dd>
+      <dt>Immediate</dt><dd>A clean result brings a postcard within seconds.</dd>
       <dt>Growing</dt><dd>Every 3 clean results in a row raise the level. Higher levels make longer and rarer messages likelier.</dd>
-      <dt>Reset, not punishment</dt><dd>A miss or a positive drops the level to 1. Three clean results bring the old level back. Bricks, opened letters and earned rungs are never taken away.</dd>
-      <dt>Unpredictable</dt><dd>You never know whose voice comes next.</dd>
+      <dt>Reset, not punishment</dt><dd>A missed or positive test drops the level to 1. Three clean results bring the old level back. Bricks, opened letters and earned rungs are never taken away.</dd>
+      <dt>Unpredictable</dt><dd>You never know who the next postcard is from.</dd>
+      <dt>Personal, even alone</dt><dd>Postcards come from the person's own people, from people further along in recovery, and from 123 messages written for their profile: day, pathway, what matters to them, and their own reason.</dd>
     </dl>
-    <h2 id="oddsh">Bowl odds</h2>
+    <h2 id="oddsh">Postcard odds</h2>
     <div class="odds" id="odds"></div>
     <p class="live" id="live"></p>
     <h2>Try it</h2>
@@ -189,12 +197,17 @@ textarea{min-height:84px;resize:vertical}
       <button class="btn" data-act="adv" data-v="letter" id="skipl">Skip to next letter</button>
       <button class="btn" data-act="reset">Reset demo</button>
     </div>
-    <p class="note">Jordan, their people, messages, letters and dates are sample content. Progress stays in this browser only. In production: Expo and Supabase, family records messages from Family Bridge, and a lapse hands off to ReferralFit.</p>
+    <p class="small" style="color:#d7d9ff;margin:14px 0 0">Profile</p>
+    <div class="ctr">
+      <button class="btn" data-act="profile">Edit profile</button>
+      <button class="btn" data-act="people" id="peopleb">Try with no support system</button>
+    </div>
+    <p class="note">Jordan, their people, their recorded messages, notes from the recovery community, letters and dates are sample content. The Year One library messages are real copy. Progress stays in this browser only. In production: Expo and Supabase, family records messages from Family Bridge, and a return to use hands off to ReferralFit for a step up in care.</p>
   </aside>
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v2';
+const DAY=864e5, KEY='year-one-proto-v3';
 const MSG=[
 ['m1','Dave','sponsor','s',14,"Another one in the books. Call me tonight if you want to, or don't. Either way, I'm proud of you."],
 ['m2','Renee','peer coach','s',9,"Clean result logged. That's a fact nobody gets to take from you."],
@@ -234,8 +247,147 @@ const RUNGS=[
 {id:'r180',d:180,x:'Tests drop to 1 a week; Lighthouse mentoring opens'},{id:'r270',d:270,x:"Hold the family's spare key"},{id:'r365',d:365,x:'Testing ends. I renew the Contract only if I choose to.'}];
 const PH=[{n:'Landing',a:1,b:14,c:'#5361b8',x:'Every hour of the first two weeks was planned before discharge.'},{n:'Build',a:15,b:90,c:'#2a2d72',x:'Routine, your Seven, sleep. The early high fades here, and that is normal.'},{n:'Prove',a:91,b:180,c:'#c8401f',x:"The “I've got this” stretch. Keep the meetings you'd be tempted to drop."},{n:'Own',a:181,b:365,c:'#a8691f',x:'Real life returns: money, relationships, holidays. Service to others.'}];
 const FWD=[7,14,21,30,42,60,90,120,180,270,365];
-const RECEIVED=[["Someone at 3 years","Day 4 was my worst. Day 5 was a little better. That's all I've got, and it's enough."],["Someone at 14 months","Eat something. Drink water. Call one person. Sleep. Repeat."],["Someone at 9 months","I didn't believe anyone either. Stick around long enough to be wrong."]];
-const TIER={s:['Short note','var(--sky)'],m:['Longer message','var(--coral)'],b:['Rare message','var(--bronze)']};
+const COMM=[["Someone at 3 years","Day 4 was my worst. Day 5 was a little better. That's all I've got, and it's enough."],["Someone at 14 months","Eat something. Drink water. Call one person. Sleep. Repeat."],["Someone at 9 months","I didn't believe anyone either. Stick around long enough to be wrong."],["Someone at 5 years","I used to think sober people were boring. Turns out I was the boring one. Life gets big again. Keep going."],["Someone at 18 months","The day I stopped arguing with the people trying to help me was the day things turned. You sound like you're already there."],["Someone at 2 years","My first year I kept a list of every craving I beat. It got long. Then it got short. Then I forgot I had a list."],["Someone at 7 years","You're doing the thing that once felt impossible to me. Every day you do it, you make it a little more possible for the next person."],["Someone at 11 months","Nearly a year here. Most of my days look like yours: ordinary, sober, enough. Ordinary turned out to be the gift."]].map(([f,x],k)=>({id:'c'+(k+1),f,x,t:'m'}));
+const LIB=[
+['y1','s','ev=test',"Clean result, {name}. That's day {day} on the record, and nobody can edit it."],
+['y2','s','ev=test',"You took the test instead of dreading it. That's what follow-through looks like."],
+['y3','s','ev=test',"Another verified day. Quiet, unglamorous, and exactly how a year gets built."],
+['y4','s','ev=test',"Day {day}. You didn't need a perfect day. You needed a sober one, and you got it."],
+['y5','s','ev=test',"Proof beats promises. Today you brought proof."],
+['y6','s','ev=test',"{left} days until day {next}. You're closer than you were this morning."],
+['y7','s','ev=test',"That result is yours. Not luck, not anyone else's doing. Yours."],
+['y8','s','ev=test',"Somewhere in this day there was a moment you could have gone the other way. You didn't."],
+['y9','s','ev=test',"Clean test logged. Do something kind for yourself tonight. You've earned it."],
+['y10','s','ev=test',"Consistency isn't exciting, {name}. It's just what works. Today it worked."],
+['y11','m','ev=test',"The person who started this on day one would be stunned to see day {day}. Take a second to be stunned with them."],
+['y12','s','ev=test',"You keep showing up for the boring parts. The boring parts are the program."],
+['y13','s','ev=test;tone=direct',"Clean. Good. Now eat something and get some sleep."],
+['y14','s','ev=test;tone=direct',"Result's in. You did the job. Same again tomorrow."],
+['y15','s','ev=test;tone=light',"Test result: clean. You: undefeated today."],
+['y16','s','ev=test;tone=light',"Another clean test. At this point the test should be nervous about you."],
+
+['y17','s','st=landing',"The first two weeks are the steepest part of the hill. You're climbing it, {name}."],
+['y18','s','st=landing',"Day {day}. Your body is still catching up to your decision. Be patient with it."],
+['y19','m','st=landing',"Early days are loud: the cravings, the bad sleep, the feelings you used to drown out. You're hearing all of it and staying anyway. That takes more courage than most people will ever know."],
+['y20','s','st=landing',"You don't have to feel strong to be doing this right. You just have to keep doing it."],
+['y21','m','st=landing',"Right now getting through a day is the whole job. You did the whole job today."],
+['y22','s','st=build',"For a lot of people the early high fades around now. If today felt flat, that's normal, and you stayed anyway."],
+['y23','m','st=build',"Routines are being built under you right now: the calls, the check-ins, the tests. You won't notice the foundation until you're standing on it."],
+['y24','s','st=build',"Day {day}. Sleep, food, people. You're doing the basics, and the basics are holding."],
+['y25','m','st=build',"Somewhere in these weeks, recovery stops feeling like an emergency and starts feeling like a life. You're in that stretch now, one honest day at a time."],
+['y26','s','st=build',"You're past the point where a lot of people give up. Keep the habits that got you here."],
+['y27','s','st=prove',"Past ninety days. This is the stretch where people decide they've got it handled. You keep showing up anyway. That's the difference."],
+['y28','m','st=prove',"The work is quieter now than it was at the start, and fewer people are checking on you. You're doing it because you've decided to. That's the strongest reason there is."],
+['y29','s','st=prove',"Day {day}. Steady is underrated. You're steady."],
+['y30','s','st=prove',"This is the stretch to keep the meetings and calls you'd be tempted to drop. Your count says you're still in it."],
+['y31','m','st=prove',"Months in, the people around you are starting to relax. That trust is coming back because of thousands of small choices. Today added a few more."],
+['y32','s','st=own',"More than half a year. You're not just staying sober now. You're building a life worth staying sober for."],
+['y33','m','st=own',"Real life is back: bills, arguments, holidays, bad news. And you're meeting it sober. That isn't the easy version of recovery. It's the real one."],
+['y34','s','st=own',"Day {day}. Somebody newer is watching how you do this. You're doing it well."],
+['y35','m','st=own',"You've had good days and hard ones this year, and your wall kept growing through both. That's what a year looks like up close."],
+['y36','s','st=own',"The finish line is in sight, and you're still treating today like it matters. It does."],
+
+['y37','m','ms=7',"One week. Seven days ago this was a plan. Now it's a record."],
+['y38','m','ms=14',"Two weeks, {name}. The first steep stretch is behind you, and you climbed it."],
+['y39','b','ms=30',"Thirty days. A month ago you couldn't see this far ahead. Look where you're standing: thirty days of choosing it, one day at a time."],
+['y40','m','ms=60',"Sixty days. Two months of mornings where you woke up and did it again."],
+['y41','b','ms=90',"Ninety days, {name}. In a lot of rooms this is the number people remember. Remember it. You earned every one of those days, including the ones that felt like nothing happened."],
+['y42','m','ms=100',"Triple digits. Day 100. Let that number sit with you for a minute."],
+['y43','m','ms=120',"Day 120. A third of the way through your year, and still counting."],
+['y44','b','ms=180',"Six months. Half a year of honest days. The person who started this would be proud of you, and so would everyone you're staying sober for."],
+['y45','m','ms=270',"Nine months. Long enough to grow something new. You did."],
+['y46','b','ms=365',"One year, {name}. Three hundred and sixty-five days, and every one of them was a choice. You made it every time. Happy first birthday."],
+
+['y47','s','path=12step',"Keep coming back. You did. It works if you work it, and you're working it."],
+['y48','s','path=12step',"One day at a time isn't a slogan today. It's exactly what you did."],
+['y49','m','path=12step',"Whatever step you're on, today you practised the one that matters most: you didn't pick up. Tell your sponsor."],
+['y50','s','path=12step',"Meeting, phone call, honest day. The simple program, done simply."],
+['y51','m','path=12step',"Somebody in your home group was where you are once. One day somebody will look at you the same way."],
+['y52','s','path=smart',"You noticed the urge, weighed it, and chose. That's the skill, and you're getting good at it."],
+['y53','m','path=smart',"Your own cost-benefit list said no, and you listened. Every time you do, you have more evidence that you can."],
+['y54','s','path=smart',"Self-management in action: another day where your long-term goals beat a short-term urge."],
+['y55','s','path=smart',"Your plan worked today. Keep using it, and keep adjusting it when it needs adjusting."],
+['y56','s','path=faith',"Grace showed up today, and so did you. Both count."],
+['y57','m','path=faith',"“His mercies are new every morning.” So is your chance to stay sober, and today you took it."],
+['y58','s','path=faith',"You didn't have to carry today alone. Thank God for that, and give yourself a little credit too."],
+['y59','m','path=faith',"Day {day}. Every sober day is a prayer answered, and some days you get to be the answer to someone else's."],
+['y60','s','path=faith',"Faith and footwork. You brought both today."],
+['y61','s','meds',"Taking your medication as prescribed is recovery. Day {day}, fully counted."],
+['y62','m','meds',"Medication, honesty and showing up. That's a real recovery plan, and you're following it. Don't let anyone tell you otherwise."],
+['y63','s','meds',"Another day of looking after your brain while it heals. That's not a shortcut. That's medicine."],
+['y64','s','meds',"Medication taken, day logged, still here. You're running a tight ship."],
+
+['y65','s','mt=kids',"{kid} gets a sober parent today. That's the best thing you'll give anyone all week."],
+['y66','m','mt=kids',"Kids remember the ordinary days: breakfast, a ride to school, someone who's actually there. You're building those days for {kid}."],
+['y67','m','mt=kids',"One day {kid} won't remember this as the year things were hard. They'll remember it as the year things got better."],
+['y68','b','mt=kids',"There's a version of {kid}'s story where you weren't there. You're writing a different one, a day at a time, and today was a good page."],
+['y69','s','mt=kids',"Being there for your kids starts with being here. You're here."],
+['y70','s','mt=family',"The people who love you are getting you back a little more every day. Today too."],
+['y71','m','mt=family',"Trust comes back slower than anyone wants. It comes back from days exactly like this one."],
+['y72','s','mt=family',"Somebody at home is sleeping better because of choices you're making."],
+['y73','s','mt=work',"Sober, on time and present. Your coworkers might not know why you're different. You do."],
+['y74','m','mt=work',"Every sober day is also a day of being someone people can count on at work. That reputation is being rebuilt right now."],
+['y75','s','mt=work',"Clear head, full day's work. That's a good trade."],
+['y76','s','mt=fitness',"Your body heals a little more with every sober day. Give it a workout and see what it can do now."],
+['y77','s','mt=fitness',"Training and recovery have the same rule: consistency beats intensity. You're consistent."],
+['y78','m','mt=fitness',"Your sleep, your heart, your energy: they're all getting the benefit of today's decision, whether you can feel it yet or not."],
+['y79','s','mt=outdoors',"Get outside today if you can. You've earned some air and sky."],
+['y80','m','mt=outdoors',"Sunrises look different when you're not recovering from the night before. Go catch one this week."],
+['y81','s','mt=create',"Whatever you make next, you'll make it with a clear head. Go make something."],
+['y82','m','mt=create',"A lot of people believe the substance was where their creativity came from. You're about to find out it was you all along."],
+['y83','s','mt=pets',"{pet} doesn't know what day {day} means. {pet} just knows you're around more. That counts."],
+['y84','s','mt=pets',"Your pet doesn't care about your past, only that you're home and present. Today you were."],
+['y85','s','mt=learning',"Clear mind, real progress. Whatever you're learning, you're learning it sober now."],
+['y86','s','mt=faith',"However you pray, today is something to be thankful for. So are you."],
+
+['y87','s','',"\u201cI'm staying sober for {why}.\u201d You wrote that. Today you lived it."],
+['y88','m','',"On the hard days, remember why you started: {why}. Today you stayed true to it."],
+['y89','s','',"{why}. That's the reason. And today, the reason was enough."],
+
+['y90','s','ev=call',"You picked up the phone before you needed to. That's exactly how it's supposed to work."],
+['y91','s','ev=call',"Reaching out is a skill. You practised it today."],
+['y92','s','ev=call',"Isolation feeds addiction. Connection starves it. You chose connection."],
+['y93','s','ev=call;tone=light',"Good call. Literally."],
+['y94','s','ev=crave',"You rode it out. Cravings rise, peak and pass, and you just proved it again."],
+['y95','s','ev=crave',"That craving was real, and so was your answer to it."],
+['y96','s','ev=crave',"A few minutes ago the craving said this would never stop. It stopped. Remember that the next time it lies to you."],
+['y97','s','ev=crave',"Another one outlasted. You're getting stronger at exactly the moment it matters."],
+['y98','s','ev=crave',"You didn't white-knuckle it alone. You used your tools. That isn't weakness. That's skill."],
+['y99','s','ev=crave;tone=light',"Craving: zero. You: still here."],
+
+['y100','s','cb',"You came back. That's one of the bravest things in recovery, and you did it."],
+['y101','m','cb',"Using was the addiction. Telling the truth and coming back is the recovery. Day {day}."],
+['y102','s','cb',"Your bricks are still on the wall. Today you started adding to them again."],
+['y103','m','cb',"You told the truth when hiding would have been easier. That honesty is what recovery is built on, and you're building again."],
+['y104','s','cb',"Honesty first, then a clean day. That's exactly the right order."],
+['y105','m','sp',"You got through {storm}. You saw it coming, made a plan and followed it. That's how hard days get beaten."],
+['y106','s','sp',"{storm} is behind you, and your count is intact. Well planned, well done."],
+
+['y107','b','',"Think about the last time this many sober days felt impossible. You're living the impossible thing right now, one ordinary day at a time."],
+['y108','b','',"Nobody hands out medals for the days when nothing seems to happen. But those are the days that change everything. Today was one of them."],
+['y109','m','',"You're not the same person who started this, {name}. Calmer, more honest, more here. People notice, even when they don't say it."],
+['y110','b','',"Recovery isn't only the absence of using. It's everything that comes back: trust, sleep, laughter, time. Today you got a little more of all of it."],
+['y111','m','',"You told the truth today about where you are and how you're doing. That's the foundation. Everything else gets built on top of it."],
+['y112','m','',"Hard things are still hard. You're just doing them sober now, and that changes how they end."],
+['y113','b','',"In case no one has told you lately: what you're doing is hard, it matters, and you're doing it well."],
+['y114','m','',"Your brain keeps healing with every sober day. You can't see it happening, but it is, and you're the reason."],
+['y115','s','',"Small choices, made over and over. That's all a year is, and you're making them."],
+['y116','s','',"Rest tonight. Today you did what you set out to do."],
+['y117','m','',"Some days recovery feels like progress and some days it just feels like waiting. Either way, the count went up today."],
+['y118','s','',"Day {day}, {name}. Keep going."],
+['y119','s','tone=direct',"No speeches. Good day. Keep going."],
+['y120','s','tone=direct',"You said you'd do it, and you did it. That's integrity."],
+['y121','m','tone=direct',"Straight version: you're doing the hardest thing you've ever done, and you're doing it right."],
+['y122','s','tone=light',"Day {day}. Your future self just sent a thank-you note."],
+['y123','s','tone=light',"Plot twist: you're good at this."]
+].map(([id,t,c,x])=>{const o={id,t,x};c.split(';').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');o[k]=v===undefined?true:v});return o});
+const MS=[7,14,30,60,90,100,120,180,270,365];
+const PATHS=[['12step','12-step program'],['smart','SMART Recovery or secular'],['faith','Faith-based'],['other','Still figuring it out']];
+const MATTERS=[['kids','Kids'],['family','Family'],['work','Work'],['faith','Faith'],['fitness','Fitness'],['outdoors','Outdoors'],['create','Music and art'],['pets','Pets'],['learning','School and learning']];
+const TONES=[['warm','Warm'],['direct','Straight talk'],['light','A little humor']];
+const STAGE={landing:'Landing',build:'Build',prove:'Prove',own:'Own'};
+const PROFILE0={name:'Jordan',path:'12step',meds:false,matters:['kids','family','outdoors'],kid:'Mia',pet:'',why:'being there for Mia',tone:'warm',people:true};
+const TIER={s:['Short','var(--sky)'],m:['Longer','var(--coral)'],b:['Rare','var(--bronze)']};
 const TABS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],['rewards','Rewards','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>'],['people','Seven','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.9"/>'],['year','Year','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['contract','Contract','<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>']];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -264,7 +416,9 @@ function seed(){
     contract:{tests:3,share:'milestones',call:'Dave'},
     storms:[]};
   for(let i=0;i<41;i++){S.days[i]={in:1};if([1,3,5].includes(i%7))applyTest(i,i===19?'miss':'neg')}
-  [['m2',36],['m13',38],['m9',29],['m20',33],['m3',31],['m16',40]].forEach(([id,i])=>{S.draws.unshift({id,i});S.heard[id]=1});
+  S.profile=JSON.parse(JSON.stringify(PROFILE0));S.msSeen={};S.cards=34;
+  [['m9',29],['y50',30],['m3',31],['m20',33],['c4',35],['m2',36],['y66',37],['m13',38],['m16',40]].forEach(([id,i])=>{const m=id[0]==='m'?msg(id):id[0]==='c'?COMM.find(c=>c.id===id):LIB.find(l=>l.id===id);S.heard[id]=1;
+    S.draws.unshift(id[0]==='y'?{id,src:'y',i,t:m.t,f:'Year One',x:fill(m.x,ctx('test',i-S.soberIdx+1)),why:[]}:{id,src:id[0]==='m'?'p':'c',i,t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x})});
   ['m5','m8','m12'].forEach(id=>S.heard[id]=1);
   const t=41, xmas=new Date(today0().getFullYear(),11,25);if(xmas<today0())xmas.setFullYear(xmas.getFullYear()+1);
   const toIdx=d=>Math.round((d-parseYMD(S.start))/DAY);
@@ -285,10 +439,34 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}}
 function odds(){const L=S.level,b=3+L*1.5,m=20+L*2.5;return{b,m,s:100-b-m}}
 function oddsR(){const o=odds(),b=Math.round(o.b),m=Math.round(o.m);return{b,m,s:100-b-m}}
-function refill(){if(unheard().length<8){MSG.filter(m=>S.heard[m.id]).sort(()=>Math.random()-.5).slice(0,4).forEach(m=>delete S.heard[m.id]);S.asked=false;return true}return false}
+function refill(){commRefill();if(unheard().length<8){MSG.filter(m=>S.heard[m.id]).sort(()=>Math.random()-.5).slice(0,4).forEach(m=>delete S.heard[m.id]);S.asked=false;return true}return false}
 function pickTier(){const o=odds(),r=Math.random()*100;return r<o.b?'b':r<o.b+o.m?'m':'s'}
-function drawMsg(tier){let pool=MSG.filter(m=>m.t===tier&&!S.heard[m.id]);if(!pool.length)pool=MSG.filter(m=>m.t===tier);const m=pool[Math.floor(Math.random()*pool.length)];S.heard[m.id]=1;S.draws.unshift({id:m.id,i:ti()});S.draws.length=Math.min(S.draws.length,60);refill();return m}
+const stageOf=ds=>ds<=14?'landing':ds<=90?'build':ds<=180?'prove':'own';
+function ctx(ev,dsOver){const ds=dsOver??days(),P=S.profile,t=ti(),nx=MS.find(m=>m>ds),st=S.storms.filter(x=>x.i<=t&&t-x.i<=1).sort((a,b)=>b.i-a.i)[0];
+  return{ev,ds,st:stageOf(ds),P,next:nx,left:nx?nx-ds:0,storm:st?st.n:'',comeback:S.lapses.length>0&&ds<=21,faith:P.path==='faith'||P.matters.includes('faith')}}
+function fits(m,c){const P=c.P;
+  if(m.ms||(m.ev&&m.ev!==c.ev)||(m.st&&m.st!==c.st)||(m.meds&&!P.meds)||(m.mt&&!P.matters.includes(m.mt))||(m.tone&&m.tone!==P.tone)||(m.cb&&!c.comeback)||(m.sp&&!c.storm))return false;
+  if(m.path&&(m.path==='faith'?!c.faith:m.path!==P.path))return false;
+  const x=m.x;return !((x.includes('{kid}')&&!P.kid.trim())||(x.includes('{pet}')&&!P.pet.trim())||(x.includes('{why}')&&!P.why.trim())||(x.includes('{next}')&&!c.next))}
+const spec=m=>['st','path','meds','mt','tone','cb','sp'].filter(k=>m[k]).length+(/\{(kid|pet|why|storm)\}/.test(m.x)?1:0);
+function fill(x,c){const P=c.P,s=x.replace(/\{name\}/g,P.name.trim()||'friend').replace(/\{day\}/g,c.ds).replace(/\{kid\}/g,P.kid.trim()).replace(/\{pet\}/g,P.pet.trim()).replace(/\{why\}/g,P.why.trim().replace(/[.!]+$/,'')).replace(/\{next\}/g,c.next).replace(/\{left\}/g,c.left).replace(/\{storm\}/g,c.storm);return s.charAt(0).toUpperCase()+s.slice(1)}
+function reasons(m,c){const r=['day '+c.ds];if(m.st)r.push(STAGE[m.st]+' stage');if(m.ms)r.push('a milestone');if(m.path)r.push((PATHS.find(p=>p[0]===m.path)||['','faith'])[1]);if(m.meds)r.push('medication');if(m.mt)r.push((MATTERS.find(x=>x[0]===m.mt)||['',''])[1].toLowerCase());
+  if(m.x.includes('{why}'))r.push('your own reason');if(m.tone)r.push((TONES.find(x=>x[0]===m.tone)||['',''])[1].toLowerCase());if(m.cb)r.push('starting again');if(m.sp)r.push(c.storm);return r}
+function wpick(pool){const tot=pool.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot;for(const x of pool){r-=x.w;if(r<=0)return x}return pool[pool.length-1]}
+function record(src,m,c){const e=src==='y'?{id:m.id,src,i:ti(),t:m.t,f:'Year One',x:fill(m.x,c),why:reasons(m,c)}:{id:m.id,src,i:ti(),t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x};
+  S.heard[m.id]=1;S.cards=(S.cards||0)+1;S.draws.unshift(e);S.draws.length=Math.min(S.draws.length,60);refill();return e}
+function drawPostcard(ev,force){const c=ctx(ev);
+  if(ev==='test'){const ms=LIB.filter(m=>m.ms&&+m.ms<=c.ds&&+m.ms>c.ds-7).pop(),k=ms&&ms.ms+'@'+S.soberIdx;if(ms&&!S.msSeen[k]){S.msSeen[k]=1;return record('y',ms,c)}}
+  const tier=force||pickTier(),order=tier==='b'?['b','m','s']:tier==='m'?['m','s']:['s'];
+  for(const tr of order){const pool=[];
+    if(S.profile.people)MSG.filter(m=>m.t===tr&&!S.heard[m.id]).forEach(m=>pool.push({src:'p',m,w:3}));
+    if(ev!=='call')COMM.filter(m=>m.t===tr&&!S.heard[m.id]).forEach(m=>pool.push({src:'c',m,w:1.5}));
+    let lib=LIB.filter(m=>m.t===tr&&fits(m,c));if(lib.length&&lib.every(m=>S.heard[m.id])){lib.forEach(m=>delete S.heard[m.id])}
+    lib.filter(m=>!S.heard[m.id]).forEach(m=>pool.push({src:'y',m,w:1+2*spec(m)}));
+    if(pool.length){const x=wpick(pool);return record(x.src,x.m,c)}}
+  return record('y',LIB.find(m=>m.id==='y118'),c)}
 function unheard(){return MSG.filter(m=>!S.heard[m.id])}
+function commRefill(){if(COMM.every(m=>S.heard[m.id]))COMM.forEach(m=>delete S.heard[m.id])}
 function rng(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
 function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h}
 function wave(id){const r=rng(hash(id));let b='';for(let k=0;k<44;k++){const h=6+r()*30;b+=`<rect x="${k*7}" y="${(44-h)/2}" width="4" height="${h}" rx="2"/>`}return `<svg class="wave" viewBox="0 0 308 44" preserveAspectRatio="none" fill="var(--coral)" aria-hidden="true">${b}</svg>`}
@@ -314,45 +492,48 @@ function levelBlock(){
 function vToday(){
   const t=ti(),ds=days(),d=S.days[t]||{},nl=nextLetter(),lr=letterReady(),fp=fwdPending();
   const storm=S.storms.filter(s=>s.i>=t&&s.i-t<=14&&!s.p.trim()).sort((a,b)=>a.i-b.i)[0];
-  const who=sevenNext();
-  let h=`<h1 class="t">Hi, Jordan</h1><p class="muted small">${fmt(dateOf(t))}${S.offset?' · demo time':''}</p>
-  <section class="hero"><div><div class="big">${ds}</div><div style="font-weight:600">${ds===0?'Your new date starts tomorrow':pl(ds,'day').replace(/^\d+ /,'')+' continuous'}</div>
-  <div class="sub">${ds?'Since '+fmt(dateOf(S.soberIdx),1):'Bricks and letters you earned are still yours'}<br>${ds>=365?'Year One reached on '+fmt(dateOf(S.soberIdx+364),1):'365 continuous on '+fmt(dateOf(S.soberIdx+364),1)}</div></div>${levelBlock()}</section>
-  <div class="row2"><button class="btn pri" data-act="crave">Riding a craving</button><button class="btn ghost" data-act="slip">I slipped</button></div>`;
-  if(S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Spot test requested</h3><p class="muted small">Breath test, any time before 7 pm. A clean result draws from the Bowl.</p><button class="btn ind" data-act="test" data-v="neg">Take breath test</button></div>`;
+  const who=sevenNext(),nxm=MS.find(m=>m>ds),nxl=LET.find(l=>l.d===nxm&&!S.opened[l.id]),last=S.draws[0];
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="t">Hi, ${esc(S.profile.name)}</h1><div class="hd2"><button class="sup" data-act="support">Support</button><button class="av" data-act="profile" aria-label="Your profile">${esc((S.profile.name.trim()||'?')[0].toUpperCase())}</button></div></div><p class="muted small">${fmt(dateOf(t))}${S.offset?' · demo time':''}</p>
+  <section class="hero"><div class="hrow"><div><div class="big">${ds}</div><div style="font-weight:600">${ds===1?'day':'days'} sober</div></div>${levelBlock()}</div>
+  <div class="yr" role="img" aria-label="${Math.min(ds,365)} of 365 days toward Year One"><i style="width:${Math.min(ds,365)/365*100}%"></i></div>
+  <div class="sub">${ds>=365?'Year One reached on '+fmt(dateOf(S.soberIdx+364),1):ds?`${ds} of 365 · Year One on ${fmt(dateOf(S.soberIdx+364),1)}`:'Your new date starts tomorrow. Everything you built is still yours.'}${nxm&&ds?`<br>Next milestone: day ${nxm} in ${pl(nxm-ds,'day')}${nxl?' · '+esc(nxl.f)+"'s letter":''}`:''}</div></section>`;
+  if(S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Spot test requested</h3><p class="muted small">Breath test, any time before 7 pm. A clean result brings a postcard.</p><button class="btn ind" data-act="test" data-v="neg">Take breath test</button></div>`;
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
-  h+=`<h2>Proof wall</h2><p class="muted small">${pl(proof(),'brick')} laid this year. Bricks never come down, even after a slip.</p>${wall()}
-  <div class="key"><span style="--c:var(--coral)">Clean test</span><span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:var(--ink)">Slip</span><span style="--c:var(--line)">Ahead</span></div>`;
+  h+=`<h2>Proof wall</h2><p class="muted small">${pl(proof(),'brick')} laid this year. Every one is proof, and none of them ever come down.</p>${wall()}
+  <div class="key"><span style="--c:var(--coral)">Clean test</span><span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:var(--ink)">Return to use</span><span style="--c:var(--line)">Ahead</span></div>`;
   if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="muted small">Send one line to someone in their first week.</p><button class="btn ind" data-act="go" data-v="forward">Write it</button></div>`;
   if(storm)h+=`<div class="card"><h3>${esc(storm.n)} ${storm.i===t?'is today':'in '+pl(storm.i-t,'day')}</h3><p class="muted small">No plan written yet. Write it while it's calm.</p><button class="btn ind" data-act="go" data-v="year">Plan for it</button></div>`;
   h+=`
   <div class="row2"><div class="card" style="margin:0"><div class="big" style="font-size:40px">${S.cravings}</div><div class="small muted">cravings outlasted</div></div>
   <div class="card" style="margin:0"><div class="small muted">Today's call</div><div style="font-weight:800;font-size:20px">${esc(who.n)}</div><div class="small muted">${ago(t-who.l)}</div></div></div>`;
-  if(nl&&!lr)h+=`<p class="muted small" style="margin-top:14px">Next sealed letter: ${esc(nl.f)}, at day ${nl.d} (${pl(nl.d-ds,'day')} to go).</p>`;
+  if(last)h+=`<div class="card"><div class="small muted">Latest postcard · ${esc(last.f)}</div><p class="quote" style="font-size:17px;margin:6px 0 0">${esc(last.x.length>110?last.x.slice(0,110)+'…':last.x)}</p><button class="btn ghost" data-act="go" data-v="cards">See all postcards</button></div>`;
+  h+=`<div class="card" style="background:none;box-shadow:inset 0 0 0 1.5px var(--line)"><h3>Support, any time</h3><p class="small muted">Cravings pass, and you don't have to ride one out alone.</p><button class="btn ind" data-act="crave">I'm having a craving</button><div><button class="link" data-act="slip">I used. Help me reset honestly.</button></div><p class="small muted" style="margin:0">Crisis: call or text <b>988</b> · Emergency: <b>911</b></p></div>`;
   return h;
 }
-function bowlSvg(){
-  const u=unheard(),r=rng(99);let slips='';
-  u.forEach((m,k)=>{const y=104+r()*68,half=104*Math.sqrt(Math.max(.05,1-((y-70)/122)**2)),x=160+(r()*2-1)*(half-22),a=(r()*80-40).toFixed(0);
-    slips+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a})"><rect x="-15" y="-7" width="30" height="14" rx="2" fill="${TIER[m.t][1]}"/><path d="M-2 -7v14" stroke="var(--paper)" stroke-opacity=".5"/></g>`});
-  return `<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Glass bowl holding ${pl(u.length,'unheard message')}">
-  <ellipse cx="160" cy="199" rx="112" ry="8" fill="var(--line)"/><ellipse cx="160" cy="70" rx="122" ry="18" fill="var(--glass)"/>${slips}
-  <path d="M38 70Q38 192 160 192Q282 192 282 70Q282 88 160 88Q38 88 38 70Z" fill="var(--glass)" fill-opacity=".45"/>
-  <ellipse cx="160" cy="70" rx="122" ry="18" fill="none" stroke="var(--soft)" stroke-width="2"/>
-  <path d="M38 70Q38 192 160 192Q282 192 282 70" fill="none" stroke="var(--soft)" stroke-width="2"/>
-  <path d="M62 98Q70 150 112 172" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/></svg>`;
+function stackSvg(){
+  const recent=S.draws.slice(0,5).reverse(),rot=[-13,-7,-1,5,10],r=rng(7);let g='';
+  recent.forEach((e,k)=>{const a=rot[k+5-recent.length],dx=(k-(recent.length-1)/2)*14;
+    let lines='';for(let j=0;j<4;j++)lines+=`<rect x="-62" y="${-14+j*12}" width="${60+r()*34}" height="5" rx="2.5" fill="var(--soft)" opacity=".35"/>`;
+    g+=`<g transform="translate(${160+dx} 112) rotate(${a})"><rect x="-80" y="-48" width="166" height="104" rx="6" fill="var(--line)" transform="translate(4 5)"/>
+    <rect x="-82" y="-52" width="166" height="104" rx="6" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+    <rect x="44" y="-42" width="30" height="36" rx="2" fill="${TIER[e.t][1]}" stroke="var(--paper)" stroke-width="2.5" stroke-dasharray="3 2"/>
+    <circle cx="36" cy="-14" r="15" fill="none" stroke="var(--soft)" stroke-opacity=".5" stroke-dasharray="4 3"/>
+    <path d="M6 -40v80" stroke="var(--line)" stroke-width="1.5"/>${lines}</g>`});
+  return `<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A stack of your most recent postcards">${g}</svg>`;
 }
 function vRewards(){
-  const sub=S.sub||'bowl',seg=[['bowl','Bowl'],['letters','Letters'],['ladder','Ladder'],['forward','Pass it on']].map(([k,l])=>`<button data-act="sub" data-v="${k}" aria-pressed="${sub===k}">${l}</button>`).join('');
+  const sub=S.sub||'cards',seg=[['cards','Postcards'],['letters','Letters'],['ladder','Ladder'],['forward','Pass it on']].map(([k,l])=>`<button data-act="sub" data-v="${k}" aria-pressed="${sub===k}">${l}</button>`).join('');
   let h=`<h1 class="t">Rewards</h1><p class="muted small">Earned with verified sober days. Nothing here can be bought.</p><div class="seg">${seg}</div>`;
   const t=ti(),ds=days();
-  if(sub==='bowl'){const u=unheard(),o=oddsR(),ppl=new Set(u.map(m=>m.f)).size;
-    h+=`<div class="fig">${bowlSvg()}</div><p><b>${pl(u.length,'message')} waiting</b> from ${ppl===1?'1 person':ppl+' people'}. Each clean result draws one.</p>
+  if(sub==='cards'){const u=unheard(),o=oddsR(),P=S.profile;
+    h+=`<div class="fig">${stackSvg()}</div><p><b>${pl(S.cards||0,'postcard')} collected.</b> Each clean result brings one: ${P.people?'from your people, from people further along in recovery, or written by Year One for exactly where you are.':'from people further along in recovery, or written by Year One for exactly where you are. No support system needed.'}</p>
     <div class="key">${Object.values(TIER).map(([n,c])=>`<span style="--c:${c}">${n}</span>`).join('')}</div>
     <p class="small muted" style="margin-top:8px">At level ${S.level}: rare ${o.b}%, longer ${o.m}%, short ${o.s}%.</p>
-    <button class="btn ghost" data-act="ask" ${S.asked?'disabled':''} style="margin-top:8px">${S.asked?'Your people were asked to record more':'Ask my people to record more'}</button>
-    <h2>Recent draws</h2><ul class="list">${S.draws.slice(0,8).map(d=>{const m=msg(d.id);return `<li><span class="tag" style="--c:${TIER[m.t][1]}"></span><div><b>${esc(m.f)}</b> <span class="muted small">${fmt(dateOf(d.i))}</span><div class="small muted">${esc(m.x.slice(0,64))}${m.x.length>64?'…':''}</div></div><button class="btn ghost" data-act="replay" data-v="${m.id}">Hear</button></li>`}).join('')}</ul>`}
+    ${P.people?`<div class="card"><h3>From your people</h3><p class="small muted">${pl(u.length,'recording')} waiting from ${new Set(u.map(m=>m.f)).size} people.</p><button class="btn ghost" data-act="ask" ${S.asked?'disabled':''}>${S.asked?'Your people were asked to record more':'Ask my people to record more'}</button></div>`
+      :`<div class="card"><h3>Your people, when you're ready</h3><p class="small muted">Anyone you add to your Seven, like a sponsor, a coach or someone from a meeting, can record postcards for you too. Until then, Year One and people further along have you covered.</p></div>`}
+    <div class="card"><h3>Written for you</h3><p class="small muted">Year One picks from ${LIB.length} messages using your profile: ${esc(PATHS.find(x=>x[0]===P.path)[1])}${P.meds?', medication':''}${P.matters.length?', '+P.matters.map(m=>MATTERS.find(x=>x[0]===m)[1].toLowerCase()).join(', '):''}${P.why.trim()?', and your own reason':''}.</p><button class="btn ghost" data-act="profile">Edit my profile</button></div>
+    <h2>Recent postcards</h2><ul class="list">${S.draws.slice(0,8).map((d,k)=>`<li><span class="tag" style="--c:${TIER[d.t][1]}"></span><div><b>${esc(d.f)}</b> <span class="muted small">${fmt(dateOf(d.i))}</span><div class="small muted">${esc(d.x.slice(0,64))}${d.x.length>64?'…':''}</div></div><button class="btn ghost" data-act="replay" data-v="${k}">${d.src==='p'?'Hear':'Read'}</button></li>`).join('')}</ul>`}
   if(sub==='letters'){h+=`<p class="small muted" style="margin-top:12px">Written at the start, sealed, and opened only on a verified milestone of your current run. Once opened, a letter is yours for good.</p><div class="envs">${LET.map(l=>{const o=S.opened[l.id],ready=!o&&ds>=l.d;
     return `<div class="env ${o?'open':''}"><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100L50 40Z" fill="var(--line)"/></svg><div class="seal">${l.d}</div><div><b>${esc(l.f)}</b><div class="st">${o?'Opened at day '+o:ready?'Ready to open':'Day '+l.d+' · '+pl(l.d-ds,'day')+' to go'}</div></div>
     ${o?`<button class="btn ghost" data-act="read" data-v="${l.id}">Read again</button>`:ready?`<button class="btn pri" data-act="open" data-v="${l.id}">Open</button>`:'<button class="btn ghost" disabled>Sealed</button>'}</div>`}).join('')}</div>`}
@@ -363,7 +544,7 @@ function vRewards(){
       <div class="chips">${["It gets quieter. Not all at once, but it does.","Call someone before you think you need to.","I was sure I couldn't. I was wrong."].map(x=>`<button data-act="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><button class="btn pri" data-act="send">Send to someone new</button></div>`;
     h+=`<div class="card"><h3>${pl(S.sent.length,'note')} sent</h3><p class="small muted">Each reached one person in their first week.</p><div class="small" style="margin-top:10px"><b>Lighthouse mentoring</b> opens at day 180</div><div class="bar"><i style="width:${lh}%"></i></div><div class="small muted">${ds>=180?'Open':pl(180-ds,'day')+' to go'}</div></div>
     <h2>Notes you sent</h2><ul class="list">${[...S.sent].reverse().map(s=>`<li><div><div class="small muted">Day ${s.m}</div><div class="quote" style="font-size:17px">${esc(s.x)}</div></div></li>`).join('')}</ul>
-    <h2>Notes you received in week one</h2><ul class="list">${RECEIVED.map(([f,x])=>`<li><div><div class="small muted">${f}</div><div class="quote" style="font-size:17px">${x}</div></div></li>`).join('')}</ul>`}
+    <h2>Notes you received in week one</h2><ul class="list">${COMM.slice(0,3).map(c=>`<li><div><div class="small muted">${c.f}</div><div class="quote" style="font-size:17px">${c.x}</div></div></li>`).join('')}</ul>`}
   return h;
 }
 function vPeople(){const t=ti(),who=sevenNext();
@@ -391,10 +572,10 @@ function vContract(){const c=S.contract,p=S.pend;
   <div class="doc">
     <div class="term"><b>Spot tests</b><div class="small muted">Random, by breath or observed saliva.</div><div class="ctl"><div class="step"><button class="btn ghost" data-act="tests" data-v="-1" aria-label="Fewer tests">−</button><b>${p.tests?p.tests.v:c.tests}</b><button class="btn ghost" data-act="tests" data-v="1" aria-label="More tests">+</button></div><span>a week${p.tests?` <span class="st">from ${fmt(dateOf(p.tests.at))}, now ${c.tests}</span>`:''}</span></div></div>
     <div class="term"><b>Who hears about verified results</b><div class="small muted">Mom and Kayla.</div><div class="ctl"><select id="share" aria-label="What family hears">${Object.entries(share).map(([k,v])=>`<option value="${k}" ${c.share===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
-    <div class="term"><b>Within an hour of a slip, I call</b><div class="ctl"><select id="callw" aria-label="Who you call after a slip">${S.seven.map(p=>`<option ${c.call===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div></div>
-    <div class="term"><b>After a slip, I step up care</b><p class="small">IOP three evenings a week for four weeks, booked by Renee the same week.</p></div>
-    <div class="term"><b>What a slip never takes</b><p class="small">My bricks, my opened letters, my notes sent, and earned ladder rungs, which come back after two clean weeks.</p></div>
-    <div class="term"><div class="sig">Jordan</div><div class="small muted">Signed day 3 · Witness: Renee, peer coach</div></div>
+    <div class="term"><b>If I use, within the hour I call</b><div class="ctl"><select id="callw" aria-label="Who you call if you use">${S.seven.map(p=>`<option ${c.call===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div></div>
+    <div class="term"><b>If I use, I step up care</b><p class="small">IOP three evenings a week for four weeks, booked by Renee the same week.</p></div>
+    <div class="term"><b>What a return to use never takes</b><p class="small">My bricks, my opened letters, my notes sent, and earned ladder rungs, which come back after two clean weeks.</p></div>
+    <div class="term"><div class="sig">${esc(S.profile.name)}</div><div class="small muted">Signed day 3 · Witness: Renee, peer coach</div></div>
   </div>`}
 
 let opener=null;
@@ -408,10 +589,11 @@ function render(){
   if(same)$('#scr').scrollTop=sc;else{$('#scr').scrollTop=0;if(render.last&&innerWidth<900)scrollTo(0,0)}
   render.last=tab;
   $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
-  const o=oddsR();$('#oddsh').textContent='Bowl odds at level '+S.level;
+  const o=oddsR();$('#oddsh').textContent='Postcard odds at level '+S.level;
   $('#odds').innerHTML=[['Rare',o.b,'var(--bronze)'],['Longer',o.m,'var(--coral)'],['Short',o.s,'var(--sky)']].map(([n,v,c])=>`<span>${n}</span><div class="b"><i style="width:${v}%;background:${c}"></i></div><span>${v}%</span>`).join('');
   $('#live').textContent=`Day ${days()} continuous · ${pl(S.run,'clean result')} in a row`+(S.prior?` · level ${S.prior} returns after ${pl(3-S.run,'more clean result')}`:'');
   const nx=LET.find(l=>l.d>days()),sk=$('#skipl');sk.disabled=!nx;sk.textContent=nx?`Skip to day ${nx.d} (next letter)`:'All letters reached';
+  $('#peopleb').textContent=S.profile.people?'Try with no support system':'Try with a support system';
   if(fk)refocus(fk);
   save();
 }
@@ -421,29 +603,52 @@ function sheet(h){if(!$('#ov').classList.contains('on'))opener=keyOf(document.ac
   $('#ov').classList.add('on');bg().forEach(e=>e.inert=true);$('#sheet').scrollTop=0;setTimeout(()=>$('#sheet .x').focus(),30)}
 function closeSheet(){$('#ov').classList.remove('on');bg().forEach(e=>e.inert=false);clearInterval(tmr);tmr=null;render();refocus(opener);opener=null}
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2800)}
-function showMsg(m,why){const k=m.t==='b'?'From the Bowl · a rare one':m.t==='m'?'From the Bowl · a longer one':'From the Bowl';
-  sheet(`<div class="kicker ${m.t==='b'?'rare':''}">${k}</div>${why?`<p class="small muted">${why}</p>`:''}<h2 style="margin-top:10px">${esc(m.f)}${m.r?` <span class="muted small" style="font-weight:400">${esc(m.r)}</span>`:''}</h2>${wave(m.id)}<div class="small muted">Voice note · 0:${String(m.d).padStart(2,'0')}</div><p class="quote" style="margin-top:12px">${esc(m.x)}</p><p class="small muted" style="margin-top:14px">In the app you hear their voice. This is the transcript.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">Keep going</button>`)}
+function showCard(e,why){const P=S.profile,rare=e.t==='b';
+  const k=(e.src==='p'?'Postcard from your people':e.src==='c'?'Postcard from someone further along':'Postcard from Year One')+(rare?' · a rare one':'');
+  let body;
+  if(e.src==='p')body=`<h2 style="margin-top:10px">${esc(e.f)}${e.r?` <span class="muted small" style="font-weight:400">${esc(e.r)}</span>`:''}</h2>${wave(e.id)}<div class="small muted">Voice note · 0:${String(e.d).padStart(2,'0')}</div><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">In the app you hear their voice. This is the transcript.</p>`;
+  else if(e.src==='c')body=`<h2 style="margin-top:10px">${esc(e.f)}</h2><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">Sent anonymously through Pass it on by someone further along in recovery.</p>`;
+  else body=`<h2 style="margin-top:10px">For you, ${esc(P.name.trim()||'friend')}</h2><p class="quote" style="margin-top:12px">${esc(e.x)}</p><p class="small muted" style="margin-top:14px">Picked for you: ${esc((e.why||[]).join(' · '))}. Written by the Year One team.</p>`;
+  sheet(`<div class="kicker ${rare?'rare':''}">${k}</div>${why?`<p class="small muted">${why}</p>`:''}${body}<button class="btn pri" data-act="close" style="width:100%;margin-top:10px">Keep going</button>`)}
+function supportSheet(){const c=S.contract;
+  sheet(`<div class="kicker">Support</div><h2>What do you need right now?</h2>
+  <button class="btn pri" data-act="crave" style="width:100%;margin-top:10px">I'm having a craving</button>
+  <button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">Call ${esc(c.call)}</button>
+  <div class="card"><p style="margin:0"><b>In crisis?</b> Call or text <b>988</b>, any time. In danger right now: <b>911</b>.</p></div>
+  <div class="card"><h3>I used</h3><p class="small muted">Using is the addiction. Telling the truth is recovery. We'll get you safe, connected and back on your plan.</p><button class="btn ghost" data-act="slip">Help me reset honestly</button></div>`)}
+function profileSheet(){const P=S.profile;
+  sheet(`<div class="kicker">Your profile</div><h2>So postcards fit your life</h2><p class="small muted">Only you see this. It shapes which Year One messages reach you.</p>
+  <label class="small muted" for="pf-name" style="display:block;margin-top:10px">First name</label><input type="text" id="pf-name" value="${esc(P.name)}" maxlength="40">
+  <label class="small muted" for="pf-path" style="display:block;margin-top:10px">Your recovery path</label><select id="pf-path">${PATHS.map(([k,l])=>`<option value="${k}" ${P.path===k?'selected':''}>${l}</option>`).join('')}</select>
+  <label class="chk"><input type="checkbox" id="pf-meds" ${P.meds?'checked':''}> I take medication for my recovery</label>
+  <fieldset style="border:0;padding:0;margin:8px 0 0"><legend class="small muted">What matters to you</legend><div class="cols">${MATTERS.map(([k,l])=>`<label class="chk"><input type="checkbox" name="pf-m" value="${k}" ${P.matters.includes(k)?'checked':''}> ${l}</label>`).join('')}</div></fieldset>
+  <label class="small muted" for="pf-kid" style="display:block;margin-top:10px">A child's name (optional)</label><input type="text" id="pf-kid" value="${esc(P.kid)}" maxlength="30">
+  <label class="small muted" for="pf-pet" style="display:block;margin-top:10px">A pet's name (optional)</label><input type="text" id="pf-pet" value="${esc(P.pet)}" maxlength="30">
+  <label class="small muted" for="pf-why" style="display:block;margin-top:10px">I'm staying sober for…</label><input type="text" id="pf-why" value="${esc(P.why)}" maxlength="60" placeholder="being there for my kids">
+  <label class="small muted" for="pf-tone" style="display:block;margin-top:10px">How you like to be encouraged</label><select id="pf-tone">${TONES.map(([k,l])=>`<option value="${k}" ${P.tone===k?'selected':''}>${l}</option>`).join('')}</select>
+  <label class="small muted" for="pf-people" style="display:block;margin-top:10px">Postcards come from</label><select id="pf-people"><option value="1" ${P.people?'selected':''}>My people, people further along, and Year One</option><option value="0" ${P.people?'':'selected'}>People further along and Year One</option></select>
+  <button class="btn pri" data-act="saveprofile" style="width:100%;margin-top:16px">Save profile</button>`)}
 function doTest(res){const t=ti(),d=S.days[t]||{};
-  if(d.lapse){toast('Today is already logged as a slip. Try the next day.');return}
+  if(d.lapse){toast('Today is already logged as a return to use. Try the next day.');return}
   if(d.t){toast('Already tested today. Move to the next day to test again.');return}
   applyTest(t,res);S.testDue=false;
-  if(res==='neg'){const before=S.level;const m=drawMsg(pickTier());render();showMsg(m,`Clean breath test, ${fmt(dateOf(t))}.${S.level>before?' Level '+S.level+' reached.':''}`)}
+  if(res==='neg'){const before=S.level;const m=drawPostcard('test');render();showCard(m,`Clean breath test, ${fmt(dateOf(t))}.${S.level>before?' Level '+S.level+' reached.':''}`)}
   else if(res==='miss'){render();sheet(`<div class="kicker">Missed test</div><h2>Your level reset to 1</h2><p>${S.prior?`Three clean results in a row bring back level ${S.prior}.`:'Three clean results in a row and you climb again.'} Your date, your ${pl(proof(),'brick')} and your letters are untouched.</p><p class="small muted">Life happens. If something is in the way of testing, tell Renee so the schedule fits your week.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
-  else{recordLapse(t);render();lapseWhy='Your spot test came back positive, so your date has been reset. If you think it\'s wrong, a lab confirmation is ordered automatically. Either way, let\'s take the next hour one step at a time.';lapseRecorded=true;lapseStep=0;lapseSheet()}}
+  else{recordLapse(t);render();lapseWhy='Your spot test came back positive, so your date has been reset. If you think it\'s wrong, a lab confirmation is ordered automatically. Right now, the next hour is what matters.';lapseRecorded=true;lapseStep=0;lapseSheet()}}
 function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   const bar=`<div class="steps">${[0,1,2,3].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div>`;
   const next=(l,a='lnext')=>`<button class="btn pri" data-act="${a}" style="width:100%;margin-top:14px">${l}</button>`;
   let h='';
   if(st===0)h=`<div class="kicker">The first hour</div>${lapseWhy?`<p class="small muted">${lapseWhy}</p>`:''}<h2>First, stay safe</h2><p>Your tolerance has dropped. An amount you used to handle can now cause an overdose.</p><ul><li>Keep naloxone (Narcan) within reach.</li><li>Don't use alone. Never Use Alone line: <b>800-484-3731</b>.</li><li>Emergency: <b>911</b>. Crisis line: call or text <b>988</b>.</li></ul>${next('Next: who I call')}`;
-  if(st===1)h=`<div class="kicker">The first hour</div><h2>Call ${esc(c.call)}</h2><p>Your Contract says you call ${esc(c.call)} within the hour. You don't have to explain it well. "I slipped" is enough.</p><button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">I called ${esc(c.call)}</button>${next('Next: this week')}`;
+  if(st===1)h=`<div class="kicker">The first hour</div><h2>Call ${esc(c.call)}</h2><p>Your Contract says you call ${esc(c.call)} within the hour. You don't have to explain it well. "I used" is enough.</p><button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">I called ${esc(c.call)}</button>${next('Next: this week')}`;
   if(st===2)h=`<div class="kicker">This week</div><h2>Step up care</h2><p>Your Contract says: IOP three evenings a week for four weeks. Renee can book it today.</p><button class="btn ind" data-act="book" style="width:100%;margin-top:10px" ${S.booked?'disabled':''}>${S.booked?'Renee is booking it':'Ask Renee to book it'}</button>${next('Next: the next 72 hours')}`;
-  if(st===3)h=`<div class="kicker">The next 72 hours</div><h2>Your date changes. Your year doesn't end.</h2><p class="small">Tonight: stay at Jess's or have Jess stay with you. Tomorrow: the 7 am meeting with Marcus. Day 3: check-in with Renee.</p>
+  if(st===3)h=`<div class="kicker">The next 72 hours</div><h2>Your date resets. What you built stays.</h2><p class="small">Tonight: stay at Jess's or have Jess stay with you. Tomorrow: the 7 am meeting with Marcus. Day 3: check-in with Renee.</p>
   <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(ti()),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>${pl(S.cravings,'craving')} outlasted<br>${pl(S.sent.length,'note')} sent</p></div>
   <div class="card" style="margin:0"><h3>Starts again</h3><p class="small">Day count, from tomorrow<br>${Math.max(S.level,S.prior)>1?`Level to 1, back to ${Math.max(S.level,S.prior)} after 3 clean results`:'Level stays at 1'}<br>${nl?esc(nl.f)+"'s letter waits for day "+nl.d:'Next letter waits'}<br>Ladder rungs pause 2 weeks</p></div></div>${lapseRecorded?next('I have my plan','lfinish'):next('Reset my date honestly','lconfirm')}`;
   sheet(bar+h)}
 function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos'){if(S.level>1)S.prior=Math.max(S.prior,S.level);S.level=1;S.run=0}S.soberIdx=t+1;S.lapses.push(t);S.booked=false}
 function lapse(){const t=ti();if(!lapseRecorded)recordLapse(t);lapseRecorded=false;
-  render();sheet(`<div class="kicker">Thank you for telling the truth</div><h2>Your date changed. Your year didn't end.</h2><p>Everyone who reached a year had days they didn't plan on. What matters now is the next hour, then the next day.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
+  render();sheet(`<div class="kicker">You told the truth</div><h2>Using was the addiction. Telling the truth is recovery.</h2><p>You didn't hide it, and you followed the plan you wrote for this moment. That's what recovery looks like right now: get safe, stay connected, and go back to doing what was working.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
 function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
   sheet(`<div class="kicker">Craving bridge</div><h2>Fifteen minutes. That's all this asks.</h2><div class="timer" id="tm">15:00</div>
   <div class="card"><h3>1. Your Day One tape</h3><p class="small muted">Recorded day 2, 4:10 am</p><p class="quote" style="font-size:17px">Hey. It's me. It's four in the morning and I've been sick for nine hours. If you're watching this, you want to use. Remember this room. Remember Mia's face at the door. You don't have to come back here. Call Dave. Then eat something. You can do the next fifteen minutes.</p></div>
@@ -454,7 +659,7 @@ function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
   const id=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(id);return}const left=Math.max(0,Math.round((end-Date.now())/1000));e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(id);e.textContent='You did it'}},1000);tmr=id}
 function adv(n){
   for(let k=0;k<n;k++){const t=ti(),d=S.days[t]||(S.days[t]={});
-    if(n>1&&!d.lapse){d.in=1;if(S.testDue&&!d.t){applyTest(t,'neg');drawMsg(pickTier())}}
+    if(n>1&&!d.lapse){d.in=1;if(S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
     S.offset++;catchUp()}
   render();
   if(n>1)toast(`${pl(n,'day')} passed. Bricks laid, tests passed, draws logged.`);
@@ -473,23 +678,28 @@ document.addEventListener('click',e=>{
   if(e.target.id==='ov'){closeSheet();return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,t=ti();
   if(a==='tab'){location.hash=v;tab=v;render()}
-  else if(a==='go'){if(v==='forward')S.sub='forward';location.hash=v==='forward'?'rewards':v;tab=v==='forward'?'rewards':v;render()}
+  else if(a==='go'){const rw=v==='forward'||v==='cards';if(rw)S.sub=v;tab=rw?'rewards':v;location.hash=tab;render()}
   else if(a==='sub'){S.sub=v;render()}
   else if(a==='close')closeSheet();
   else if(a==='test')doTest(v);
   else if(a==='checkin'){const d=S.days[t]||(S.days[t]={});d.in=1;render();toast('Brick laid. '+pl(proof(),'brick')+' and counting.')}
   else if(a==='crave')crave();
   else if(a==='through'){S.cravings++;S.craveDraws=S.craveDay===t?(S.craveDraws||0)+1:1;S.craveDay=t;
-    if(S.craveDraws<=2){const m=drawMsg('s');render();showMsg(m,`That's ${S.cravings} cravings outlasted.`)}
-    else{render();sheet(`<div class="kicker">Craving bridge</div><h2>${S.cravings} cravings outlasted</h2><p>That's a hard day, and you're still here. Today's Bowl draws for cravings are used up, so this one goes on the record instead.</p><p class="small muted">Three or more in a day is worth a call to ${esc(S.contract.call)} or Renee tonight.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}}
+    if(S.craveDraws<=2){const m=drawPostcard('crave','s');render();showCard(m,`That's ${S.cravings} cravings outlasted.`)}
+    else{render();sheet(`<div class="kicker">Craving bridge</div><h2>${S.cravings} cravings outlasted</h2><p>That's a hard day, and you're still here. Today's craving postcards are used up, so this one goes on the record instead.</p><p class="small muted">Three or more in a day is worth a call to ${esc(S.contract.call)} or Renee tonight.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}}
   else if(a==='morehelp'){$('#mh').innerHTML=`<div class="card"><p><b>Call ${esc(S.contract.call)}</b>, or call or text <b>988</b> any time. In danger right now: <b>911</b>.</p></div>`}
   else if(a==='slip'){lapseWhy='';lapseRecorded=false;lapseStep=0;lapseSheet()}
   else if(a==='lnext'){lapseStep++;lapseSheet()}
   else if(a==='lconfirm')lapse();
   else if(a==='lfinish'){lapseRecorded=false;closeSheet();toast('Your plan is set. Renee checks in on day 3.')}
   else if(a==='book'){S.booked=true;lapseSheet();toast('Renee will call you today to book IOP.')}
-  else if(a==='call'){const p=S.seven.find(x=>x.n===v);if(p)p.l=t;if(S.callDraw!==t&&!$('#ov').classList.contains('on')){S.callDraw=t;const m=drawMsg('s');render();showMsg(m,`You called ${v}. Reaching out counts.`)}else{save();toast(`Logged your call with ${v}.`);if(!$('#ov').classList.contains('on'))render()}}
-  else if(a==='replay')showMsg(msg(v));
+  else if(a==='call'){const p=S.seven.find(x=>x.n===v);if(p)p.l=t;if(S.callDraw!==t&&!$('#ov').classList.contains('on')){S.callDraw=t;const m=drawPostcard('call','s');render();showCard(m,`You called ${v}. Reaching out counts.`)}else{save();toast(`Logged your call with ${v}.`);if(!$('#ov').classList.contains('on'))render()}}
+  else if(a==='replay'){const e=S.draws[+v];if(e)showCard(e)}
+  else if(a==='profile')profileSheet();
+  else if(a==='support')supportSheet();
+  else if(a==='people'){S.profile.people=!S.profile.people;render();toast(S.profile.people?'Postcards now include your people.':'No support system: postcards come from people further along and Year One.')}
+  else if(a==='saveprofile'){const P=S.profile,g=id=>$('#'+id);P.name=g('pf-name').value.trim()||P.name;P.path=g('pf-path').value;P.meds=g('pf-meds').checked;P.matters=[...document.querySelectorAll('input[name=pf-m]:checked')].map(x=>x.value);
+    P.kid=g('pf-kid').value.trim();P.pet=g('pf-pet').value.trim();P.why=g('pf-why').value.trim();P.tone=g('pf-tone').value;P.people=g('pf-people').value==='1';closeSheet();toast('Profile saved. Your next postcard will fit it.')}
   else if(a==='ask'){S.asked=true;render();toast('Mom, Kayla and Dave were asked to record new messages.')}
   else if(a==='open')openLetter(v);
   else if(a==='read')openLetter(v,true);
@@ -505,7 +715,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='share'){const v=e.target.value,lab={every:'every result',milestones:'milestones only',none:'nothing'}[v];change('share',v,'Family hears: '+lab)}
-  if(e.target.id==='callw')change('call',e.target.value,'After a slip I call '+e.target.value)
+  if(e.target.id==='callw')change('call',e.target.value,'If I use, I call '+e.target.value)
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeSheet()});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==tab){tab=h;render()}});

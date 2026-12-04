@@ -25,7 +25,7 @@ Physicians and pilots in monitored recovery programs have some of the best long-
 
 - **Today:** the continuous day count, the level (1 to 10), a spot-test request, a daily check-in, and the Proof Wall of 365 bricks.
 - **Rewards:**
-  - **The Bowl:** each clean result draws a voice note from the person's people.
+  - **Postcards:** each clean result brings a postcard. It comes from the person's own people, from people further along in recovery, or from a library of 123 messages picked to fit their profile, so someone with no support system still gets real encouragement.
   - **Sealed letters** open at days 30, 60, 90, 180, 270 and 365 of the current sober run.
   - **The Trust Ladder:** freedoms the person negotiated with family.
   - **Pass it on:** notes sent to people in their first week.
@@ -33,7 +33,8 @@ Physicians and pilots in monitored recovery programs have some of the best long-
 - **Year:** the four phases of the year, plus "known storms" (hard dates) with plans written in advance.
 - **Contract:** stricter terms take effect immediately; looser terms wait 72 hours and the witness is told.
 - **Craving bridge:** a 15-minute guided routine.
-- **Lapse protocol:** safety first, call within the hour, step up care, an honest date reset. Nothing already earned is taken.
+- **Support:** a Support button at the top of Today and a support card at the bottom. They cover craving help, 988 and 911, and an honest way to report a return to use: safety first, call within the hour, step up care, then an honest date reset. Nothing already earned is taken.
+- **Profile:** path, medication, what matters to the person, a child's or pet's name, their own reason, and how they like to be encouraged. All of it shapes their postcards.
 
 **Sample content:** Jordan, their people, the messages, letters and dates.
 
@@ -41,7 +42,7 @@ Physicians and pilots in monitored recovery programs have some of the best long-
 
 ## Docs
 
-- [`docs/product-design.md`](docs/product-design.md) covers the whole product: thesis, year map, core mechanics, lapse protocol, human layer, links to the other products, MVP scope and risks.
+- [`docs/product-design.md`](docs/product-design.md) covers the whole product: thesis, year map, core mechanics, return-to-use protocol, human layer, links to the other products, MVP scope and risks.
 - [`docs/reward-center.md`](docs/reward-center.md) covers the non-money reward system: the mechanics, level rules, odds, guardrails and how to measure it.
 
 ## Planned stack
