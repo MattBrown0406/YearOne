@@ -21,7 +21,7 @@
    - Audio goes to the private `postcard-audio` bucket at `<owner_id>/<postcard_id>.<ext>`.
    - Tier: "big moment" becomes `b` (rare); 20 seconds or more of audio, or 160 or more characters, becomes `m`; anything else is `s`.
 5. **The app reads messages by purpose.** Postcards are drawn on kept days, milestone letters unseal at `open_at_days` of the current run, and hard-moment messages are always available.
-6. **The app reads undelivered postcards** (`delivered_at is null and status = 'ready'`), draws one after a verified sober day, and sets `delivered_at`. Audio plays through a short-lived signed URL:
+6. **The app reads undelivered postcards** (`delivered_at is null and status = 'ready'`), draws one after a kept day, and sets `delivered_at`. Audio plays through a short-lived signed URL:
    ```js
    const { data } = await supabase.storage.from('postcard-audio').createSignedUrl(audio_path, 300)
    ```
