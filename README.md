@@ -8,7 +8,7 @@ Year One is the third product alongside Sober Helpline and Family Bridge, and it
 |---|---|---|---|
 | Who it serves | Families in crisis | Families and their professionals | **The person in recovery** |
 | Who holds the frame | The family | The family | **The person**, through a Contract they write |
-| What it measures | Education and engagement | Accountability and alignment | **Verified sober days and recovery capital** |
+| What it measures | Education and engagement | Accountability and alignment | **Kept days, a kept plan, and recovery capital** |
 
 ## Status
 
@@ -23,15 +23,16 @@ Physicians and pilots in monitored recovery programs have some of the best long-
 
 ## What's in the prototype
 
-- **Today:** the day count and progress toward one year, the level (1 to 10), today's plan as a checklist, a spot-test request, a daily check-in, and the Proof Wall of 365 bricks.
+- **Today:** the day count and progress toward one year, the level (1 to 10), today's plan as a checklist, a daily check-in (a check-in plus a finished plan makes a kept day), and the Proof Wall of 365 bricks.
 - **Rewards:**
-  - **Postcards:** each clean result brings a postcard. It comes from the person's own people, from people further along in recovery, or from a library of 130 messages picked to fit their profile, so someone with no support system still gets real encouragement.
+  - **Postcards:** each kept day brings a postcard. It comes from the person's own people, from people further along in recovery, or from a library of 134 messages picked to fit their profile, so someone with no support system still gets real encouragement.
   - **Sealed letters** open at days 30, 60, 90, 180, 270 and 365 of the current sober run.
   - **The Trust Ladder:** freedoms the person negotiated with family.
   - **Pass it on:** notes sent to people in their first week.
 - **The Seven:** seven people to call, with an alert when contact goes quiet.
 - **Year:** the four phases of the year, plus "known storms" (hard dates) with plans written in advance.
 - **Plan:** a recovery plan the person builds and is scored on every week. It covers meetings (with a home group), therapy and treatment, medication (with adherence and refill warnings), service and connection commitments, and an in-person goal. A week counts as kept at 80% or more. The **Service Board** offers real-world commitments: home group service, carrying the message, volunteering, and ways to get out and connect.
+- **Verified testing:** a premium feature marked "Coming soon". It will be observed, lab-backed testing through a lab partner. The demo panel can preview it. Nothing self-reported ever counts as a test.
 - **Contract** (inside Plan): stricter terms take effect immediately; looser terms wait 72 hours and the witness is told.
 - **Craving bridge:** a 15-minute guided routine.
 - **Support:** a Support button at the top of Today and a support card at the bottom. They cover craving help, 988 and 911, and an honest way to report a return to use: safety first, call within the hour, step up care, then an honest date reset. Nothing already earned is taken.

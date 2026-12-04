@@ -14,12 +14,14 @@ A deposit contract funded by the person themselves is the only money option wort
 
 ## The five mechanics
 
+Verified testing is a premium feature that is coming soon (see below). It is not required for any of this.
+
 | What makes it work | How Year One does it |
 |---|---|
-| **Verified** | Random spot tests (breath or observed saliva) plus a daily self-reported check-in. With no cash at stake there is little reason to cheat, so occasional tests are enough. |
-| **Immediate** | A clean result brings a postcard within seconds. |
-| **Growing** | Every 3 clean results in a row raise the level, from 1 to 10. |
-| **Reset, not punishment** | A missed or positive test drops the level to 1. Three clean results in a row restore the previous level. Bricks, opened letters, earned rungs and notes sent are never taken away. |
+| **Kept days** | A kept day is a sober check-in plus every item on today's plan: meetings, sessions, doses, service. In production, meeting secretaries and service organizers confirm attendance. |
+| **Immediate** | The moment a day is kept, a postcard arrives. |
+| **Growing** | Every 7 kept days raise the level, from 1 to 10, about one level a week. |
+| **Reset, not punishment** | A return to use drops the level to 1; when verified testing is on, so does a missed or positive test. Three kept days restore the previous level. Bricks, opened letters, earned rungs, kept weeks and notes sent are never taken away. |
 | **Unpredictable** | Draws are weighted by level, so the person never knows whose voice comes next. |
 
 ### Postcard odds by level (as used in the prototype)
@@ -38,14 +40,14 @@ These numbers are design starting points. They are not research values; tune the
 
 ## The four currencies
 
-1. **Postcards.** Each clean result brings one immediately. There are three sources:
+1. **Postcards.** Each kept day brings one immediately. There are three sources:
    - **The person's own people.** Short recorded voice notes from their Seven, family and sponsor. When fewer than about 8 unheard recordings remain, contributors are prompted to record more.
    - **People further along in recovery.** Anonymous notes sent through Pass it on. In production these are real notes from other members.
-   - **The Year One library.** 130 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, SMART or secular, faith-based), whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (clean test, call, craving outlasted, service kept, plan week kept), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
+   - **The Year One library.** 134 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, SMART or secular, faith-based), whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (kept day, clean verified test, call, craving outlasted, service kept, plan week kept), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
 
    **With no support system,** postcards come only from people further along and the library, so nobody is left without encouragement. The person can add people later.
 
-   **Draws.** Clean tests use the level odds. Calls, outlasted cravings and kept service commitments bring short postcards: one a day for calls, one a day for service, and two a day for cravings. A plan week kept at 80% or more brings a postcard when the week ends. Milestone postcards (days 7, 14, 30, 60, 90, 100, 120, 180, 270, 365) arrive at the first clean test within a week of the milestone.
+   **Draws.** Kept days, and clean verified tests when testing is on, use the level odds. Calls, outlasted cravings and kept service commitments bring short postcards: one a day for calls, one a day for service, and two a day for cravings. A plan week kept at 80% or more brings a postcard when the week ends. Milestone postcards (days 7, 14, 30, 60, 90, 100, 120, 180, 270, 365) arrive at the first kept day or clean test within a week of the milestone.
 2. **Sealed letters.**
    - Written at the start and opened at days 30, 60, 90, 180, 270 and 365 of the current continuous run.
    - Day 30 is the person's own Day One letter. The day-365 letter is read aloud at the one-year ceremony.
@@ -58,13 +60,13 @@ These numbers are design starting points. They are not research values; tune the
    - At each milestone (7, 14, 21, 30, 42, 60, 90, 120, 180, 270, 365) the person sends one anonymous line to someone in their first week.
    - Lighthouse mentoring opens at day 180.
 
-**The Proof Wall** runs through all four: one brick for every verified sober day, never removed. The continuous count stays honest and resets after a slip; the wall keeps the record of what the person has already proven.
+**The Proof Wall** runs through all four: one brick for every sober day, never removed. The continuous count stays honest and resets after a slip; the wall keeps the record of what the person has already proven.
 
 ## Guardrails
 
 - **Message coaching.** Prompts guide what people record: no guilt, no "finally". A coach can review the first messages before they enter the Bowl.
 - **The ladder is consensual.** The person signs it, can see every rung, and nothing on it is hidden.
-- **The Contract controls sharing.** By default, verified results are seen only by the person.
+- **The Contract controls sharing.** By default, kept days and any test results are seen only by the person.
 - **No leaderboards** and no comparing streaks between users.
 
 ## How to measure it
@@ -77,3 +79,10 @@ There is far less research on non-cash rewards than on cash ones, so treat this 
 - retention at months 1, 3, 6 and 12
 
 If it underperforms, the self-funded deposit option is the fallback to test.
+
+## Verified testing (premium, coming soon)
+
+- **Testing is in the app only if it is verified:** observed collection (for example, live video for saliva tests), lab confirmation of positives, and medical review against prescriptions, through a lab partner. Self-reported results never count as tests.
+- **Until it launches,** the Contract shows a "Premium · Coming soon" card with a "Notify me" button. The demo panel can preview it.
+- **When on:** random tests are requested on test days, and a clean result counts toward the level like a kept day. A missed or positive test resets the level, and a positive triggers the return-to-use flow, with lab confirmation ordered automatically. Testing frequency eases off through the Trust Ladder at days 90 and 180.
+- **Guardrails:** tests are ordered for clinical reasons only, never billed for profit, with no lab kickbacks. Results go to the person first, and are shared only as the Contract allows.

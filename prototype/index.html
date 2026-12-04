@@ -190,22 +190,28 @@ textarea{min-height:84px;resize:vertical}
     <p class="lede">An app owned by the person in recovery, built to reach one year of continuous sobriety. This prototype is the reward center: verified sober days pay out in voices, sealed letters, freedoms and meaning. Nothing here is money.</p>
     <h2>How the rewards work</h2>
     <dl class="mech">
-      <dt>Verified</dt><dd>Random spot tests plus a daily check-in. With no cash at stake there is little reason to cheat, so occasional tests are enough.</dd>
-      <dt>Immediate</dt><dd>A clean result brings a postcard within seconds.</dd>
-      <dt>Growing</dt><dd>Every 3 clean results in a row raise the level. Higher levels make longer and rarer messages likelier.</dd>
-      <dt>Reset, not punishment</dt><dd>A missed or positive test drops the level to 1. Three clean results bring the old level back. Bricks, opened letters and earned rungs are never taken away.</dd>
+      <dt>Kept days</dt><dd>A kept day is a sober check-in plus every item on today's plan. In production, meeting secretaries and service organizers confirm attendance.</dd>
+      <dt>Immediate</dt><dd>The moment a day is kept, a postcard arrives.</dd>
+      <dt>Growing</dt><dd>Every 7 kept days raise the level, about one level a week. Higher levels make longer and rarer messages likelier.</dd>
+      <dt>Reset, not punishment</dt><dd>A return to use drops the level to 1, as does a missed or positive verified test when testing is on. Three kept days bring the old level back. Bricks, opened letters and earned rungs are never taken away.</dd>
       <dt>Unpredictable</dt><dd>You never know who the next postcard is from.</dd>
-      <dt>Personal, even alone</dt><dd>Postcards come from the person's own people, from people further along in recovery, and from 130 messages written for their profile: day, pathway, what matters to them, and their own reason.</dd>
+      <dt>Verified testing (premium, coming soon)</dt><dd>Observed, lab-backed testing through a lab partner, added to the Contract as a premium feature. Until it launches the app shows it as coming soon, and nothing self-reported ever counts as a test.</dd>
+      <dt>Personal, even alone</dt><dd>Postcards come from the person's own people, from people further along in recovery, and from 134 messages written for their profile: day, pathway, what matters to them, and their own reason.</dd>
     </dl>
     <h2 id="oddsh">Postcard odds</h2>
     <div class="odds" id="odds"></div>
     <p class="live" id="live"></p>
     <h2>Try it</h2>
-    <p class="small" style="color:#d7d9ff;margin:0">Spot test result</p>
+    <p class="small" style="color:#d7d9ff;margin:0">Today</p>
     <div class="ctr">
-      <button class="btn pri" data-act="test" data-v="neg">Clean</button>
-      <button class="btn" data-act="test" data-v="miss">Missed</button>
-      <button class="btn" data-act="test" data-v="pos">Positive</button>
+      <button class="btn pri" data-act="keepday">Complete today's plan</button>
+    </div>
+    <p class="small" style="color:#d7d9ff;margin:14px 0 0">Verified testing (premium, coming soon)</p>
+    <div class="ctr">
+      <button class="btn" data-act="testing" id="testingb">Preview verified testing</button>
+      <button class="btn" data-act="test" data-v="neg" data-tst>Clean</button>
+      <button class="btn" data-act="test" data-v="miss" data-tst>Missed</button>
+      <button class="btn" data-act="test" data-v="pos" data-tst>Positive</button>
     </div>
     <p class="small" style="color:#d7d9ff;margin:14px 0 0">Time</p>
     <div class="ctr">
@@ -224,7 +230,7 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v4';
+const DAY=864e5, KEY='year-one-proto-v5';
 const MSG=[
 ['m1','Dave','sponsor','s',14,"Another one in the books. Call me tonight if you want to, or don't. Either way, I'm proud of you."],
 ['m2','Renee','peer coach','s',9,"Clean result logged. That's a fact nobody gets to take from you."],
@@ -260,8 +266,8 @@ const LET=[
 {id:'l365',d:365,f:'Mia and the family',x:"This one gets read out loud. One year ago you came home. We wrote this together at the kitchen table. Mia did the drawing on the back and Grandma cried twice. We love you. Happy first birthday. Mia, Mom, Dad and Kayla"}];
 const RUNGS=[
 {id:'r14',d:14,x:'Drive myself to meetings'},{id:'r30',d:30,x:'Car keys on weekdays'},{id:'r45',d:45,x:'My own debit card, $100 a week'},
-{id:'r60',d:60,x:"Sunday dinners at Mom's, staying over"},{id:'r90',d:90,x:'Spot tests drop from 3 to 2 a week'},{id:'r120',d:120,x:"Help plan Mia's birthday"},
-{id:'r180',d:180,x:'Tests drop to 1 a week; Lighthouse mentoring opens'},{id:'r270',d:270,x:"Hold the family's spare key"},{id:'r365',d:365,x:'Testing ends. I renew the Contract only if I choose to.'}];
+{id:'r60',d:60,x:"Sunday dinners at Mom's, staying over"},{id:'r90',d:90,x:'Spot tests drop from 3 to 2 a week',xo:'A weekend trip with friends from my home group'},{id:'r120',d:120,x:"Help plan Mia's birthday"},
+{id:'r180',d:180,x:'Tests drop to 1 a week; Lighthouse mentoring opens',xo:'Lighthouse mentoring opens'},{id:'r270',d:270,x:"Hold the family's spare key"},{id:'r365',d:365,x:'Testing ends. I renew the Contract only if I choose to.',xo:'I renew the Contract only if I choose to.'}];
 const PH=[{n:'Landing',a:1,b:14,c:'#5361b8',x:'Every hour of the first two weeks was planned before discharge.'},{n:'Build',a:15,b:90,c:'#2a2d72',x:'Routine, your Seven, sleep. The early high fades here, and that is normal.'},{n:'Prove',a:91,b:180,c:'#c8401f',x:"The “I've got this” stretch. Keep the meetings you'd be tempted to drop."},{n:'Own',a:181,b:365,c:'#a8691f',x:'Real life returns: money, relationships, holidays. Service to others.'}];
 const FWD=[7,14,21,30,42,60,90,120,180,270,365];
 const COMM=[["Someone at 3 years","Day 4 was my worst. Day 5 was a little better. That's all I've got, and it's enough."],["Someone at 14 months","Eat something. Drink water. Call one person. Sleep. Repeat."],["Someone at 9 months","I didn't believe anyone either. Stick around long enough to be wrong."],["Someone at 5 years","I used to think sober people were boring. Turns out I was the boring one. Life gets big again. Keep going."],["Someone at 18 months","The day I stopped arguing with the people trying to help me was the day things turned. You sound like you're already there."],["Someone at 2 years","My first year I kept a list of every craving I beat. It got long. Then it got short. Then I forgot I had a list."],["Someone at 7 years","You're doing the thing that once felt impossible to me. Every day you do it, you make it a little more possible for the next person."],["Someone at 11 months","Nearly a year here. Most of my days look like yours: ordinary, sober, enough. Ordinary turned out to be the gift."]].map(([f,x],k)=>({id:'c'+(k+1),f,x,t:'m'}));
@@ -403,7 +409,11 @@ const LIB=[
 ['y127','s','ev=svc',"You showed up for someone else today. That's recovery in action."],
 ['y128','s','ev=svc',"Coffee made, chairs set, a hand shaken. Small service, big difference."],
 ['y129','m','ev=svc',"Somebody walked into a room today and found it ready because of you. You may never know who, and it still counts."],
-['y130','s','ev=svc',"Service is the opposite of isolation. You picked service."]
+['y130','s','ev=svc',"Service is the opposite of isolation. You picked service."],
+['y131','s','ev=day',"Every box checked today, {name}. That's what a kept day looks like."],
+['y132','s','ev=day',"You did what you said you'd do today. All of it."],
+['y133','m','ev=day',"Meetings, medication, the people in your plan: today you showed up for every part of your recovery. Days like this are how a year gets built."],
+['y134','s','ev=day',"Day {day}, kept. Rest well."]
 ].map(([id,t,c,x])=>{const o={id,t,x};c.split(';').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');o[k]=v===undefined?true:v});return o});
 const MS=[7,14,30,60,90,100,120,180,270,365];
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -443,19 +453,21 @@ const ago=n=>n<=0?'Today':n===1?'Yesterday':n+' days ago';
 const pl=(n,w)=>n+' '+w+(n===1?'':'s');
 const msg=id=>MSG.find(m=>m.id===id);
 
-function applyTest(i,res){
-  const d=S.days[i]||(S.days[i]={});d.t=res;
-  if(res==='neg'){S.run++;if(S.prior&&S.run>=3){S.level=Math.max(S.level,S.prior);S.prior=0}else if(S.run%3===0)S.level=Math.min(10,S.level+1)}
-  else{if(S.level>1)S.prior=Math.max(S.prior,S.level);S.level=1;S.run=0}
-}
+const STEP=7; // kept days (or clean verified tests) per level
+function bump(){S.run++;if(S.prior&&S.run>=3){S.level=Math.max(S.level,S.prior);S.prior=0}else if(S.run%STEP===0)S.level=Math.min(10,S.level+1)}
+function knock(){if(S.level>1)S.prior=Math.max(S.prior,S.level);S.level=1;S.run=0}
+function applyTest(i,res){const d=S.days[i]||(S.days[i]={});d.t=res;res==='neg'?bump():knock()}
+const dayKept=i=>{const d=S.days[i]||{};return !!d.in&&!d.lapse&&due(i).every(it=>(S.plog[i]||{})[it.key])};
+// Marks day i kept once: raises the level and returns a postcard (or draws silently when quiet).
+function keepDay(i,quiet){S.kept=S.kept||{};if(S.kept[i]||!dayKept(i))return null;S.kept[i]=1;bump();const m=drawPostcard('day');return quiet?null:m}
 function seed(){
   const s0=today0();s0.setDate(s0.getDate()-41);
-  S={start:ymd(s0),offset:0,soberIdx:0,level:1,prior:0,run:0,days:{},draws:[],heard:{},opened:{l30:30},earned:{},cravings:23,asked:false,callDraw:-1,testDue:true,dueDay:41,pend:{},lapses:[],
+  S={start:ymd(s0),offset:0,soberIdx:0,level:1,prior:0,run:0,days:{},draws:[],heard:{},opened:{l30:30},earned:{},cravings:23,asked:false,callDraw:-1,testDue:false,dueDay:41,testing:{on:false},kept:{},pend:{},lapses:[],
     sent:[{m:7,run:0,x:"Week one is the hardest thing I've ever done and I'm still here."},{m:14,run:0,x:'Two weeks. The fog lifts a little at a time.'},{m:30,run:0,x:"Thirty days. You don't have to believe it'll work yet. Just don't leave."}],
     seven:[['Dave','sponsor',40],['Renee','peer coach',38],['Mom','family',39],['Kayla','sister',37],['Marcus','home group',35],['Tomás','from treatment',32],['Jess','housemate',41]].map(([n,r,l])=>({n,r,l})),
     contract:{tests:3,share:'milestones',call:'Dave'},
     storms:[]};
-  for(let i=0;i<41;i++){S.days[i]={in:1};if([1,3,5].includes(i%7))applyTest(i,i===19?'miss':'neg')}
+  for(let i=0;i<41;i++)S.days[i]={in:1};
   S.profile=JSON.parse(JSON.stringify(PROFILE0));S.msSeen={};S.cards=34;
   [['m9',29],['y50',30],['m3',31],['m20',33],['c4',35],['m2',36],['y66',37],['m13',38],['m16',40]].forEach(([id,i])=>{const m=id[0]==='m'?msg(id):id[0]==='c'?COMM.find(c=>c.id===id):LIB.find(l=>l.id===id);S.heard[id]=1;
     S.draws.unshift(id[0]==='y'?{id,src:'y',i,t:m.t,f:'Year One',x:fill(m.x,ctx('test',i-S.soberIdx+1)),why:[]}:{id,src:id[0]==='m'?'p':'c',i,t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x})});
@@ -475,7 +487,7 @@ function seed(){
     meds:[{id:'d1',n:'Naltrexone 50 mg',times:['8:00 am'],refill:t+9}],
     svc:[{id:'v1',n:'Coffee maker',w:'Thursday Night Big Book',day:4,time:'6:15 pm',c:'Home group'},{id:'v2',n:'Food bank sort shift',w:'Riverside Food Bank',day:6,time:'9:00 am',c:'Community',board:'b6'}]};
   S.plog={};S.keptWeeks=0;S.wkEval=-1;S.svcDraw=-1;S.wkScores={};
-  const r=rng(4242);for(let i=0;i<41;i++)fillDay(i,i<35?.9:.6,r);
+  const r=rng(4242);for(let i=0;i<41;i++){fillDay(i,i<35?.9:.6,r);if(dayKept(i)){S.kept[i]=1;bump()}}
   for(let w=0;w<Math.floor(41/7);w++){S.wkEval=w;const sc=weekStats(w).score;S.wkScores[w]=sc;if(sc>=80)S.keptWeeks++}
   sync();
 }
@@ -499,7 +511,7 @@ function weekStats(w){const t=ti(),P=S.plan,a=w*7,end=Math.min(a+6,t),on=(x,i)=>
   return{meet:[m,P.meet.target],ther:[th,thT],meds:[md,mdT],svc:[sv,svT],inp:[inp,P.inTarget],score,partial:end<a+6}}
 function medAdh(id,n=30){const t=ti(),m=S.plan.meds.find(x=>x.id===id);let d=0,T=0;for(let i=Math.max(m.from||0,t-n+1);i<=t;i++)m.times.forEach((_,k)=>{T++;if(S.plog[i]&&S.plog[i][id+'_'+k])d++});return T?Math.round(d/T*100):0}
 function sync(){const ds=days();RUNGS.forEach(r=>{if(ds>=r.d)S.earned[r.id]=1})}
-function catchUp(){const t=ti();if(S.dueDay!==t){S.dueDay=t;S.testDue=Math.random()<S.contract.tests/7}
+function catchUp(){const t=ti();if(S.dueDay!==t){S.dueDay=t;S.testDue=!!(S.testing&&S.testing.on)&&Math.random()<S.contract.tests/7}
   for(const k of Object.keys(S.pend)){const p=S.pend[k];if(t>=p.at){S.contract[k]=p.v;delete S.pend[k];toast('A Contract change took effect: '+p.label)}}
   while(S.plan&&S.wkEval<Math.floor(t/7)-1){S.wkEval++;const sc=weekStats(S.wkEval).score;S.wkScores[S.wkEval]=sc;if(sc>=80){S.keptWeeks++;drawPostcard('plan');toast(`Plan kept last week (${sc}%). A postcard is in Rewards.`)}}
   sync()}
@@ -524,7 +536,7 @@ function wpick(pool){const tot=pool.reduce((a,x)=>a+x.w,0);let r=Math.random()*t
 function record(src,m,c){const e=src==='y'?{id:m.id,src,i:ti(),t:m.t,f:'Year One',x:fill(m.x,c),why:reasons(m,c)}:{id:m.id,src,i:ti(),t:m.t,f:m.f,r:m.r||'',d:m.d||0,x:m.x};
   S.heard[m.id]=1;S.cards=(S.cards||0)+1;S.draws.unshift(e);S.draws.length=Math.min(S.draws.length,60);refill();return e}
 function drawPostcard(ev,force){const c=ctx(ev);
-  if(ev==='test'){const ms=LIB.filter(m=>m.ms&&+m.ms<=c.ds&&+m.ms>c.ds-7).pop(),k=ms&&ms.ms+'@'+S.soberIdx;if(ms&&!S.msSeen[k]){S.msSeen[k]=1;return record('y',ms,c)}}
+  if(ev==='test'||ev==='day'){const ms=LIB.filter(m=>m.ms&&+m.ms<=c.ds&&+m.ms>c.ds-7).pop(),k=ms&&ms.ms+'@'+S.soberIdx;if(ms&&!S.msSeen[k]){S.msSeen[k]=1;return record('y',ms,c)}}
   const tier=force||pickTier(),order=tier==='b'?['b','m','s']:tier==='m'?['m','s']:['s'];
   for(const tr of order){const pool=[];
     if(S.profile.people)MSG.filter(m=>m.t===tr&&!S.heard[m.id]&&!/^Someone at/.test(m.f)).forEach(m=>pool.push({src:'p',m,w:3}));
@@ -554,7 +566,7 @@ function wall(){
 }
 function levelBlock(){
   let dots='';for(let k=1;k<=10;k++)dots+=`<i class="${k<=S.level?'on':''}"></i>`;
-  const back=S.prior?`<div style="margin-top:6px">Level ${S.prior} returns<br>in ${pl(3-S.run,'clean result')}</div>`:'';
+  const back=S.prior?`<div style="margin-top:6px">Level ${S.prior} returns<br>in ${pl(3-S.run,'kept day')}</div>`:'';
   return `<div class="lvl"><b>Level ${S.level}</b>of 10<div class="dots">${dots}</div>${back}</div>`;
 }
 function vToday(){
@@ -569,8 +581,9 @@ function vToday(){
   h+=`<div class="card"><div class="hrow" style="align-items:baseline"><h3>Today's plan</h3><span class="small muted">${dn} of ${items.length} done · week ${wsT.score}%</span></div>
   ${items.map(it=>`<button class="pi ${lt[it.key]?'on':''}" data-act="pdo" data-v="${it.key}" aria-pressed="${!!lt[it.key]}"><span class="ck"></span><span><span class="tagc">${esc(it.kind)}</span><br><b>${esc(it.label)}</b><br><span class="small muted">${esc(it.sub)}</span></span></button>`).join('')}
   <div class="hrow" style="border-top:1px solid var(--line)"><button class="link" data-act="xmeet">+ I went to a meeting</button><button class="link" data-act="go" data-v="plan">My plan</button></div>
-  <p class="small muted" style="margin:0">Meetings this week: ${wsT.meet[0]} of ${wsT.meet[1]} · In person: ${wsT.inp[0]} of ${wsT.inp[1]}</p></div>`;
-  if(S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Spot test requested</h3><p class="muted small">Breath test, any time before 7 pm. A clean result brings a postcard.</p><button class="btn ind" data-act="test" data-v="neg">Take breath test</button></div>`;
+  <p class="small muted" style="margin:0">Meetings this week: ${wsT.meet[0]} of ${wsT.meet[1]} · In person: ${wsT.inp[0]} of ${wsT.inp[1]}</p>
+  <p class="small" style="margin:8px 0 0;font-weight:600;${S.kept&&S.kept[t]?'color:var(--coralink)':''}">${S.kept&&S.kept[t]?'Today is kept. Your postcard is in Rewards.':'Check in and finish today\'s plan to keep the day and earn a postcard.'}</p></div>`;
+  if(S.testing&&S.testing.on&&S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Verified test today</h3><p class="muted small">Observed saliva test through your testing partner, any time before 2 pm. Positives are confirmed by a lab.</p><button class="btn ind" data-act="test" data-v="neg">Start observed test</button></div>`;
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
   h+=`<h2>Proof wall</h2><p class="muted small">${pl(proof(),'brick')} laid this year. Every one is proof, and none of them ever come down.</p>${wall()}
@@ -611,7 +624,7 @@ function vRewards(){
     return `<div class="env ${o?'open':''}"><svg viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100L50 40Z" fill="var(--line)"/></svg><div class="seal">${l.d}</div><div><b>${esc(l.f)}</b><div class="st">${o?'Opened at day '+o:ready?'Ready to open':'Day '+l.d+' · '+pl(l.d-ds,'day')+' to go'}</div></div>
     ${o?`<button class="btn ghost" data-act="read" data-v="${l.id}">Read again</button>`:ready?`<button class="btn pri" data-act="open" data-v="${l.id}">Open</button>`:'<button class="btn ghost" disabled>Sealed</button>'}</div>`}).join('')}</div>`}
   if(sub==='ladder'){h+=`<p class="small muted" style="margin-top:12px">Negotiated with Mom and Kayla, signed by all three of you on day 5. Family can't add rungs alone.</p><div class="lad">${[...RUNGS].reverse().map(r=>{const on=ds>=r.d||(S.earned[r.id]&&ds>=14),pz=S.earned[r.id]&&!on;
-    return `<div class="rung ${on?'on':pz?'pz':''}"><div><div class="d">Day ${r.d}</div><div>${esc(r.x)}</div></div><div class="st">${on?'Earned':pz?'Back after 2 clean weeks':pl(r.d-ds,'day')+' to go'}</div></div>`}).join('')}</div>`}
+    return `<div class="rung ${on?'on':pz?'pz':''}"><div><div class="d">Day ${r.d}</div><div>${esc(S.testing&&S.testing.on||!r.xo?r.x:r.xo)}</div></div><div class="st">${on?'Earned':pz?'Back after 2 clean weeks':pl(r.d-ds,'day')+' to go'}</div></div>`}).join('')}</div>`}
   if(sub==='forward'){const fp=fwdPending(),lh=Math.min(100,ds/180*100);
     if(fp)h+=`<div class="card"><h3>Day ${fp}. Who you were on day 3 needed to hear something.</h3><p class="small muted">One line, sent anonymously to someone in their first week.</p><textarea id="fw" maxlength="240" aria-label="Your note"></textarea>
       <div class="chips">${["It gets quieter. Not all at once, but it does.","Call someone before you think you need to.","I was sure I couldn't. I was wrong."].map(x=>`<button data-act="chip" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div><button class="btn pri" data-act="send">Send to someone new</button></div>`;
@@ -680,7 +693,7 @@ function vContract(){const c=S.contract,p=S.pend;
   return `<h2 id="contract">Your Contract</h2><p class="muted small">Written by you on day 3, when you were clear. Tightening takes effect now. Loosening waits 72 hours and your witness is told.</p>
   ${Object.entries(p).map(([k,x])=>`<div class="card" style="box-shadow:inset 0 0 0 2px var(--bronze)"><h3>Change waiting</h3><p class="small">${esc(x.label)}. Takes effect ${fmt(dateOf(x.at))}. Renee has been told.</p><button class="btn ghost" data-act="cancelp" data-v="${k}">Keep it as it was</button></div>`).join('')}
   <div class="doc">
-    <div class="term"><b>Spot tests</b><div class="small muted">Random, by breath or observed saliva.</div><div class="ctl"><div class="step"><button class="btn ghost" data-act="tests" data-v="-1" aria-label="Fewer tests">−</button><b>${p.tests?p.tests.v:c.tests}</b><button class="btn ghost" data-act="tests" data-v="1" aria-label="More tests">+</button></div><span>a week${p.tests?` <span class="st">from ${fmt(dateOf(p.tests.at))}, now ${c.tests}</span>`:''}</span></div></div>
+    ${!(S.testing&&S.testing.on)?`<div class="term"><div class="hrow" style="align-items:center"><b>Verified testing</b><span class="pill" style="background:var(--bronze);color:var(--sealink)">Premium · Coming soon</span></div><p class="small">Random, observed saliva testing through a lab partner, with positives confirmed by a lab. Clean results count toward your level, and testing eases off as trust is rebuilt. Self-reported results never count as tests.</p><button class="btn ghost mini" data-act="notify" ${S.notifyTesting?'disabled':''}>${S.notifyTesting?"We'll let you know":'Notify me when it launches'}</button></div>`:`<div class="term"><div class="hrow" style="align-items:center"><b>Verified testing</b><span class="pill" style="background:var(--bronze);color:var(--sealink)">Premium preview</span></div><div class="small muted">Random, observed saliva tests through a lab partner; positives confirmed by a lab.</div><div class="ctl"><div class="step"><button class="btn ghost" data-act="tests" data-v="-1" aria-label="Fewer tests">−</button><b>${p.tests?p.tests.v:c.tests}</b><button class="btn ghost" data-act="tests" data-v="1" aria-label="More tests">+</button></div><span>a week${p.tests?` <span class="st">from ${fmt(dateOf(p.tests.at))}, now ${c.tests}</span>`:''}</span></div></div>`}
     <div class="term"><b>Who hears about verified results</b><div class="small muted">Mom and Kayla.</div><div class="ctl"><select id="share" aria-label="What family hears">${Object.entries(share).map(([k,v])=>`<option value="${k}" ${c.share===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
     <div class="term"><b>If I use, within the hour I call</b><div class="ctl"><select id="callw" aria-label="Who you call if you use">${S.seven.map(p=>`<option ${c.call===p.n?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div></div>
     <div class="term"><b>If I use, I step up care</b><p class="small">IOP three evenings a week for four weeks, booked by Renee the same week.</p></div>
@@ -701,7 +714,8 @@ function render(){
   $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
   const o=oddsR();$('#oddsh').textContent='Postcard odds at level '+S.level;
   $('#odds').innerHTML=[['Rare',o.b,'var(--bronze)'],['Longer',o.m,'var(--coral)'],['Short',o.s,'var(--sky)']].map(([n,v,c])=>`<span>${n}</span><div class="b"><i style="width:${v}%;background:${c}"></i></div><span>${v}%</span>`).join('');
-  $('#live').textContent=`Day ${days()} continuous · ${pl(S.run,'clean result')} in a row`+(S.prior?` · level ${S.prior} returns after ${pl(3-S.run,'more clean result')}`:'');
+  $('#live').textContent=`Day ${days()} continuous · ${pl(Object.keys(S.kept||{}).length,'kept day')} so far`+(S.prior?` · level ${S.prior} returns after ${pl(3-S.run,'more kept day')}`:'');
+  const on=!!(S.testing&&S.testing.on);$('#testingb').textContent=on?'End preview':'Preview verified testing';document.querySelectorAll('[data-tst]').forEach(b=>b.disabled=!on);
   const nx=LET.find(l=>l.d>days()),sk=$('#skipl');sk.disabled=!nx;sk.textContent=nx?`Skip to day ${nx.d} (next letter)`:'All letters reached';
   $('#peopleb').textContent=S.profile.people?'Try with no support system':'Try with a support system';
   if(fk)refocus(fk);
@@ -739,12 +753,13 @@ function profileSheet(){const P=S.profile;
   <label class="small muted" for="pf-people" style="display:block;margin-top:10px">Postcards come from</label><select id="pf-people"><option value="1" ${P.people?'selected':''}>My people, people further along, and Year One</option><option value="0" ${P.people?'':'selected'}>People further along and Year One</option></select>
   <button class="btn pri" data-act="saveprofile" style="width:100%;margin-top:16px">Save profile</button>`)}
 function doTest(res){const t=ti(),d=S.days[t]||{};
+  if(!(S.testing&&S.testing.on)){toast('Verified testing is a premium feature coming soon. Preview it from the demo panel.');return}
   if(d.lapse){toast('Today is already logged as a return to use. Try the next day.');return}
   if(d.t){toast('Already tested today. Move to the next day to test again.');return}
   applyTest(t,res);S.testDue=false;
-  if(res==='neg'){const before=S.level;const m=drawPostcard('test');render();showCard(m,`Clean breath test, ${fmt(dateOf(t))}.${S.level>before?' Level '+S.level+' reached.':''}`)}
-  else if(res==='miss'){render();sheet(`<div class="kicker">Missed test</div><h2>Your level reset to 1</h2><p>${S.prior?`Three clean results in a row bring back level ${S.prior}.`:'Three clean results in a row and you climb again.'} Your date, your ${pl(proof(),'brick')} and your letters are untouched.</p><p class="small muted">Life happens. If something is in the way of testing, tell Renee so the schedule fits your week.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
-  else{recordLapse(t);render();lapseWhy='Your spot test came back positive, so your date has been reset. If you think it\'s wrong, a lab confirmation is ordered automatically. Right now, the next hour is what matters.';lapseRecorded=true;lapseStep=0;lapseSheet()}}
+  if(res==='neg'){const before=S.level;const m=drawPostcard('test');render();showCard(m,`Clean verified test, ${fmt(dateOf(t))}.${S.level>before?' Level '+S.level+' reached.':''}`)}
+  else if(res==='miss'){render();sheet(`<div class="kicker">Missed test</div><h2>Your level reset to 1</h2><p>${S.prior?`Three kept days bring back level ${S.prior}.`:'Three kept days and you climb again.'} Your date, your ${pl(proof(),'brick')} and your letters are untouched.</p><p class="small muted">Life happens. If something is in the way of testing, tell Renee so the schedule fits your week.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
+  else{recordLapse(t);render();lapseWhy='Your verified test came back positive, so your date has been reset. If you think it\'s wrong, a lab confirmation is ordered automatically. Right now, the next hour is what matters.';lapseRecorded=true;lapseStep=0;lapseSheet()}}
 function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   const bar=`<div class="steps">${[0,1,2,3].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div>`;
   const next=(l,a='lnext')=>`<button class="btn pri" data-act="${a}" style="width:100%;margin-top:14px">${l}</button>`;
@@ -754,9 +769,9 @@ function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   if(st===2)h=`<div class="kicker">This week</div><h2>Step up care</h2><p>Your Contract says: IOP three evenings a week for four weeks. Renee can book it today.</p><button class="btn ind" data-act="book" style="width:100%;margin-top:10px" ${S.booked?'disabled':''}>${S.booked?'Renee is booking it':'Ask Renee to book it'}</button>${next('Next: the next 72 hours')}`;
   if(st===3)h=`<div class="kicker">The next 72 hours</div><h2>Your date resets. What you built stays.</h2><p class="small">Tonight: stay at Jess's or have Jess stay with you. Tomorrow: the 7 am meeting with Marcus. Day 3: check-in with Renee.</p>
   <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(ti()),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>${pl(S.cravings,'craving')} outlasted<br>${pl(S.sent.length,'note')} sent</p></div>
-  <div class="card" style="margin:0"><h3>Starts again</h3><p class="small">Day count, from tomorrow<br>${Math.max(S.level,S.prior)>1?`Level to 1, back to ${Math.max(S.level,S.prior)} after 3 clean results`:'Level stays at 1'}<br>${nl?esc(nl.f)+"'s letter waits for day "+nl.d:'Next letter waits'}<br>Ladder rungs pause 2 weeks</p></div></div>${lapseRecorded?next('I have my plan','lfinish'):next('Reset my date honestly','lconfirm')}`;
+  <div class="card" style="margin:0"><h3>Starts again</h3><p class="small">Day count, from tomorrow<br>${Math.max(S.level,S.prior)>1?`Level to 1, back to ${Math.max(S.level,S.prior)} after 3 kept days`:'Level stays at 1'}<br>${nl?esc(nl.f)+"'s letter waits for day "+nl.d:'Next letter waits'}<br>Ladder rungs pause 2 weeks</p></div></div>${lapseRecorded?next('I have my plan','lfinish'):next('Reset my date honestly','lconfirm')}`;
   sheet(bar+h)}
-function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos'){if(S.level>1)S.prior=Math.max(S.prior,S.level);S.level=1;S.run=0}S.soberIdx=t+1;S.lapses.push(t);S.booked=false}
+function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos')knock();S.soberIdx=t+1;S.lapses.push(t);S.booked=false}
 function lapse(){const t=ti();if(!lapseRecorded)recordLapse(t);lapseRecorded=false;
   render();sheet(`<div class="kicker">You told the truth</div><h2>Using was the addiction. Telling the truth is recovery.</h2><p>You didn't hide it, and you followed the plan you wrote for this moment. That's what recovery looks like right now: get safe, stay connected, and go back to doing what was working.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
 function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
@@ -769,10 +784,10 @@ function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
   const id=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(id);return}const left=Math.max(0,Math.round((end-Date.now())/1000));e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(id);e.textContent='You did it'}},1000);tmr=id}
 function adv(n){
   for(let k=0;k<n;k++){const t=ti(),d=S.days[t]||(S.days[t]={});
-    if(n>1&&!d.lapse){d.in=1;fillDay(t,.88);if(S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
+    if(n>1&&!d.lapse){d.in=1;fillDay(t,.88);keepDay(t,true);if(S.testing&&S.testing.on&&S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
     S.offset++;catchUp()}
   render();
-  if(n>1)toast(`${pl(n,'day')} passed. Bricks laid, tests passed, draws logged.`);
+  if(n>1)toast(`${pl(n,'day')} passed. Check-ins, plan items and postcards logged.`);
   const lr=letterReady();if(lr&&n>1)setTimeout(()=>toast('A sealed letter is ready on Today.'),3000);
 }
 function openLetter(id,re){const l=LET.find(x=>x.id===id);if(!re)S.opened[id]=days();render();
@@ -792,7 +807,10 @@ document.addEventListener('click',e=>{
   else if(a==='sub'){S.sub=v;render()}
   else if(a==='close')closeSheet();
   else if(a==='test')doTest(v);
-  else if(a==='checkin'){const d=S.days[t]||(S.days[t]={});d.in=1;render();toast('Brick laid. '+pl(proof(),'brick')+' and counting.')}
+  else if(a==='checkin'){const d=S.days[t]||(S.days[t]={});d.in=1;const m=keepDay(t);render();if(m)showCard(m,'Day kept: checked in and every item on today\'s plan done.');else toast('Brick laid. '+pl(proof(),'brick')+' and counting.')}
+  else if(a==='keepday'){const d=S.days[t]||(S.days[t]={});if(d.lapse){toast('Today is logged as a return to use.');return}d.in=1;due(t).forEach(it=>L(t)[it.key]=1);const m=keepDay(t);render();if(m)showCard(m,'Day kept: checked in and every item on today\'s plan done.');else toast('Today is already kept.')}
+  else if(a==='notify'){S.notifyTesting=true;render();toast("You're on the list for verified testing.")}
+  else if(a==='testing'){S.testing={on:!(S.testing&&S.testing.on)};S.testDue=S.testing.on;render();toast(S.testing.on?'Previewing premium verified testing. A test is requested today.':'Preview off. Verified testing shows as coming soon.')}
   else if(a==='crave')crave();
   else if(a==='through'){S.cravings++;S.craveDraws=S.craveDay===t?(S.craveDraws||0)+1:1;S.craveDay=t;
     if(S.craveDraws<=2){const m=drawPostcard('crave','s');render();showCard(m,`That's ${S.cravings} cravings outlasted.`)}
@@ -809,7 +827,7 @@ document.addEventListener('click',e=>{
   else if(a==='support')supportSheet();
   else if(a==='pdo'){const l=L(t),on=!l[v];if(on)l[v]=1;else delete l[v];const it=due(t).find(x=>x.key===v);
     if(on&&it&&it.kind==='Service'&&S.svcDraw!==t){S.svcDraw=t;const m=drawPostcard('svc','s');render();showCard(m,`You showed up: ${it.label}.`)}
-    else{render();if(on&&it)toast(it.kind==='Medication'?'Dose logged.':it.kind==='Meeting'?`Meeting logged. ${weekStats(Math.floor(t/7)).meet[0]} this week.`:'Logged. Nice work.')}}
+    else{const m=on?keepDay(t):null;render();if(m)showCard(m,'Day kept: checked in and every item on today\'s plan done.');else if(on&&it)toast(it.kind==='Medication'?'Dose logged.':it.kind==='Meeting'?`Meeting logged. ${weekStats(Math.floor(t/7)).meet[0]} this week.`:'Logged. Nice work.')}}
   else if(a==='xmeet'){const l=L(t);l.xm=(l.xm||0)+1;render();const w=weekStats(Math.floor(t/7));toast(`Meeting logged: ${w.meet[0]} of ${w.meet[1]} this week.`)}
   else if(a==='pmeet'){S.plan.meet.target=Math.max(1,Math.min(14,S.plan.meet.target+Number(v)));render()}
   else if(a==='pinp'){S.plan.inTarget=Math.max(1,Math.min(21,S.plan.inTarget+Number(v)));render()}

@@ -29,7 +29,7 @@ Risk is not spread evenly across the year, so the app isn't either.
 ## 2. Core mechanics
 
 1. **The Contract.** Written on a strong day, it sets:
-   - spot-test frequency
+   - verified-testing frequency, once the premium testing feature launches
    - who hears about verified results
    - who the person calls within an hour of using
    - the step up in care after a return to use
@@ -97,7 +97,7 @@ When the person reports use, or a test is positive, the day count resets honestl
 3. **Step up care this week**, the step named in the Contract. In production this hands off to ReferralFit.
 4. **A 72-hour plan.**
 
-The message is: "Using was the addiction. Telling the truth is recovery." Bricks, opened letters, cravings outlasted and notes sent all stay. The level resets to 1 and returns after three clean results. The next sealed letter waits for its milestone again. Ladder rungs pause and return after two clean weeks.
+The message is: "Using was the addiction. Telling the truth is recovery." Bricks, opened letters, kept weeks, cravings outlasted and notes sent all stay. The level resets to 1 and returns after three kept days. The next sealed letter waits for its milestone again. Ladder rungs pause and return after two clean weeks.
 
 A human recovery check-up every quarter is part of the year (the "recovery management checkup" model).
 
@@ -128,7 +128,7 @@ A human recovery check-up every quarter is part of the year (the "recovery manag
 - Weekly BARC-10 survey
 
 **Phase 2:**
-- Verified remote testing partner
+- Verified testing (premium): observed, lab-backed testing through a lab partner, shown as "Coming soon" until then
 - The early warning system
 - A console for coaches
 - Treatment-center enrollment

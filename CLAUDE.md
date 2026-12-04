@@ -15,6 +15,8 @@ Year One is a recovery app owned by the person in recovery, built to reach one y
 - **Crisis help always shows 911 and 988**, and is never gated. Verify every crisis number before release.
 - **Early warning signals are analysed on the device.**
 - **Medication taken as prescribed counts as recovery.**
+- **Testing must be verified or left out.** Observed collection plus lab confirmation, through a lab partner. Self-reported results never count as tests, and nothing self-reported is called a test.
+- **Testing is a premium feature marked "Coming soon"** and is not central. The core reward loop runs on kept days (a sober check-in plus today's plan). Don't name a testing vendor in the app or the repo until a deal exists.
 
 ## Language about returning to use (founder's rule: never break it)
 - **Relapse is part of addiction, not part of recovery.** No copy, message or doc may suggest that relapse is a normal or expected part of recovery. That includes "everyone has setbacks", "most people who make it had slips", or "relapse is part of the journey".
