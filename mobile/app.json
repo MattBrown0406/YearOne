@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "Year One",
+    "slug": "year-one",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.yearone.recovery"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.yearone.recovery"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Year One: Addiction Recovery",
+      "shortName": "Year One",
+      "themeColor": "#23265c",
+      "backgroundColor": "#23265c",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      "expo-font",
+      [
+        "expo-notifications",
+        {
+          "color": "#ff6a4d"
+        }
+      ]
+    ],
+    "scheme": "yearone",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#23265c"
+    },
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

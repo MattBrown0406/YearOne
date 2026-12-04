@@ -1,0 +1,114 @@
+import type { DateStr } from './dates';
+
+export type RecoveryPath = '12step' | 'celebrate' | 'dharma' | 'smart' | 'lifering' | 'wfs' | 'wellbriety' | 'faith' | 'other';
+export type Tone = 'warm' | 'direct' | 'light';
+export type Tier = 's' | 'm' | 'b';
+
+export type Profile = {
+  name: string;
+  region: string;
+  path: RecoveryPath;
+  meds: boolean;
+  matters: string[];
+  kid: string;
+  pet: string;
+  why: string;
+  tone: Tone;
+  /** Postcards come from the person's own people too (otherwise only the library and community). */
+  people: boolean;
+};
+
+export type DayRecord = { in?: boolean; lapse?: boolean };
+
+export type Therapy = { id: string; n: string; k: string; day: number; time: string; from?: DateStr };
+export type Med = { id: string; n: string; times: string[]; refill: DateStr; from?: DateStr };
+export type Service = { id: string; n: string; w: string; day: number; time: string; c: string; from?: DateStr };
+
+export type Plan = {
+  meet: { target: number; home: string; hday: number; htime: string };
+  inTarget: number;
+  ther: Therapy[];
+  meds: Med[];
+  svc: Service[];
+};
+
+/** Written by the person on a clear day. `signed` is the day it was first signed. */
+export type Contract = { call: string; stepUp: string; witness: string; signed: DateStr | null };
+export type ContractKey = 'call' | 'stepUp';
+export type Pending = { v: string; label: string; at: DateStr };
+
+export type Person = { id: string; n: string; r: string; phone: string; last: DateStr | null };
+export type Storm = { id: string; n: string; date: DateStr; p: string };
+export type SelfLetter = { id: string; d: number; f: string; w: number; x: string };
+export type JournalEntry = { date: DateStr; day: number; x: string };
+/** A Pass it on note this person sent. `m` is the Pass it on day it answered (null when sent from Write it out). */
+export type SentNote = { id: string; m: number | null; run: DateStr; x: string; n: string; g: string; d: number; date: DateStr };
+/** A ladder rung: something the person (and, if they choose, their family) agreed to unlock at a day count. */
+export type Rung = { id: string; d: number; x: string };
+
+/** A postcard that was drawn and shown. */
+export type Drawn = {
+  id: string;
+  src: 'y' | 'p' | 'c';
+  date: DateStr;
+  t: Tier;
+  f: string;
+  r?: string;
+  x: string;
+  why?: string[];
+  audioPath?: string | null;
+  duration?: number | null;
+};
+
+export type NotifPrefs = {
+  on: boolean;
+  discreet: boolean;
+  morning: string;
+  evening: string;
+  quietStart: string;
+  quietEnd: string;
+  k: Record<'morning' | 'evening' | 'meds' | 'meetings' | 'milestones' | 'storms' | 'arrivals' | 'quiet', boolean>;
+};
+
+export type AppState = {
+  v: 1;
+  startDate: DateStr;
+  soberDate: DateStr;
+  profile: Profile;
+  days: Record<DateStr, DayRecord>;
+  kept: Record<DateStr, true>;
+  level: number;
+  prior: number;
+  run: number;
+  cel: Record<string, true>;
+  medals: { m: number; date: DateStr }[];
+  beat: number;
+  runs: { start: DateStr; len: number }[];
+  plan: Plan;
+  plog: Record<DateStr, Record<string, number>>;
+  wkScores: Record<DateStr, number>;
+  keptWeeks: number;
+  wkEval: DateStr | null;
+  contract: Contract;
+  pend: Partial<Record<ContractKey, Pending>>;
+  seven: Person[];
+  storms: Storm[];
+  selfLetters: SelfLetter[];
+  opened: Record<string, number>;
+  journal: JournalEntry[];
+  draws: Drawn[];
+  heard: Record<string, true>;
+  cards: number;
+  msSeen: Record<string, true>;
+  ridden: number;
+  rideDraws: { date: DateStr | null; n: number };
+  callDraw: DateStr | null;
+  svcDraw: DateStr | null;
+  sent: SentNote[];
+  rungs: Rung[];
+  /** Rungs earned at some point, by id: they come back two weeks into a new run. */
+  earned: Record<string, true>;
+  notifyTesting: boolean;
+  notif: NotifPrefs;
+  updatedAt: string;
+};

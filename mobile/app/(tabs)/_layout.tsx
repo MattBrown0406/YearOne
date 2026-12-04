@@ -1,0 +1,61 @@
+import { Tabs } from 'expo-router';
+import React from 'react';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { C, F } from '../../src/lib/theme';
+
+const ICONS: Record<string, (c: string) => React.ReactNode> = {
+  index: (c) => (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={1.8} strokeLinecap="round">
+      <Circle cx={12} cy={12} r={4} />
+      <Path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </Svg>
+  ),
+  rewards: (c) => (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Rect x={3} y={6} width={18} height={13} rx={2} />
+      <Path d="M3 8l9 6 9-6" />
+    </Svg>
+  ),
+  seven: (c) => (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={1.8} strokeLinecap="round">
+      <Circle cx={9} cy={8} r={3.2} />
+      <Path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5" />
+      <Circle cx={17} cy={9} r={2.6} />
+      <Path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.9" />
+    </Svg>
+  ),
+  year: (c) => (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={1.8} strokeLinecap="round">
+      <Rect x={3} y={5} width={18} height={16} rx={2} />
+      <Path d="M3 10h18M8 3v4M16 3v4" />
+    </Svg>
+  ),
+  plan: (c) => (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M9 5h11M9 12h11M9 19h11" />
+      <Path d="M3.5 5l1.5 1.5L7.5 4M3.5 12l1.5 1.5 2.5-2.5M3.5 19l1.5 1.5 2.5-2.5" />
+    </Svg>
+  ),
+};
+
+export default function TabsLayout() {
+  return (
+    <Tabs
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: C.coralInk,
+        tabBarInactiveTintColor: C.soft,
+        tabBarLabelStyle: { fontFamily: F.semibold, fontSize: 12 },
+        tabBarStyle: { borderTopColor: C.line, backgroundColor: C.paper },
+        tabBarIcon: ({ color }) => ICONS[route.name]?.(String(color)) ?? null,
+        sceneStyle: { backgroundColor: C.paper },
+      })}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Today' }} />
+      <Tabs.Screen name="rewards" options={{ title: 'Rewards' }} />
+      <Tabs.Screen name="seven" options={{ title: 'Seven' }} />
+      <Tabs.Screen name="year" options={{ title: 'Year' }} />
+      <Tabs.Screen name="plan" options={{ title: 'Plan' }} />
+    </Tabs>
+  );
+}

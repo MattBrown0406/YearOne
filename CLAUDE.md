@@ -4,7 +4,8 @@ Year One is a recovery app owned by the person in recovery, built to reach one y
 
 ## Current state
 - `prototype/index.html`: a single-file clickable prototype. It is self-contained HTML, CSS and JS, with no build step. It is published as a private claude.ai artifact (slug `bcdc4288-14a0-48f6-b58d-bb57e1309be0`). After changing the prototype, republish that artifact from this file.
-- There is no production app yet. The planned stack is Expo (React Native) and Supabase, matching Family Bridge v2 (`MattBrown0406/FamilyBridge`) and Sober Helpline (`MattBrown0406/SoberHelplineApp`).
+- `mobile/`: the production app, "Year One: Addiction Recovery" (Expo SDK 58 + Supabase). See `mobile/README.md`. Product rules live in `mobile/src/domain/` with tests; run `npm test`, `npm run typecheck` and `npm run build:web` in `mobile/` before pushing.
+- The public site will be yearoneapp.com. The family recorder page is served at `/r/`.
 
 ## Product rules (don't break these without asking)
 - **The person in recovery owns the app and their data.** Family and coaches see only what the Contract allows.
