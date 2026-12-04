@@ -52,6 +52,23 @@ p{margin:6px 0}
 .av{width:44px;height:44px;border-radius:50%;border:0;background:var(--mist);color:var(--ink);font-weight:800;font-size:17px;cursor:pointer;flex:none}
 .sup{background:none;border:1.5px solid var(--soft);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px;font-weight:600;cursor:pointer}
 .link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--coralink);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.pi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:54px;cursor:pointer;color:inherit;font:inherit}
+.ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--soft);flex:none;display:grid;place-items:center}
+.pi.on .ck{background:var(--coral);border-color:var(--coral)}
+.pi.on .ck::after{content:"";width:11px;height:6px;border-left:3px solid #1b0c06;border-bottom:3px solid #1b0c06;transform:translateY(-2px) rotate(-45deg)}
+.pi.on b{color:var(--soft)}
+.tagc{display:inline-block;font-size:13px;font-weight:600;color:var(--coralink)}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:96px;margin-top:10px}
+.wk div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:4px;text-align:center;font-size:13px;color:var(--soft)}
+.wk i{display:block;border-radius:6px 6px 2px 2px;background:var(--sky);min-height:4px}
+.wk i.k{background:var(--coral)}
+.wk .cur i{background:none;box-shadow:inset 0 0 0 2px var(--coral)}
+.pr{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.pr span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--soft)}
+.row3{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row3>div{flex:1}
+.mini{min-height:40px;padding:6px 12px;font-size:14px}
+.fl label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
 .hero{background:var(--indigo);color:#fff;border-radius:24px;padding:18px;display:block;gap:12px;margin-top:8px}
 .big{font-size:clamp(64px,18vw,86px);font-weight:800;line-height:.92;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .hero .sub{font-size:14px;color:#d4d6ff;margin-top:8px}
@@ -178,7 +195,7 @@ textarea{min-height:84px;resize:vertical}
       <dt>Growing</dt><dd>Every 3 clean results in a row raise the level. Higher levels make longer and rarer messages likelier.</dd>
       <dt>Reset, not punishment</dt><dd>A missed or positive test drops the level to 1. Three clean results bring the old level back. Bricks, opened letters and earned rungs are never taken away.</dd>
       <dt>Unpredictable</dt><dd>You never know who the next postcard is from.</dd>
-      <dt>Personal, even alone</dt><dd>Postcards come from the person's own people, from people further along in recovery, and from 123 messages written for their profile: day, pathway, what matters to them, and their own reason.</dd>
+      <dt>Personal, even alone</dt><dd>Postcards come from the person's own people, from people further along in recovery, and from 130 messages written for their profile: day, pathway, what matters to them, and their own reason.</dd>
     </dl>
     <h2 id="oddsh">Postcard odds</h2>
     <div class="odds" id="odds"></div>
@@ -207,7 +224,7 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v3';
+const DAY=864e5, KEY='year-one-proto-v4';
 const MSG=[
 ['m1','Dave','sponsor','s',14,"Another one in the books. Call me tonight if you want to, or don't. Either way, I'm proud of you."],
 ['m2','Renee','peer coach','s',9,"Clean result logged. That's a fact nobody gets to take from you."],
@@ -379,16 +396,39 @@ const LIB=[
 ['y120','s','tone=direct',"You said you'd do it, and you did it. That's integrity."],
 ['y121','m','tone=direct',"Straight version: you're doing the hardest thing you've ever done, and you're doing it right."],
 ['y122','s','tone=light',"Day {day}. Your future self just sent a thank-you note."],
-['y123','s','tone=light',"Plot twist: you're good at this."]
+['y123','s','tone=light',"Plot twist: you're good at this."],
+['y124','m','ev=plan',"You kept your whole plan this week: the meetings, the medication, the people. That's what a strong week looks like."],
+['y125','s','ev=plan',"Plan kept, {name}. Another week where your recovery got your time and attention."],
+['y126','m','ev=plan',"Part of your plan this week was showing up for other people, and you did. Service gets you out of your own head and into the world."],
+['y127','s','ev=svc',"You showed up for someone else today. That's recovery in action."],
+['y128','s','ev=svc',"Coffee made, chairs set, a hand shaken. Small service, big difference."],
+['y129','m','ev=svc',"Somebody walked into a room today and found it ready because of you. You may never know who, and it still counts."],
+['y130','s','ev=svc',"Service is the opposite of isolation. You picked service."]
 ].map(([id,t,c,x])=>{const o={id,t,x};c.split(';').filter(Boolean).forEach(q=>{const [k,v]=q.split('=');o[k]=v===undefined?true:v});return o});
 const MS=[7,14,30,60,90,100,120,180,270,365];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const BOARD=[
+{id:'b1',c:'Home group',t:'Greeter',w:'Tuesday Night Big Book',day:2,time:'6:30 pm',min:0,x:"Shake hands at the door. You're the first face a newcomer sees."},
+{id:'b2',c:'Home group',t:'Chair setup',w:'Sunday Morning Serenity',day:0,time:'9:00 am',min:0,x:'Twenty minutes early, ten minutes of work, a room ready for forty people.'},
+{id:'b3',c:'Home group',t:'Literature table',w:'Thursday Night Big Book',day:4,time:'7:00 pm',min:30,x:'Keep the pamphlets stocked and point newcomers to the right one.'},
+{id:'b4',c:'Carry the message',t:'H&I panel at a detox',w:'Harbor Detox',day:3,time:'7:00 pm',min:90,x:'Bring a meeting to people on day two. Opens at 90 days.'},
+{id:'b5',c:'Carry the message',t:'Coffee with a newcomer',w:'Matched through Pass it on',day:-1,time:'You pick the time',min:60,x:'Someone in their first month asked for coffee. Opens at 60 days.'},
+{id:'b6',c:'Community',t:'Food bank sort shift',w:'Riverside Food Bank',day:6,time:'9:00 am',min:0,x:'Three hours with a crew of regulars, packing food for families nearby.'},
+{id:'b7',c:'Community',t:'Habitat build day',w:'Habitat for Humanity',day:6,time:'8:00 am',min:0,x:"Help build a family's first home. Gloves provided."},
+{id:'b8',c:'Community',t:'Dog walking',w:'County Animal Shelter',day:-1,time:'Any day, one hour',min:0,x:'The dogs are always glad to see you. So are the staff.'},
+{id:'b9',c:'Community',t:'Read with seniors',w:'Maple Grove Residence',day:5,time:'2:00 pm',min:0,x:'An hour of reading aloud and conversation with residents who rarely get visitors.'},
+{id:'b10',c:'Community',t:'Community garden workday',w:'Eastside Garden',day:0,time:'10:00 am',min:0,x:'Weeding, planting and a shared lunch.'},
+{id:'b11',c:'Get out and connect',t:'Sober softball league',w:'Riverside Park',day:3,time:'6:00 pm',min:0,x:'Rec league, all skill levels, nobody keeps track of your batting average.'},
+{id:'b12',c:'Get out and connect',t:'Sunrise hike',w:'Recovery Hiking Club',day:6,time:'6:30 am',min:0,x:'Four miles, a summit and breakfast after.'},
+{id:'b13',c:'Get out and connect',t:'Recovery yoga',w:'Studio North',day:1,time:'6:00 pm',min:0,x:'A class for people in recovery. Mats provided.'}];
+const BCATS=['Home group','Carry the message','Community','Get out and connect'];
 const PATHS=[['12step','12-step program'],['smart','SMART Recovery or secular'],['faith','Faith-based'],['other','Still figuring it out']];
 const MATTERS=[['kids','Kids'],['family','Family'],['work','Work'],['faith','Faith'],['fitness','Fitness'],['outdoors','Outdoors'],['create','Music and art'],['pets','Pets'],['learning','School and learning']];
 const TONES=[['warm','Warm'],['direct','Straight talk'],['light','A little humor']];
 const STAGE={landing:'Landing',build:'Build',prove:'Prove',own:'Own'};
-const PROFILE0={name:'Jordan',path:'12step',meds:false,matters:['kids','family','outdoors'],kid:'Mia',pet:'',why:'being there for Mia',tone:'warm',people:true};
+const PROFILE0={name:'Jordan',path:'12step',meds:true,matters:['kids','family','outdoors'],kid:'Mia',pet:'',why:'being there for Mia',tone:'warm',people:true};
 const TIER={s:['Short','var(--sky)'],m:['Longer','var(--coral)'],b:['Rare','var(--bronze)']};
-const TABS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],['rewards','Rewards','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>'],['people','Seven','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.9"/>'],['year','Year','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['contract','Contract','<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/>']];
+const TABS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],['rewards','Rewards','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>'],['people','Seven','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.9"/>'],['year','Year','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['plan','Plan','<path d="M9 5h11M9 12h11M9 19h11"/><path d="M3.5 5l1.5 1.5L7.5 4M3.5 12l1.5 1.5 2.5-2.5M3.5 19l1.5 1.5 2.5-2.5"/>']];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -430,11 +470,39 @@ function seed(){
     {id:'s4',n:"New Year's Eve",i:toIdx(nye),p:''},
     {id:'s5',n:'Leaving sober living',i:t+58,p:''},
     {id:'s6',n:'Court date',i:t+76,p:''}];
+  S.plan={meet:{target:4,home:'Thursday Night Big Book',hday:4,htime:'7:00 pm'},inTarget:5,
+    ther:[{id:'t1',n:'Therapy with Dr. Alvarez',k:'Therapy',day:2,time:'5:00 pm'}],
+    meds:[{id:'d1',n:'Naltrexone 50 mg',times:['8:00 am'],refill:t+9}],
+    svc:[{id:'v1',n:'Coffee maker',w:'Thursday Night Big Book',day:4,time:'6:15 pm',c:'Home group'},{id:'v2',n:'Food bank sort shift',w:'Riverside Food Bank',day:6,time:'9:00 am',c:'Community',board:'b6'}]};
+  S.plog={};S.keptWeeks=0;S.wkEval=-1;S.svcDraw=-1;S.wkScores={};
+  const r=rng(4242);for(let i=0;i<41;i++)fillDay(i,i<35?.9:.6,r);
+  for(let w=0;w<Math.floor(41/7);w++){S.wkEval=w;const sc=weekStats(w).score;S.wkScores[w]=sc;if(sc>=80)S.keptWeeks++}
   sync();
 }
+const dow=i=>dateOf(i).getDay();
+const L=i=>S.plog[i]||(S.plog[i]={});
+function weekHas(id,i){const w0=Math.floor(i/7)*7;for(let d=w0;d<=i;d++)if(S.plog[d]&&S.plog[d][id])return d;return -1}
+function due(i){const P=S.plan,w=dow(i),out=[];
+  P.meds.forEach(m=>m.times.forEach((tm,k)=>out.push({key:m.id+'_'+k,kind:'Medication',label:m.n,sub:tm})));
+  if(P.meet.hday===w)out.push({key:'home',kind:'Meeting',label:'Home group: '+P.meet.home,sub:P.meet.htime});
+  P.ther.forEach(x=>{if(x.day===w)out.push({key:x.id,kind:x.k,label:x.n,sub:x.time})});
+  P.svc.forEach(x=>{if(x.day===w||(x.day===-1&&(weekHas(x.id,i)<0||weekHas(x.id,i)===i)))out.push({key:x.id,kind:'Service',label:x.n,sub:(x.w?x.w+' · ':'')+x.time})});
+  return out}
+function fillDay(i,p,r=Math.random){const l=L(i);due(i).forEach(it=>{if(r()<p)l[it.key]=1});if(dow(i)!==S.plan.meet.hday&&r()<.32)l.xm=(l.xm||0)+1}
+const meetsOn=i=>{const l=S.plog[i]||{};return (l.home?1:0)+(l.xm||0)};
+function weekStats(w){const t=ti(),P=S.plan,a=w*7,end=Math.min(a+6,t),on=(x,i)=>i>=(x.from||0);let m=0,th=0,thT=0,md=0,mdT=0,sv=0,svT=P.svc.filter(x=>on(x,a+6)).length;
+  for(let i=a;i<=end;i++){const l=S.plog[i]||{};m+=meetsOn(i);P.ther.forEach(x=>{if(l[x.id])th++});P.meds.forEach(x=>{if(on(x,i))x.times.forEach((_,k)=>{mdT++;if(l[x.id+'_'+k])md++})})}
+  for(let i=a;i<=a+6;i++)P.ther.forEach(x=>{if(x.day===dow(i)&&on(x,i))thT++});
+  P.svc.forEach(x=>{if(on(x,a+6)&&weekHas(x.id,end)>=a)sv++});
+  const inp=m+th+sv,parts=[[m,P.meet.target],[th,thT],[md,mdT],[sv,svT],[inp,P.inTarget]].filter(([,T])=>T>0);
+  const score=Math.round(parts.reduce((s,[d,T])=>s+Math.min(1,d/T),0)/(parts.length||1)*100);
+  return{meet:[m,P.meet.target],ther:[th,thT],meds:[md,mdT],svc:[sv,svT],inp:[inp,P.inTarget],score,partial:end<a+6}}
+function medAdh(id,n=30){const t=ti(),m=S.plan.meds.find(x=>x.id===id);let d=0,T=0;for(let i=Math.max(m.from||0,t-n+1);i<=t;i++)m.times.forEach((_,k)=>{T++;if(S.plog[i]&&S.plog[i][id+'_'+k])d++});return T?Math.round(d/T*100):0}
 function sync(){const ds=days();RUNGS.forEach(r=>{if(ds>=r.d)S.earned[r.id]=1})}
 function catchUp(){const t=ti();if(S.dueDay!==t){S.dueDay=t;S.testDue=Math.random()<S.contract.tests/7}
-  for(const k of Object.keys(S.pend)){const p=S.pend[k];if(t>=p.at){S.contract[k]=p.v;delete S.pend[k];toast('A Contract change took effect: '+p.label)}}sync()}
+  for(const k of Object.keys(S.pend)){const p=S.pend[k];if(t>=p.at){S.contract[k]=p.v;delete S.pend[k];toast('A Contract change took effect: '+p.label)}}
+  while(S.plan&&S.wkEval<Math.floor(t/7)-1){S.wkEval++;const sc=weekStats(S.wkEval).score;S.wkScores[S.wkEval]=sc;if(sc>=80){S.keptWeeks++;drawPostcard('plan');toast(`Plan kept last week (${sc}%). A postcard is in Rewards.`)}}
+  sync()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}}
 function odds(){const L=S.level,b=3+L*1.5,m=20+L*2.5;return{b,m,s:100-b-m}}
@@ -448,7 +516,7 @@ function fits(m,c){const P=c.P;
   if(m.ms||(m.ev&&m.ev!==c.ev)||(m.st&&m.st!==c.st)||(m.meds&&!P.meds)||(m.mt&&!P.matters.includes(m.mt))||(m.tone&&m.tone!==P.tone)||(m.cb&&!c.comeback)||(m.sp&&!c.storm))return false;
   if(m.path&&(m.path==='faith'?!c.faith:m.path!==P.path))return false;
   const x=m.x;return !((x.includes('{kid}')&&!P.kid.trim())||(x.includes('{pet}')&&!P.pet.trim())||(x.includes('{why}')&&!P.why.trim())||(x.includes('{next}')&&!c.next))}
-const spec=m=>['st','path','meds','mt','tone','cb','sp'].filter(k=>m[k]).length+(/\{(kid|pet|why|storm)\}/.test(m.x)?1:0);
+const spec=m=>['ev','st','path','meds','mt','tone','cb','sp'].filter(k=>m[k]).length+(/\{(kid|pet|why|storm)\}/.test(m.x)?1:0);
 function fill(x,c){const P=c.P,s=x.replace(/\{name\}/g,P.name.trim()||'friend').replace(/\{day\}/g,c.ds).replace(/\{kid\}/g,P.kid.trim()).replace(/\{pet\}/g,P.pet.trim()).replace(/\{why\}/g,P.why.trim().replace(/[.!]+$/,'')).replace(/\{next\}/g,c.next).replace(/\{left\}/g,c.left).replace(/\{storm\}/g,c.storm);return s.charAt(0).toUpperCase()+s.slice(1)}
 function reasons(m,c){const r=['day '+c.ds];if(m.st)r.push(STAGE[m.st]+' stage');if(m.ms)r.push('a milestone');if(m.path)r.push((PATHS.find(p=>p[0]===m.path)||['','faith'])[1]);if(m.meds)r.push('medication');if(m.mt)r.push((MATTERS.find(x=>x[0]===m.mt)||['',''])[1].toLowerCase());
   if(m.x.includes('{why}'))r.push('your own reason');if(m.tone)r.push((TONES.find(x=>x[0]===m.tone)||['',''])[1].toLowerCase());if(m.cb)r.push('starting again');if(m.sp)r.push(c.storm);return r}
@@ -459,7 +527,7 @@ function drawPostcard(ev,force){const c=ctx(ev);
   if(ev==='test'){const ms=LIB.filter(m=>m.ms&&+m.ms<=c.ds&&+m.ms>c.ds-7).pop(),k=ms&&ms.ms+'@'+S.soberIdx;if(ms&&!S.msSeen[k]){S.msSeen[k]=1;return record('y',ms,c)}}
   const tier=force||pickTier(),order=tier==='b'?['b','m','s']:tier==='m'?['m','s']:['s'];
   for(const tr of order){const pool=[];
-    if(S.profile.people)MSG.filter(m=>m.t===tr&&!S.heard[m.id]).forEach(m=>pool.push({src:'p',m,w:3}));
+    if(S.profile.people)MSG.filter(m=>m.t===tr&&!S.heard[m.id]&&!/^Someone at/.test(m.f)).forEach(m=>pool.push({src:'p',m,w:3}));
     if(ev!=='call')COMM.filter(m=>m.t===tr&&!S.heard[m.id]).forEach(m=>pool.push({src:'c',m,w:1.5}));
     let lib=LIB.filter(m=>m.t===tr&&fits(m,c));if(lib.length&&lib.every(m=>S.heard[m.id])){lib.forEach(m=>delete S.heard[m.id])}
     lib.filter(m=>!S.heard[m.id]).forEach(m=>pool.push({src:'y',m,w:1+2*spec(m)}));
@@ -497,6 +565,11 @@ function vToday(){
   <section class="hero"><div class="hrow"><div><div class="big">${ds}</div><div style="font-weight:600">${ds===1?'day':'days'} sober</div></div>${levelBlock()}</div>
   <div class="yr" role="img" aria-label="${Math.min(ds,365)} of 365 days toward Year One"><i style="width:${Math.min(ds,365)/365*100}%"></i></div>
   <div class="sub">${ds>=365?'Year One reached on '+fmt(dateOf(S.soberIdx+364),1):ds?`${ds} of 365 · Year One on ${fmt(dateOf(S.soberIdx+364),1)}`:'Your new date starts tomorrow. Everything you built is still yours.'}${nxm&&ds?`<br>Next milestone: day ${nxm} in ${pl(nxm-ds,'day')}${nxl?' · '+esc(nxl.f)+"'s letter":''}`:''}</div></section>`;
+  const items=due(t),lt=L(t),wsT=weekStats(Math.floor(t/7)),dn=items.filter(it=>lt[it.key]).length;
+  h+=`<div class="card"><div class="hrow" style="align-items:baseline"><h3>Today's plan</h3><span class="small muted">${dn} of ${items.length} done · week ${wsT.score}%</span></div>
+  ${items.map(it=>`<button class="pi ${lt[it.key]?'on':''}" data-act="pdo" data-v="${it.key}" aria-pressed="${!!lt[it.key]}"><span class="ck"></span><span><span class="tagc">${esc(it.kind)}</span><br><b>${esc(it.label)}</b><br><span class="small muted">${esc(it.sub)}</span></span></button>`).join('')}
+  <div class="hrow" style="border-top:1px solid var(--line)"><button class="link" data-act="xmeet">+ I went to a meeting</button><button class="link" data-act="go" data-v="plan">My plan</button></div>
+  <p class="small muted" style="margin:0">Meetings this week: ${wsT.meet[0]} of ${wsT.meet[1]} · In person: ${wsT.inp[0]} of ${wsT.inp[1]}</p></div>`;
   if(S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Spot test requested</h3><p class="muted small">Breath test, any time before 7 pm. A clean result brings a postcard.</p><button class="btn ind" data-act="test" data-v="neg">Take breath test</button></div>`;
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
@@ -565,9 +638,46 @@ function vYear(){const t=ti(),ds=Math.min(365,days());
     ${S.edit===s.id?`<textarea id="pl-${s.id}" aria-label="Plan for ${esc(s.n)}">${esc(s.p)}</textarea><div class="row2"><button class="btn pri" data-act="saveplan" data-v="${s.id}">Save plan</button><button class="btn ghost" data-act="editplan" data-v="">Cancel</button></div>`
     :`${has?`<p class="small">${esc(s.p)}</p>`:''}<button class="btn ghost" data-act="editplan" data-v="${s.id}" style="margin-top:6px">${has?'Edit plan':'Write the plan'}</button>`}</div>`}).join('')}
   <div class="card"><h3>Add a storm</h3><label class="small muted" for="sn">What is it?</label><input type="text" id="sn" placeholder="Anniversary, payday, a visit"><label class="small muted" for="sd" style="display:block;margin-top:8px">When?</label><input type="date" id="sd"><button class="btn ind" data-act="addstorm">Add to my year</button></div>`}
+function vPlan(){const t=ti(),cw=Math.floor(t/7),st=weekStats(cw),P=S.plan;
+  const weeks=[];for(let w=Math.max(0,cw-7);w<=cw;w++)weeks.push([w,w<cw&&S.wkScores[w]!=null?S.wkScores[w]:weekStats(w).score]);
+  const bar=(n,[d,T],note)=>`<div class="pr"><span>${n}</span><div class="bar" style="margin:0"><i style="width:${T?Math.min(100,d/T*100):0}%"></i></div><span>${d} of ${T}${note||''}</span></div>`;
+  const dayOpt=(v)=>[[-1,'Any day']].concat(DOW.map((d,i)=>[i,d])).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
+  return `<h1 class="t">Your plan</h1><p class="muted small">Built by you, measured every week. A week counts as kept at 80% or more.</p>
+  <div class="card"><div class="hrow"><div><div class="big" style="font-size:52px">${st.score}%</div><div class="small muted">this week${st.partial?' so far':''}</div></div><div style="text-align:right"><b style="font-size:22px">${S.keptWeeks}</b><div class="small muted">weeks kept</div></div></div>
+    <div class="wk" role="img" aria-label="Weekly plan scores">${weeks.map(([w,sc])=>`<div class="${w===cw?'cur':''}"><i class="${sc>=80?'k':''}" style="height:${Math.max(4,sc*.7)}px"></i>${w===cw?'Now':'W'+(w+1)}</div>`).join('')}</div>
+    <div style="margin-top:12px">${bar('Meetings',st.meet)}${bar('Therapy',st.ther)}${bar('Medication',st.meds)}${bar('Service',st.svc)}${bar('In person',st.inp)}</div></div>
+
+  <h2>Meetings</h2><div class="card" style="margin-top:6px"><div class="hrow"><div><b>${P.meet.target} a week</b><div class="small muted">Home group: ${esc(P.meet.home)} · ${DOW[P.meet.hday]} ${esc(P.meet.htime)}</div></div>
+    <div class="step"><button class="btn ghost" data-act="pmeet" data-v="-1" aria-label="Fewer meetings">−</button><button class="btn ghost" data-act="pmeet" data-v="1" aria-label="More meetings">+</button></div></div>
+    <button class="btn ghost mini" data-act="fhome" style="margin-top:10px">Change home group</button></div>
+
+  <h2>Therapy and treatment</h2>${P.ther.map(x=>`<div class="row3"><div><span class="tagc">${esc(x.k)}</span><br><b>${esc(x.n)}</b><div class="small muted">${DOW[x.day]} ${esc(x.time)}</div></div><button class="btn ghost mini" data-act="prm" data-v="ther:${x.id}" aria-label="Remove ${esc(x.n)}">Remove</button></div>`).join('')}
+  <button class="btn ghost mini" data-act="fther" style="margin-top:8px">Add a session</button>
+
+  <h2>Medication</h2>${P.meds.map(m=>{const left=m.refill-t;return `<div class="row3"><div><b>${esc(m.n)}</b><div class="small muted">${m.times.map(esc).join(', ')} · ${medAdh(m.id)}% taken, last 30 days</div><div class="small" style="${left<=3?'color:var(--coralink);font-weight:600':''}">${left<0?'Refill overdue':left===0?'Refill due today':'Refill in '+pl(left,'day')}</div></div><div style="display:grid;gap:6px"><button class="btn ghost mini" data-act="refill" data-v="${m.id}">Refilled</button><button class="btn ghost mini" data-act="prm" data-v="meds:${m.id}" aria-label="Remove ${esc(m.n)}">Remove</button></div></div>`}).join('')}
+  <button class="btn ghost mini" data-act="fmed" style="margin-top:8px">Add medication</button>
+  <p class="small muted">Take medication as your prescriber directs. Year One only reminds and records.</p>
+
+  <h2>Service and connection</h2><p class="small muted" style="margin-top:0">Commitments that get you out of the house and around people: service at your home group, volunteering, and showing up in person.</p>
+  ${P.svc.map(x=>{const dd=weekHas(x.id,t)>=cw*7;return `<div class="row3"><div><span class="tagc">${esc(x.c)}</span><br><b>${esc(x.n)}</b><div class="small muted">${esc(x.w)}${x.w?' · ':''}${x.day<0?'Any day':DOW[x.day]} ${esc(x.time)}</div><div class="small" style="${dd?'':'color:var(--soft)'}">${dd?'Done this week':'Not yet this week'}</div></div><button class="btn ghost mini" data-act="prm" data-v="svc:${x.id}" aria-label="Remove ${esc(x.n)}">Remove</button></div>`}).join('')}
+  <div class="row2"><button class="btn ind" data-act="board">Find a commitment</button><button class="btn ghost" data-act="fsvc">Add my own</button></div>
+  <div class="card"><div class="hrow"><div><b>In person: ${P.inTarget} a week</b><div class="small muted">Meetings, sessions and service, face to face. Calls don't count here.</div></div><div class="step"><button class="btn ghost" data-act="pinp" data-v="-1" aria-label="Lower in-person goal">−</button><button class="btn ghost" data-act="pinp" data-v="1" aria-label="Raise in-person goal">+</button></div></div></div>
+  ${vContract()}`}
+function boardSheet(cat){const ds=days(),inPlan=new Set(S.plan.svc.map(x=>x.board).filter(Boolean));const list=BOARD.filter(b=>!cat||b.c===cat);
+  sheet(`<div class="kicker">Service Board</div><h2>Find a commitment</h2><p class="small muted">Service at meetings near you, volunteer shifts and ways to get out and connect. Organizers confirm you showed up.</p>
+  <div class="chips">${[['','All']].concat(BCATS.map(c=>[c,c])).map(([k,l])=>`<button data-act="board" data-v="${esc(k)}" aria-pressed="${(cat||'')===k}" style="${(cat||'')===k?'box-shadow:inset 0 0 0 2px var(--coral)':''}">${esc(l)}</button>`).join('')}</div>
+  ${list.map(b=>`<div class="row3"><div><span class="tagc">${esc(b.c)}</span><br><b>${esc(b.t)}</b><div class="small muted">${esc(b.w)} · ${b.day<0?'':DOW[b.day]+' '}${esc(b.time)}</div><div class="small">${esc(b.x)}</div></div>
+  ${inPlan.has(b.id)?'<span class="small muted">In your plan</span>':ds<b.min?`<span class="small muted" style="text-align:right">Opens at<br>day ${b.min}</span>`:`<button class="btn pri mini" data-act="join" data-v="${b.id}">I'm in</button>`}</div>`).join('')}`)}
+function formSheet(kind){const P=S.plan,dayOpt=v=>DOW.map((d,i)=>`<option value="${i}" ${v===i?'selected':''}>${d}</option>`).join('');
+  const f={
+   home:['Home group',`<label for="f1">Meeting name</label><input type="text" id="f1" value="${esc(P.meet.home)}" maxlength="50"><label for="f2">Day</label><select id="f2">${dayOpt(P.meet.hday)}</select><label for="f3">Time</label><input type="text" id="f3" value="${esc(P.meet.htime)}" maxlength="20">`],
+   ther:['Add a session',`<label for="f1">What is it?</label><input type="text" id="f1" maxlength="50" placeholder="Therapy with Dr. Alvarez"><label for="f4">Type</label><select id="f4">${['Therapy','IOP or group','Psychiatry','Peer coach','Other'].map(x=>`<option>${x}</option>`).join('')}</select><label for="f2">Day</label><select id="f2">${dayOpt(2)}</select><label for="f3">Time</label><input type="text" id="f3" maxlength="20" placeholder="5:00 pm">`],
+   med:['Add medication',`<label for="f1">Name and dose</label><input type="text" id="f1" maxlength="50" placeholder="Buprenorphine 8 mg"><label for="f3">Times each day, separated by commas</label><input type="text" id="f3" maxlength="60" value="8:00 am"><label for="f5">Days of supply left</label><input type="text" id="f5" inputmode="numeric" maxlength="3" value="30">`],
+   svc:['Add my own commitment',`<label for="f1">What will you do?</label><input type="text" id="f1" maxlength="50" placeholder="Set up chairs"><label for="f6">Where or with whom</label><input type="text" id="f6" maxlength="50" placeholder="Sunday Morning Serenity"><label for="f2">Day</label><select id="f2"><option value="-1">Any day</option>${dayOpt(-2)}</select><label for="f3">Time</label><input type="text" id="f3" maxlength="20" placeholder="9:00 am">`]}[kind];
+  sheet(`<div class="kicker">Your plan</div><h2>${f[0]}</h2><div class="fl">${f[1]}</div><button class="btn pri" data-act="fsave" data-v="${kind}" style="width:100%;margin-top:16px">Save</button>`)}
 function vContract(){const c=S.contract,p=S.pend;
   const share={every:'Every result',milestones:'Milestones only',none:'Nothing'};
-  return `<h1 class="t">The Contract</h1><p class="muted small">Written by you on day 3, when you were clear. Tightening takes effect now. Loosening waits 72 hours and your witness is told.</p>
+  return `<h2 id="contract">Your Contract</h2><p class="muted small">Written by you on day 3, when you were clear. Tightening takes effect now. Loosening waits 72 hours and your witness is told.</p>
   ${Object.entries(p).map(([k,x])=>`<div class="card" style="box-shadow:inset 0 0 0 2px var(--bronze)"><h3>Change waiting</h3><p class="small">${esc(x.label)}. Takes effect ${fmt(dateOf(x.at))}. Renee has been told.</p><button class="btn ghost" data-act="cancelp" data-v="${k}">Keep it as it was</button></div>`).join('')}
   <div class="doc">
     <div class="term"><b>Spot tests</b><div class="small muted">Random, by breath or observed saliva.</div><div class="ctl"><div class="step"><button class="btn ghost" data-act="tests" data-v="-1" aria-label="Fewer tests">−</button><b>${p.tests?p.tests.v:c.tests}</b><button class="btn ghost" data-act="tests" data-v="1" aria-label="More tests">+</button></div><span>a week${p.tests?` <span class="st">from ${fmt(dateOf(p.tests.at))}, now ${c.tests}</span>`:''}</span></div></div>
@@ -585,7 +695,7 @@ function render(){
   catchUp();
   const ae=document.activeElement,fk=(ae&&(ae.closest('#scr')||ae.closest('#tabs')))?keyOf(ae):null;
   const same=render.last===tab,sc=$('#scr').scrollTop;
-  $('#scr').innerHTML=({today:vToday,rewards:vRewards,people:vPeople,year:vYear,contract:vContract}[tab]||vToday)();
+  $('#scr').innerHTML=({today:vToday,rewards:vRewards,people:vPeople,year:vYear,plan:vPlan}[tab]||vToday)();
   if(same)$('#scr').scrollTop=sc;else{$('#scr').scrollTop=0;if(render.last&&innerWidth<900)scrollTo(0,0)}
   render.last=tab;
   $('#tabs').innerHTML=TABS.map(([k,l,ic])=>`<button data-act="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
@@ -659,7 +769,7 @@ function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=msg('m6');
   const id=setInterval(()=>{const e=$('#tm');if(!e){clearInterval(id);return}const left=Math.max(0,Math.round((end-Date.now())/1000));e.textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');if(left<=0){clearInterval(id);e.textContent='You did it'}},1000);tmr=id}
 function adv(n){
   for(let k=0;k<n;k++){const t=ti(),d=S.days[t]||(S.days[t]={});
-    if(n>1&&!d.lapse){d.in=1;if(S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
+    if(n>1&&!d.lapse){d.in=1;fillDay(t,.88);if(S.testDue&&!d.t){applyTest(t,'neg');drawPostcard('test')}}
     S.offset++;catchUp()}
   render();
   if(n>1)toast(`${pl(n,'day')} passed. Bricks laid, tests passed, draws logged.`);
@@ -678,7 +788,7 @@ document.addEventListener('click',e=>{
   if(e.target.id==='ov'){closeSheet();return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,t=ti();
   if(a==='tab'){location.hash=v;tab=v;render()}
-  else if(a==='go'){const rw=v==='forward'||v==='cards';if(rw)S.sub=v;tab=rw?'rewards':v;location.hash=tab;render()}
+  else if(a==='go'){const rw=v==='forward'||v==='cards';if(rw)S.sub=v;tab=rw?'rewards':v;location.hash=tab;if($('#ov').classList.contains('on'))closeSheet();else render()}
   else if(a==='sub'){S.sub=v;render()}
   else if(a==='close')closeSheet();
   else if(a==='test')doTest(v);
@@ -697,6 +807,27 @@ document.addEventListener('click',e=>{
   else if(a==='replay'){const e=S.draws[+v];if(e)showCard(e)}
   else if(a==='profile')profileSheet();
   else if(a==='support')supportSheet();
+  else if(a==='pdo'){const l=L(t),on=!l[v];if(on)l[v]=1;else delete l[v];const it=due(t).find(x=>x.key===v);
+    if(on&&it&&it.kind==='Service'&&S.svcDraw!==t){S.svcDraw=t;const m=drawPostcard('svc','s');render();showCard(m,`You showed up: ${it.label}.`)}
+    else{render();if(on&&it)toast(it.kind==='Medication'?'Dose logged.':it.kind==='Meeting'?`Meeting logged. ${weekStats(Math.floor(t/7)).meet[0]} this week.`:'Logged. Nice work.')}}
+  else if(a==='xmeet'){const l=L(t);l.xm=(l.xm||0)+1;render();const w=weekStats(Math.floor(t/7));toast(`Meeting logged: ${w.meet[0]} of ${w.meet[1]} this week.`)}
+  else if(a==='pmeet'){S.plan.meet.target=Math.max(1,Math.min(14,S.plan.meet.target+Number(v)));render()}
+  else if(a==='pinp'){S.plan.inTarget=Math.max(1,Math.min(21,S.plan.inTarget+Number(v)));render()}
+  else if(a==='refill'){const m=S.plan.meds.find(x=>x.id===v);if(m){m.refill=t+30;render();toast('Refill logged. Next one in 30 days.')}}
+  else if(a==='prm'){const [k,id]=v.split(':');S.plan[k]=S.plan[k].filter(x=>x.id!==id);render();toast('Removed from your plan.')}
+  else if(a==='board')boardSheet(v||'');
+  else if(a==='join'){const b=BOARD.find(x=>x.id===v);if(b){S.plan.svc.push({id:'v'+Date.now(),n:b.t,w:b.w,day:b.day,time:b.time,c:b.c,board:b.id,from:t});boardSheet(b.c);toast(`${b.t} is in your plan.`)}}
+  else if(a==='fhome')formSheet('home');
+  else if(a==='fther')formSheet('ther');
+  else if(a==='fmed')formSheet('med');
+  else if(a==='fsvc')formSheet('svc');
+  else if(a==='fsave'){const g=id=>{const e=$('#'+id);return e?e.value.trim():''},P=S.plan,id=v[0]+Date.now();
+    if(v!=='home'&&!g('f1')){toast('Give it a name first.');return}
+    if(v==='home'){P.meet.home=g('f1')||P.meet.home;P.meet.hday=+g('f2');P.meet.htime=g('f3')}
+    else if(v==='ther')P.ther.push({id,n:g('f1'),k:g('f4'),day:+g('f2'),time:g('f3'),from:t});
+    else if(v==='med'){const times=g('f3').split(',').map(x=>x.trim()).filter(Boolean).slice(0,4);const sup=parseInt(g('f5'),10);P.meds.push({id,n:g('f1'),times:times.length?times:['8:00 am'],refill:t+(sup>=0?sup:30),from:t})}
+    else if(v==='svc')P.svc.push({id,n:g('f1'),w:g('f6'),day:+g('f2'),time:g('f3'),c:'My commitment',from:t});
+    closeSheet();toast('Saved to your plan.')}
   else if(a==='people'){S.profile.people=!S.profile.people;render();toast(S.profile.people?'Postcards now include your people.':'No support system: postcards come from people further along and Year One.')}
   else if(a==='saveprofile'){const P=S.profile,g=id=>$('#'+id);P.name=g('pf-name').value.trim()||P.name;P.path=g('pf-path').value;P.meds=g('pf-meds').checked;P.matters=[...document.querySelectorAll('input[name=pf-m]:checked')].map(x=>x.value);
     P.kid=g('pf-kid').value.trim();P.pet=g('pf-pet').value.trim();P.why=g('pf-why').value.trim();P.tone=g('pf-tone').value;P.people=g('pf-people').value==='1';closeSheet();toast('Profile saved. Your next postcard will fit it.')}
@@ -718,11 +849,11 @@ document.addEventListener('change',e=>{
   if(e.target.id==='callw')change('call',e.target.value,'If I use, I call '+e.target.value)
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeSheet()});
-addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==tab){tab=h;render()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1)==='contract'?'plan':location.hash.slice(1);if(TABS.some(x=>x[0]===h)&&h!==tab){tab=h;render()}});
 function clock(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/,'')}
 function start(data){
   S=(data&&data.S)||load();if(!S||!S.start)seed();
-  const h=location.hash.slice(1);if(TABS.some(x=>x[0]===h))tab=h;
+  const h=location.hash.slice(1)==='contract'?'plan':location.hash.slice(1);if(TABS.some(x=>x[0]===h))tab=h;
   clock();setInterval(clock,30000);sync();render();
 }
 if(window.claude?.hot?.snapshot)window.claude.hot.snapshot(()=>({S}));

@@ -55,6 +55,35 @@ Risk is not spread evenly across the year, so the app isn't either.
 
    It ends with "Still here?", and outlasted cravings are counted.
 
+## 2b. The recovery plan
+
+The person builds their own plan, and it is measured every week. Success is defined by what they do, not only by the day count.
+
+| Pillar | What the person sets | What is measured |
+|---|---|---|
+| Meetings | A weekly target and a home group (name, day, time) | Meetings logged this week against the target |
+| Therapy and treatment | Sessions: therapy, IOP or group, psychiatry, peer coach (day and time) | Sessions attended against sessions scheduled |
+| Medication | Name and dose, times each day, days of supply left | Doses taken against doses scheduled; 30-day adherence; refill countdown, warning at 3 days |
+| Service and connection | Commitments from the Service Board or their own | Each commitment kept this week |
+| In person | A weekly goal | Meetings, sessions and service attended face to face. Phone calls don't count here, by design. |
+
+**How a week is scored**
+- The week's score is the average of each pillar's completion, capped at 100%.
+- A week counts as kept at 80% or more.
+- Each week's score is locked when the week ends.
+- Items added mid-week count only from the day they were added, so changing the plan never rewrites past weeks.
+- A kept week brings a postcard. Kept weeks are counted separately from the day count, so someone who returns to use still sees the weeks they kept.
+
+**Today shows today's plan as a checklist** (doses due, home group, sessions, service), plus "I went to a meeting".
+
+**The Service Board** exists to fight isolation with things to do in person, not only calls:
+- **Home group service:** greeter, chair setup, literature table, making the coffee.
+- **Carrying the message:** an H&I panel at a detox opens at 90 days; coffee with a newcomer matched through Pass it on opens at 60 days.
+- **Community volunteering:** food bank, Habitat build day, animal shelter, reading with seniors, community garden.
+- **Getting out and connecting:** sober softball, a recovery hiking club, recovery yoga.
+
+In production, organizers or meeting secretaries confirm attendance, for example with a QR check-in. Listings come from local home groups and partner nonprofits.
+
 ## 3. Returning to use
 
 **Relapse is part of addiction, not part of recovery.** Year One never presents a return to use as normal, expected or part of the journey. Using is the addiction; telling the truth and coming back is recovery.
