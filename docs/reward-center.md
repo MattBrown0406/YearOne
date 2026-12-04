@@ -77,6 +77,10 @@ These numbers are design starting points. They are not research values; tune the
 - **Milestones in the center:** the bricks for days 30, 60, 90, 180 and 270 are numbered from the start, a little bigger (twice as wide and slightly taller), and sit in a center column. Each is the middle of a 15-day row.
 - **A capstone:** day 365 spans the whole top row.
 - **After a return to use,** a new wall starts on the new sober date, and every earlier brick becomes its labelled foundation ("Foundation: 41 bricks from before"). Nothing earned comes down.
+- **Farther than last time.** On the new wall, the day one past the stretch that just ended is marked: last stretch 41 days means day 42 is marked. Before it's reached, it has a coral outline, its number, and a caption ("Your last stretch was 41 days. Day 42 is marked: one day farther."). It also counts as the next milestone on Today.
+  - **Reaching it** brings its own celebration ("Farther than last time · Day 42"), and the brick turns coral and gold for good.
+  - **If it falls on a regular milestone** (a 29-day stretch marks day 30), that milestone's celebration also says it's one day farther than last time.
+  - **If a skip ahead passes several milestones at once,** the celebrations play in day order.
 
 **The Proof Wall** runs through all four: one brick for every sober day, never removed. The continuous count stays honest and resets after a slip; the wall keeps the record of what the person has already proven.
 

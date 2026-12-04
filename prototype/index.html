@@ -106,6 +106,9 @@ p{margin:6px 0}
 .wr i.mk.fu{background:color-mix(in srgb,var(--bronze) 10%,var(--paper))}
 .wr i.ms{color:#1b0c06}
 .wr i.qs{background:color-mix(in srgb,var(--soft) 30%,var(--paper))}
+.wr i.rb{display:grid;place-items:center;font:800 9px/1 'Plus Jakarta Sans',system-ui,sans-serif;font-style:normal;letter-spacing:-.03em;overflow:hidden;color:var(--coralink);box-shadow:inset 0 0 0 1.5px var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--paper))}
+.wr i.rb.rbg{color:#1b0c06;box-shadow:none}
+.wr i.rec{box-shadow:0 0 0 2px var(--coral)}
 .wr i.big{flex:2 1 0;height:16px;margin:-2px 0;font-size:11px;position:relative;z-index:1}
 .wr i.fu{box-shadow:inset 0 0 0 1px var(--line)}
 .wr i.no{background:var(--mist);box-shadow:inset 0 0 0 1px var(--line)}
@@ -257,7 +260,7 @@ textarea{min-height:84px;resize:vertical}
 </div>
 <script>
 {
-const DAY=864e5, KEY='year-one-proto-v10';
+const DAY=864e5, KEY='year-one-proto-v11';
 const daysSober=n=>n.toLocaleString('en-US')+(n===1?' day':' days')+' sober';
 const US_STATES=['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
 // Demo stand-in for "fewer than about 50 members in this state". In production this comes from live member counts.
@@ -528,7 +531,7 @@ function seed(){
     contract:{tests:3,share:'milestones',call:'Dave'},
     storms:[]};
   for(let i=0;i<41;i++)S.days[i]={in:1};
-  S.profile=JSON.parse(JSON.stringify(PROFILE0));S.msSeen={};S.cards=34;S.cel={'30@0':1};S.medals=[{m:30,i:29}];S.celQueue=0;
+  S.profile=JSON.parse(JSON.stringify(PROFILE0));S.msSeen={};S.cards=34;S.cel={'30@0':1};S.medals=[{m:30,i:29}];S.celQ=[];
   S.contrib=[
     {id:'k1',n:'Mom',r:'family',st:'joined',ask:'any',sent:{postcard:5,milestone:1,hard:1}},
     {id:'k2',n:'Dad',r:'family',st:'joined',ask:'milestone',sent:{postcard:2,milestone:1,hard:0}},
@@ -645,9 +648,11 @@ const runBricks=()=>{let n=0;const t=ti();for(let i=S.soberIdx;i<=t;i++)if(laid(
 function wall(){
   const t=ti(),run=S.soberIdx,cel=S.cel||{},out=[];
   wallRows().forEach(r=>{const cap=r.length===1,units=r.length+(r.some(k=>MEDALS.some(M=>M.m===k))&&!cap?1:0),stone=cap?0:(WALL_U-units)/2,st=stone?`<i class="qs" style="flex:${stone} 1 0"></i>`:'';let h=`<div class="wr${cap?' cap':''}">`+st;
-    r.forEach(k=>{const idx=run+k-1,d=S.days[idx]||{},M=MEDALS.find(x=>x.m===k),got=M&&cel[k+'@'+run];
-      let c=idx>t?'fu':d.lapse?'lp':d.t==='neg'?'ts':d.in?'in':idx===t?'':'no';if(idx===t)c+=' td';if(M)c+=(got?' ms':' mk')+(k===365?'':' big');
-      h+=`<i class="${c}" title="Day ${k} · ${fmt(dateOf(idx))}${M?(got?' · '+M.n+', '+M.lbl:' · milestone ahead: '+M.lbl):''}"${got?` style="background:linear-gradient(135deg,${M.a},${M.b})"`:''}>${M?k:''}</i>`});
+    r.forEach(k=>{const idx=run+k-1,d=S.days[idx]||{},M=MEDALS.find(x=>x.m===k),got=M&&cel[k+'@'+run],B=S.beat&&k===S.beat,gotB=B&&cel['beat@'+run];
+      let c=idx>t?'fu':d.lapse?'lp':d.t==='neg'?'ts':d.in?'in':idx===t?'':'no';if(idx===t)c+=' td';if(M)c+=(got?' ms':' mk')+(k===365?'':' big');if(B)c+=M?' rec':' rb'+(gotB?' rbg':'');
+      const tip=(M?(got?' · '+M.n+', '+M.lbl:' · milestone ahead: '+M.lbl):'')+(B?` · one day farther than your last stretch (${pl(k-1,'day')})`:'');
+      const bg2=got?`background:linear-gradient(135deg,${M.a},${M.b})`:gotB&&!M?`background:linear-gradient(135deg,${BEAT.a},${BEAT.b})`:'';
+      h+=`<i class="${c}" title="Day ${k} · ${fmt(dateOf(idx))}${tip}"${bg2?` style="${bg2}"`:''}>${M||B?k:''}</i>`});
     out.push(h+st+'</div>')});
   let e=0;for(let i=0;i<run&&i<=t;i++)if(laid(S.days[i]))e++;
   return `<div class="wall" role="img" aria-label="Proof wall, built from the ground up: ${runBricks()} bricks in this wall${e?', on a foundation of '+e+' earlier bricks':''}">${out.reverse().join('')}<div class="footing${e?' has':''}">${e?`Foundation: ${pl(e,'brick')} from before`:''}</div></div>`;
@@ -660,11 +665,11 @@ function levelBlock(){
 function vToday(){
   const t=ti(),ds=days(),d=S.days[t]||{},nl=nextLetter(),lr=letterReady(),fp=fwdPending();
   const storm=S.storms.filter(s=>s.i>=t&&s.i-t<=14&&!s.p.trim()).sort((a,b)=>a.i-b.i)[0];
-  const who=sevenNext(),nxm=MS.find(m=>m>ds),nxl=allLetters().find(l=>l.d===nxm&&!S.opened[l.id]),last=S.draws[0];
+  const who=sevenNext(),nxm=MS.concat(S.beat?[S.beat]:[]).sort((a,b)=>a-b).find(m=>m>ds),nxl=allLetters().find(l=>l.d===nxm&&!S.opened[l.id]),last=S.draws[0];
   let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h1 class="t">Hi, ${esc(S.profile.name)}</h1><div class="hd2"><button class="sup" data-act="support">Support</button><button class="av" data-act="profile" aria-label="Your profile">${esc((S.profile.name.trim()||'?')[0].toUpperCase())}</button></div></div><p class="muted small">${fmt(dateOf(t))}${S.offset?' · demo time':''}</p>
   <section class="hero"><div class="hrow"><div><div class="big">${ds}</div><div style="font-weight:600">${ds===1?'day':'days'} sober</div></div>${levelBlock()}</div>
   <div class="yr" role="img" aria-label="${Math.min(ds,365)} of 365 days toward Year One"><i style="width:${Math.min(ds,365)/365*100}%"></i></div>
-  <div class="sub">${ds>=365?'Year One reached on '+fmt(dateOf(S.soberIdx+364),1):ds?`${ds} of 365 · Year One on ${fmt(dateOf(S.soberIdx+364),1)}`:'Your new date starts tomorrow. Everything you built is still yours.'}${nxm&&ds?`<br>Next milestone: day ${nxm} in ${pl(nxm-ds,'day')}${nxl?' · '+esc(nxl.f)+"'s letter":''}`:''}</div></section>`;
+  <div class="sub">${ds>=365?'Year One reached on '+fmt(dateOf(S.soberIdx+364),1):ds?`${ds} of 365 · Year One on ${fmt(dateOf(S.soberIdx+364),1)}`:'Your new date starts tomorrow. Everything you built is still yours.'}${nxm&&ds?`<br>Next milestone: day ${nxm}${nxm===S.beat?', farther than last time,':''} in ${pl(nxm-ds,'day')}${nxl?' · '+esc(nxl.f)+"'s letter":''}`:''}</div></section>`;
   const items=due(t),lt=L(t),wsT=weekStats(Math.floor(t/7)),dn=items.filter(it=>lt[it.key]).length;
   h+=`<div class="card"><div class="hrow" style="align-items:baseline"><h3>Today's plan</h3><span class="small muted">${dn} of ${items.length} done · week ${wsT.score}%</span></div>
   ${items.map(it=>`<button class="pi ${lt[it.key]?'on':''}" data-act="pdo" data-v="${it.key}" aria-pressed="${!!lt[it.key]}"><span class="ck"></span><span><span class="tagc">${esc(it.kind)}</span><br><b>${esc(it.label)}</b><br><span class="small muted">${esc(it.sub)}</span></span></button>`).join('')}
@@ -674,8 +679,8 @@ function vToday(){
   if(S.testing&&S.testing.on&&S.testDue&&!d.t&&!d.lapse)h+=`<div class="card"><h3>Verified test today</h3><p class="muted small">Observed saliva test through your testing partner, any time before 2 pm. Positives are confirmed by a lab.</p><button class="btn ind" data-act="test" data-v="neg">Start observed test</button></div>`;
   if(!d.in&&!d.lapse&&ds>0)h+=`<div class="card"><h3>Daily check-in</h3><p class="muted small">Sober today? Every honest yes lays a brick.</p><button class="btn ind" data-act="checkin">Sober today. Lay my brick</button></div>`;
   if(lr)h+=`<div class="card"><h3>A sealed letter is ready</h3><p class="muted small">From ${esc(lr.f)}, for day ${lr.d}.</p><button class="btn pri" data-act="open" data-v="${lr.id}">Open it</button></div>`;
-  h+=`<h2>Proof wall</h2><p class="muted small">Built from the ground up, one brick a day. ${pl(runBricks(),'brick')} so far, and none of them ever come down.</p>${wall()}
-  <div class="key">${S.testing&&S.testing.on?'<span style="--c:var(--coral)">Clean test</span>':''}<span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:linear-gradient(135deg,#ffe08a,#bf870f)">Milestone earned</span><span style="--c:color-mix(in srgb,var(--bronze) 25%,var(--paper))">Milestone ahead</span><span style="--c:var(--line)">Ahead</span></div>
+  h+=`<h2>Proof wall</h2><p class="muted small">Built from the ground up, one brick a day. ${pl(runBricks(),'brick')} so far, and none of them ever come down.</p>${S.beat?`<p class="small" style="color:var(--coralink);font-weight:600;margin:4px 0 0">${ds>=S.beat?`You've gone farther than last time: day ${S.beat} reached.`:`Your last stretch was ${pl(S.beat-1,'day')}. Day ${S.beat} is marked: one day farther.`}</p>`:''}${wall()}
+  <div class="key">${S.testing&&S.testing.on?'<span style="--c:var(--coral)">Clean test</span>':''}<span style="--c:color-mix(in srgb,var(--coral) 42%,var(--paper))">Checked in</span><span style="--c:linear-gradient(135deg,#ffe08a,#bf870f)">Milestone earned</span><span style="--c:color-mix(in srgb,var(--bronze) 25%,var(--paper))">Milestone ahead</span>${S.beat?`<span style="--c:linear-gradient(135deg,${BEAT.a},${BEAT.b})">Farther than last time</span>`:''}<span style="--c:var(--line)">Ahead</span></div>
   <h2>Milestones</h2><p class="muted small">Each one turns its brick a new color for good. Tap one you've earned to celebrate again.</p>
   <div class="medals">${MEDALS.map(M=>{const got=!!(S.cel||{})[M.m+'@'+S.soberIdx],before=!got&&(S.medals||[]).some(x=>x.m===M.m);return `<button class="${got||before?'got':'no'}" data-act="${got||before?'celebrate':'nomedal'}" data-v="${M.m}" aria-label="${M.n}, ${M.lbl}${got?', earned':before?', earned before':', in '+pl(M.m-ds,'day')}">${medalSvg(M)}<span>${M.lbl}</span></button>`}).join('')}</div>`;
   if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="muted small">Send one line to someone in their first week.</p><button class="btn ind" data-act="go" data-v="forward">Write it</button></div>`;
@@ -808,7 +813,13 @@ function refocus(k){if(!k)return;const sel=`[data-act="${CSS.escape(k.a)}"]`+(k.
 // Awards any milestone reached in the current run; queues a celebration for a recent one.
 function awardMilestones(){S.cel=S.cel||{};S.medals=S.medals||[];const ds=days();let top=null;
   MEDALS.forEach(M=>{const k=M.m+'@'+S.soberIdx;if(ds>=M.m&&!S.cel[k]){S.cel[k]=1;S.medals.push({m:M.m,i:S.soberIdx+M.m-1});top=M}});
-  if(top&&ds-top.m<=7)S.celQueue=top.m}
+  S.celQ=S.celQ||[];const q=[];if(top&&ds-top.m<=7)q.push([top.m,top.m]);
+  const bk='beat@'+S.soberIdx;
+  if(S.beat&&ds>=S.beat&&!S.cel[bk]){S.cel[bk]=1;if(!MEDALS.some(M=>M.m===S.beat)&&ds-S.beat<=7)q.push([S.beat,'beat'])}
+  // Celebrations crossed together play in day order, one after another.
+  q.sort((a,b)=>a[0]-b[0]).forEach(x=>S.celQ.push(x[1]))}
+const BEAT={a:'#ffb38a',b:'#e0a020'};
+const beatSvg=(n,size=112)=>`<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true"><defs><linearGradient id="gbeat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BEAT.a}"/><stop offset="1" stop-color="${BEAT.b}"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#gbeat)"/><path d="M32 8l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1z" fill="#fff" fill-opacity=".35"/><text x="32" y="${n<100?40:39}" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="${n<100?20:16}" fill="#1b0c06" fill-opacity=".85">${n}</text></svg>`;
 let celRAF=0;
 function fireworks(cv,colors,dur){cancelAnimationFrame(celRAF);const ctx=cv.getContext('2d'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
   let parts=[],rockets=[],t0=performance.now(),last=t0,next=t0;
@@ -820,10 +831,16 @@ function fireworks(cv,colors,dur){cancelAnimationFrame(celRAF);const ctx=cv.getC
     parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=.045*dt;q.vx*=.985;q.l-=.011*dt;if(q.l<=0)return false;ctx.globalAlpha=q.l;ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,2.1,0,7);ctx.fill();return true});ctx.globalAlpha=1;
     if(now-t0<dur||rockets.length||parts.length)celRAF=requestAnimationFrame(frame)};
   celRAF=requestAnimationFrame(frame)}
-function celebrate(m,replay){if($('#ov').classList.contains('on')||$('#cel').classList.contains('on')){S.celQueue=m;return}
-  const M=MEDALS.find(x=>x.m===m);if(!M)return;const name=esc(S.profile.name.trim()||'friend');
+function celebrate(m,replay){if($('#ov').classList.contains('on')||$('#cel').classList.contains('on')){if(!replay){S.celQ=S.celQ||[];S.celQ.unshift(m)}return}
+  const name=esc(S.profile.name.trim()||'friend');
+  if(m==='beat'){const n=S.beat;opener=keyOf(document.activeElement);
+    $('#celcard').innerHTML=`<div style="display:grid;justify-items:center">${beatSvg(n)}</div><div class="kicker" style="margin-top:10px">Farther than last time</div><h2 id="cel-title" style="font-size:40px;line-height:1.05;margin:4px 0 8px">Day ${n}</h2><p style="font-size:18px">Your last stretch was ${pl(n-1,'day')}. Today you went one further. Every day from here is new ground.</p><p class="small muted">Congratulations, ${name}. Your day-${n} brick is now coral and gold, for good.</p>
+    <button class="btn pri" data-act="celclose" style="width:100%;margin-top:12px">Keep going</button><button class="btn ghost" data-act="celshare" style="width:100%;margin-top:8px">Share with my Seven</button>`;
+    $('#cel').classList.add('on');bg().forEach(e=>e.inert=true);setTimeout(()=>$('#celcard .btn.pri').focus(),60);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fireworks($('#celcv'),[BEAT.a,BEAT.b,'#ff6a4d','#ffffff'],4800);return}
+  const M=MEDALS.find(x=>x.m===m);if(!M)return;
   opener=keyOf(document.activeElement);
-  $('#celcard').innerHTML=`<div style="display:grid;justify-items:center">${medalSvg(M,112)}</div><div class="kicker rare" style="margin-top:10px">${M.n} milestone</div><h2 id="cel-title" style="font-size:40px;line-height:1.05;margin:4px 0 8px">${M.lbl}</h2><p style="font-size:18px">${esc(M.x)}</p><p class="small muted">${replay?'You earned this one, '+name+'. It stays yours.':`Congratulations, ${name}. Your day-${M.m} brick on the Proof Wall is now ${M.n.toLowerCase()}, for good.`}</p>
+  $('#celcard').innerHTML=`<div style="display:grid;justify-items:center">${medalSvg(M,112)}</div><div class="kicker rare" style="margin-top:10px">${M.n} milestone</div><h2 id="cel-title" style="font-size:40px;line-height:1.05;margin:4px 0 8px">${M.lbl}</h2><p style="font-size:18px">${esc(M.x)}</p><p class="small muted">${replay?'You earned this one, '+name+'. It stays yours.':`Congratulations, ${name}. Your day-${M.m} brick on the Proof Wall is now ${M.n.toLowerCase()}, for good.${S.beat===M.m?' It is also one day farther than your last stretch.':''}`}</p>
   <button class="btn pri" data-act="celclose" style="width:100%;margin-top:12px">Keep going</button>${replay?'':`<button class="btn ghost" data-act="celshare" style="width:100%;margin-top:8px">Share with my Seven</button>`}`;
   $('#cel').classList.add('on');bg().forEach(e=>e.inert=true);setTimeout(()=>$('#celcard .btn.pri').focus(),60);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)fireworks($('#celcv'),[M.a,M.b,'#ff6a4d','#aebdff','#ffffff'],replay?2600:4800)}
@@ -843,7 +860,7 @@ function render(){
   const nx=allLetters().find(l=>l.d>days()),sk=$('#skipl');sk.disabled=!nx;sk.textContent=nx?`Skip to day ${nx.d} (next letter)`:'All letters reached';
   $('#peopleb').textContent=S.profile.people?'Try with no support system':'Try with a support system';
   if(fk)refocus(fk);
-  if(S.celQueue&&!$('#ov').classList.contains('on')&&!$('#cel').classList.contains('on')){const m=S.celQueue;S.celQueue=0;setTimeout(()=>celebrate(m),250)}
+  if((S.celQ||[]).length&&!$('#ov').classList.contains('on')&&!$('#cel').classList.contains('on')){const m=S.celQ.shift();setTimeout(()=>celebrate(m),250)}
   save();
 }
 const bg=()=>['#scr','#tabs','.sb','.panel'].map(q=>$(q));
@@ -920,7 +937,10 @@ function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(ti()),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>Rode out obsessive thoughts ${pl(S.cravings,'time')}<br>${pl(S.sent.length,'note')} sent</p></div>
   <div class="card" style="margin:0"><h3>Starts again</h3><p class="small">Day count, from tomorrow<br>${Math.max(S.level,S.prior)>1?`Level to 1, back to ${Math.max(S.level,S.prior)} after 3 kept days`:'Level stays at 1'}<br>${nl?esc(nl.f)+"'s letter waits for day "+nl.d:'Next letter waits'}<br>Ladder rungs pause 2 weeks</p></div></div>${lapseRecorded?next('I have my plan','lfinish'):next('Reset my date honestly','lconfirm')}`;
   sheet(bar+h)}
-function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos')knock();S.soberIdx=t+1;S.lapses.push(t);S.booked=false}
+function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos')knock();
+  // The new wall marks the day one past the stretch that just ended: proof of going farther than last time.
+  const len=Math.max(0,t-S.soberIdx);S.runs=(S.runs||[]).concat({start:S.soberIdx,len});S.beat=len>0&&len+1<365?len+1:0;
+  S.soberIdx=t+1;S.lapses.push(t);S.booked=false}
 function lapse(){const t=ti();if(!lapseRecorded)recordLapse(t);lapseRecorded=false;
   render();sheet(`<div class="kicker">You told the truth</div><h2>Using was the addiction. Telling the truth is recovery.</h2><p>You didn't hide it, and you followed the plan you wrote for this moment. That's what recovery looks like right now: get safe, stay connected, and go back to doing what was working.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
 function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=COMM.find(c=>c.id==='c9');
