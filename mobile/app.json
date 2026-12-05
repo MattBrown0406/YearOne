@@ -65,6 +65,11 @@
       "typedRoutes": false,
       "baseUrl": "/app"
     },
-    "extra": {}
+    "extra": {
+      "eas": {
+        "projectId": "86ad88fc-80a1-4444-af88-c2290b3b170d"
+      }
+    },
+    "owner": "mattbrown0406"
   }
 }
