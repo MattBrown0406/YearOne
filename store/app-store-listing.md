@@ -97,7 +97,7 @@ What to try: Today shows days sober, today's plan and the Proof Wall. Tap the ci
 
 Messages from family: the person invites family through a private web link (Seven tab > Invite someone). Family members record or write a message on yearoneapp.com/r/ without an account. Only the invited person can see it.
 
-User-generated content ("Pass it on" notes between members): notes with links, phone numbers, emails or usernames are refused automatically, risky notes are flagged, and every note is held until a human moderator approves it. Every note shown has "Report this note", and three reports hide it. Terms: yearoneapp.com/terms/
+User-generated content ("Pass it on" notes between members): notes with links, phone numbers, emails or usernames are refused automatically, risky notes are flagged, and every note is held until a human moderator approves it. Every note shown has "Report this note" and an option to block the writer, and a single report hides the note until an admin reviews it. Members accept the Community Standards at sign-up (yearoneapp.com/community-standards/). Terms: yearoneapp.com/terms/
 
 The app is not a medical device and gives no medical advice. Verified drug testing is shown as "Coming soon" and is not available in this version. No in-app purchases.
 ```

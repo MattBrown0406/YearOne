@@ -14,8 +14,8 @@ export const B = ({ children, style }: TP) => <Text style={[s.b, style]}>{childr
 export const H1 = ({ children, style }: TP) => <Text accessibilityRole="header" style={[s.h1, style]}>{children}</Text>;
 export const H2 = ({ children, style }: TP) => <Text accessibilityRole="header" style={[s.h2, style]}>{children}</Text>;
 export const H3 = ({ children, style }: TP) => <Text accessibilityRole="header" style={[s.h3, style]}>{children}</Text>;
-export const Small = ({ children, style, muted = true }: TP & { muted?: boolean }) => (
-  <Text style={[s.small, muted && { color: C.soft }, style]}>{children}</Text>
+export const Small = ({ children, style, muted = true, testID }: TP & { muted?: boolean }) => (
+  <Text style={[s.small, muted && { color: C.soft }, style]} testID={testID}>{children}</Text>
 );
 export const Kicker = ({ children, style }: TP) => <Text style={[s.kicker, style]}>{children}</Text>;
 export const Quote = ({ children, style, size = 19 }: TP & { size?: number }) => (

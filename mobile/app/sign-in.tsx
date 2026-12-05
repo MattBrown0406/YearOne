@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Btn, Field, LinkBtn, Small } from '../src/components/ui';
+import { Btn, Check, Field, LinkBtn, Small } from '../src/components/ui';
+import { standardsUrl } from '../src/lib/config';
 import { supabase } from '../src/lib/supabase';
 import { C, F } from '../src/lib/theme';
 
@@ -11,15 +12,17 @@ export default function SignIn() {
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [agree, setAgree] = useState(false);
   const go = async () => {
     setMsg('');
     const e = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(e)) { setMsg('Enter your email address.'); return; }
     if (pw.length < 8) { setMsg('Use a password of at least 8 characters.'); return; }
+    if (mode === 'up' && !agree) { setMsg('Please read and accept the Community Standards to create an account.'); return; }
     setBusy(true);
     try {
       if (mode === 'up') {
-        const { data, error } = await supabase.auth.signUp({ email: e, password: pw });
+        const { data, error } = await supabase.auth.signUp({ email: e, password: pw, options: { data: { accepted_community_standards_at: new Date().toISOString() } } });
         if (error) throw error;
         if (!data.session) setMsg('Check your email to confirm your account, then sign in here.');
       } else {
@@ -28,7 +31,7 @@ export default function SignIn() {
       }
     } catch (err) {
       const m = err instanceof Error ? err.message : '';
-      setMsg(/banned/i.test(m) ? 'This account is suspended. If you think this is a mistake, email support@yearoneapp.com.' : /invalid login/i.test(m) ? "That email and password don't match." : /already registered/i.test(m) ? 'You already have an account. Sign in instead.' : m || 'Something went wrong. Try again.');
+      setMsg(/banned/i.test(m) ? 'This account is suspended for violation of community guidelines. Please log in again tomorrow to reinstate your account. A second violation will result in account deletion.' : /invalid login/i.test(m) ? "That email and password don't match." : /already registered/i.test(m) ? 'You already have an account. Sign in instead.' : m || 'Something went wrong. Try again.');
     } finally {
       setBusy(false);
     }
@@ -47,8 +50,16 @@ export default function SignIn() {
               <Text style={{ fontFamily: F.bold, fontSize: 20, color: C.ink }}>{mode === 'up' ? 'Create your account' : 'Welcome back'}</Text>
               <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" testID="email" />
               <Field label="Password" value={pw} onChangeText={setPw} secureTextEntry autoComplete={mode === 'up' ? 'new-password' : 'current-password'} testID="password" onSubmitEditing={go} />
-              {msg ? <Small style={{ marginTop: 10, color: C.coralInk }} muted={false}>{msg}</Small> : null}
-              <Btn kind="pri" label={busy ? 'One moment…' : mode === 'up' ? 'Create account' : 'Sign in'} disabled={busy} onPress={go} testID="auth-go" />
+              {mode === 'up' ? (
+                <View style={{ marginTop: 8 }}>
+                  <Check label="I've read and agree to the Community Standards" value={agree} onChange={setAgree} testID="agree" />
+                  <Pressable accessibilityRole="link" onPress={() => Linking.openURL(standardsUrl()).catch(() => {})} style={{ minHeight: 32, justifyContent: 'center' }}>
+                    <Text style={{ fontFamily: F.semibold, color: C.coralInk, textDecorationLine: 'underline', fontSize: 15 }}>Read the Community Standards</Text>
+                  </Pressable>
+                </View>
+              ) : null}
+              {msg ? <Small style={{ marginTop: 10, color: C.coralInk }} muted={false} testID="auth-msg">{msg}</Small> : null}
+              <Btn kind="pri" label={busy ? 'One moment…' : mode === 'up' ? 'Create account' : 'Sign in'} disabled={busy || (mode === 'up' && !agree)} onPress={go} testID="auth-go" />
               <LinkBtn label={mode === 'up' ? 'I already have an account' : 'I need an account'} onPress={() => { setMode(mode === 'up' ? 'in' : 'up'); setMsg(''); }} testID="auth-switch" />
             </View>
             <Text style={{ fontFamily: F.regular, fontSize: 14, color: C.heroSub, marginTop: 18 }}>

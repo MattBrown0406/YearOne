@@ -9,11 +9,11 @@ import { supabase } from '../src/lib/supabase';
 import { C, F } from '../src/lib/theme';
 
 type Role = 'admin' | 'moderator' | 'member';
-type Tab = 'overview' | 'members' | 'notes' | 'reports' | 'audit';
+type Tab = 'overview' | 'members' | 'notes' | 'reports' | 'audit' | 'settings';
 
 type Member = {
   id: string; email: string; first_name: string; region: string; joined: string; last_sign_in: string | null;
-  role: Role; suspended: boolean; suspend_reason: string; notes_sent: number; open_reports: number;
+  role: Role; suspended: boolean; suspend_reason: string; notes_sent: number; open_reports: number; strikes: number;
 };
 type Note = {
   id: string; author_id: string | null; author_email: string; body: string; signer: string; region: string; days_sober: number;
@@ -21,7 +21,7 @@ type Note = {
 };
 type Report = {
   note_id: string; body: string; signer: string; region: string; days_sober: number; note_status: string;
-  author_id: string | null; author_email: string; reasons: Record<string, number>; count: number; last: string;
+  author_id: string | null; author_email: string; author_strikes: number; reasons: Record<string, number>; count: number; last: string;
 };
 type Audit = { id: number; actor_email: string; action: string; target_email: string; target_note: string | null; detail: Record<string, unknown>; created_at: string };
 
@@ -34,7 +34,7 @@ const REASONS: Record<string, string> = {
 const ACTIONS: Record<string, string> = {
   grant_admin: 'Made admin', set_role: 'Changed role', suspend: 'Suspended member', restore: 'Restored member',
   delete_member: 'Deleted member', approve_note: 'Approved note', hide_note: 'Hid note',
-  reports_dismissed: 'Dismissed reports', reports_actioned: 'Acted on reports',
+  reports_dismissed: 'Dismissed reports', reports_actioned: 'Acted on reports', set_setting: 'Changed a setting',
 };
 
 /** Call the admin server function. Throws with a readable message. */
@@ -67,6 +67,7 @@ export default function AdminPortal() {
   const [reports, setReports] = useState<Report[]>([]);
   const [reportStatus, setReportStatus] = useState<'open' | 'dismissed' | 'actioned'>('open');
   const [audit, setAudit] = useState<Audit[]>([]);
+  const [threshold, setThreshold] = useState(1);
 
   useEffect(() => {
     if (!session) return;
@@ -82,6 +83,7 @@ export default function AdminPortal() {
       if (tab === 'notes') setNotes((await admin<{ notes: Note[] }>('notes', { status: noteStatus })).notes);
       if (tab === 'reports') setReports((await admin<{ reports: Report[] }>('reports', { status: reportStatus })).reports);
       if (tab === 'audit') setAudit((await admin<{ audit: Audit[] }>('audit')).audit);
+      if (tab === 'settings' || tab === 'reports') setThreshold((await admin<{ settings: { report_hide_threshold: number } }>('settings')).settings.report_hide_threshold);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not load.');
     } finally {
@@ -124,7 +126,7 @@ export default function AdminPortal() {
   }
 
   const tabs: [Tab, string][] = role === 'admin'
-    ? [['overview', 'Overview'], ['members', 'Members'], ['notes', 'Pass it on'], ['reports', 'Reports'], ['audit', 'Audit log']]
+    ? [['overview', 'Overview'], ['members', 'Members'], ['notes', 'Pass it on'], ['reports', 'Reports'], ['audit', 'Audit log'], ['settings', 'Settings']]
     : [['overview', 'Overview'], ['notes', 'Pass it on'], ['reports', 'Reports']];
 
   return (
@@ -185,6 +187,7 @@ export default function AdminPortal() {
                   <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     {m.role !== 'member' ? <Pill label={m.role === 'admin' ? 'Admin' : 'Moderator'} tone="bronze" /> : null}
                     {m.suspended ? <Pill label="Suspended" tone="due" /> : null}
+                    {m.strikes ? <Pill label={`${m.strikes} violation${m.strikes === 1 ? '' : 's'}`} tone="due" /> : null}
                     {m.open_reports ? <Pill label={`${m.open_reports} open report${m.open_reports === 1 ? '' : 's'}`} tone="due" /> : null}
                   </View>
                 </Pressable>
@@ -224,7 +227,7 @@ export default function AdminPortal() {
           {tab === 'reports' ? (
             <>
               <Seg options={[['open', 'Open'], ['actioned', 'Acted on'], ['dismissed', 'Dismissed']]} value={reportStatus} onChange={setReportStatus} />
-              <Small style={{ marginTop: 8 }}>Notes that members reported. Three reports from different people hide a note automatically until you review it.</Small>
+              <Small style={{ marginTop: 8 }}>Notes that members reported. {threshold === 1 ? 'A single report hides a note right away' : `${threshold} reports from different people hide a note`} until you decide. Change this under Settings.</Small>
               {reports.length === 0 && !busy ? <Small style={{ marginTop: 14 }}>No {reportStatus === 'open' ? 'open ' : ''}reports.</Small> : null}
               {reports.map((r) => (
                 <Card key={r.note_id} testID={`report-${r.note_id}`}>
@@ -234,7 +237,7 @@ export default function AdminPortal() {
                   </Row>
                   <T style={{ fontFamily: F.quote, fontStyle: 'italic', fontSize: 18, lineHeight: 26, marginTop: 6 }}>{r.body}</T>
                   <Small style={{ marginTop: 6 }}>{[r.signer, r.region, `${r.days_sober} days sober`].filter(Boolean).join(' · ')}</Small>
-                  {r.author_email ? <Small>Written by {r.author_email}</Small> : null}
+                  {r.author_email ? <Small>Written by {r.author_email}{r.author_strikes ? ` · ${r.author_strikes} earlier violation${r.author_strikes === 1 ? '' : 's'}` : ''}</Small> : null}
                   <View style={{ marginTop: 8 }}>
                     {Object.entries(r.reasons).map(([k, n]) => <Small key={k} muted={false}>• {REASONS[k] || k}: {n}</Small>)}
                   </View>
@@ -247,7 +250,7 @@ export default function AdminPortal() {
                         onPress={() => act('resolve_reports', { note_id: r.note_id, resolution: 'dismissed', restore_note: r.note_status === 'hidden' }, 'Reports dismissed. The note stays.')} />
                       {role === 'admin' && r.author_id ? (
                         <Btn kind="ind" mini label="Act on the writer's account" style={{ marginTop: 8 }} testID="act-writer"
-                          onPress={() => openSheet(<MemberSheet m={{ id: r.author_id!, email: r.author_email, first_name: r.signer === 'Anonymous' ? '' : r.signer, region: r.region, joined: '', last_sign_in: null, role: 'member', suspended: false, suspend_reason: '', notes_sent: 0, open_reports: r.count }} act={act} fromReport={r.note_id} />)} />
+                          onPress={() => openSheet(<MemberSheet m={{ id: r.author_id!, email: r.author_email, first_name: r.signer === 'Anonymous' ? '' : r.signer, region: r.region, joined: '', last_sign_in: null, role: 'member', suspended: false, suspend_reason: '', notes_sent: 0, open_reports: r.count, strikes: r.author_strikes }} act={act} fromReport={r.note_id} />)} />
                       ) : null}
                     </View>
                   ) : null}
@@ -268,6 +271,23 @@ export default function AdminPortal() {
                 </View>
               ))}
             </>
+          ) : null}
+
+          {tab === 'settings' ? (
+            <Card>
+              <H3>Reports that hide a note</H3>
+              <Small>How many members have to report a Pass it on note before it's hidden from everyone and sent to you to decide. At 1, a single report hides it right away.</Small>
+              <Row style={{ marginTop: 10 }}>
+                <Text style={st.num}>{threshold}</Text>
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Btn kind="ghost" mini label="−" accessibilityLabel="Fewer reports" disabled={threshold <= 1} onPress={() => setThreshold(Math.max(1, threshold - 1))} />
+                  <Btn kind="ghost" mini label="+" accessibilityLabel="More reports" disabled={threshold >= 20} onPress={() => setThreshold(Math.min(20, threshold + 1))} />
+                </View>
+              </Row>
+              <Btn kind="pri" label="Save" onPress={() => act('set_setting', { key: 'report_hide_threshold', value: threshold }, 'Saved.')} />
+              <H3 style={{ marginTop: 18 }}>Violations</H3>
+              <Small>A first violation suspends the account for 24 hours. When they sign in again they see the message that broke the Community Standards and a warning that a second violation means deletion. You decide each case.</Small>
+            </Card>
           ) : null}
         </View>
       </ScrollView>
@@ -298,15 +318,21 @@ function MemberSheet({ m, act, fromReport }: { m: Member; act: (a: string, p: Re
       <SheetTitle kicker="Member" title={name} />
       <Small>{m.email}{m.joined ? ` · joined ${day(m.joined)}` : ''}</Small>
       {m.suspended ? <Small muted={false} style={{ color: C.coralInk, marginTop: 6 }}>Suspended{m.suspend_reason ? `: ${m.suspend_reason}` : ''}</Small> : null}
+      {m.strikes ? (
+        <Card style={{ backgroundColor: C.coralTint }}>
+          <B style={{ color: C.coralInk }}>{m.strikes} earlier violation{m.strikes === 1 ? '' : 's'}</B>
+          <Small muted={false}>Under the Community Standards, a second violation results in account deletion. You decide.</Small>
+        </Card>
+      ) : null}
       {mode === 'menu' ? (
         <>
           <Choice label="Role" options={[['member', 'Member'], ['moderator', 'Moderator (reviews notes)'], ['admin', 'Admin']]} value={role} onChange={setRole} />
           {role !== m.role ? <Btn kind="ind" label={`Make ${role}`} onPress={async () => { if (await act('set_role', { user_id: m.id, role }, `Role changed to ${role}.`)) closeSheet(); }} /> : null}
           {m.suspended
             ? <Btn kind="pri" label="Restore their access" onPress={async () => { if (await act('restore', { user_id: m.id }, `${name} can sign in again.`)) closeSheet(); }} />
-            : <Btn kind="ghost" label="Suspend their access" onPress={() => setMode('suspend')} testID="suspend" />}
-          <Btn kind="ghost" label="Delete their account" onPress={() => setMode('delete')} testID="delete" />
-          <Small style={{ marginTop: 12 }}>Suspending signs them out within the hour and blocks sign-in until you restore it. Their data is kept. Deleting removes the account and everything in it for good.</Small>
+            : <Btn kind={m.strikes ? 'ghost' : 'ind'} label="Suspend for 24 hours" onPress={() => setMode('suspend')} testID="suspend" />}
+          <Btn kind={m.strikes ? 'ind' : 'ghost'} label={m.strikes ? 'Delete their account (second violation)' : 'Delete their account'} onPress={() => setMode('delete')} testID="delete" />
+          <Small style={{ marginTop: 12 }}>Suspending blocks sign-in for 24 hours and counts as a violation. When they return, they see the message that broke the standards. Their data is kept. Deleting removes the account and everything in it for good.</Small>
         </>
       ) : null}
       {mode === 'suspend' ? (
@@ -315,7 +341,7 @@ function MemberSheet({ m, act, fromReport }: { m: Member; act: (a: string, p: Re
           <Check label="Also hide every Pass it on note they wrote" value={hideNotes} onChange={setHideNotes} />
           <Btn kind="ind" label="Suspend" testID="confirm-suspend" onPress={async () => {
             if (!reason.trim()) return;
-            if (await act('suspend', { user_id: m.id, reason, hide_notes: hideNotes }, `${name} is suspended.`)) { await closeReport(); closeSheet(); }
+            if (await act('suspend', { user_id: m.id, reason, hide_notes: hideNotes, note_id: fromReport }, `${name} is suspended for 24 hours.`)) { await closeReport(); closeSheet(); }
           }} disabled={!reason.trim()} />
           <Btn kind="ghost" label="Back" onPress={() => setMode('menu')} />
         </>
@@ -326,7 +352,7 @@ function MemberSheet({ m, act, fromReport }: { m: Member; act: (a: string, p: Re
           <Field label="Reason (kept in the audit log)" value={reason} onChangeText={setReason} maxLength={300} multiline />
           <Field label="Type DELETE to confirm" value={typed} onChangeText={setTyped} autoCapitalize="characters" maxLength={10} testID="typed" />
           <Btn kind="ind" label="Delete account" disabled={typed.trim().toUpperCase() !== 'DELETE' || !reason.trim()} testID="confirm-delete"
-            onPress={async () => { if (await act('delete_member', { user_id: m.id, reason }, `${name}'s account is deleted.`)) closeSheet(); }} />
+            onPress={async () => { if (await act('delete_member', { user_id: m.id, reason }, `${name}'s account is deleted.`)) { await closeReport(); closeSheet(); } }} />
           <Btn kind="ghost" label="Back" onPress={() => setMode('menu')} />
         </>
       ) : null}

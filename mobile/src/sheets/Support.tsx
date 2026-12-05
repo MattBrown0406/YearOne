@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Linking, Platform, View } from 'react-native';
 import { AudioNote } from '../components/Audio';
 import { Sheet, SheetTitle } from '../components/Overlays';
-import { B, Btn, Card, Check, Choice, Chips, Field, H3, Quote, Small, T } from '../components/ui';
+import { B, Btn, Card, Check, Choice, Chips, Field, H3, LinkBtn, Quote, Small, T } from '../components/ui';
 import { addDays, fmtLong, pl } from '../domain/dates';
 import * as D from '../domain/state';
 import { dial, text, useActions } from '../lib/actions';
 import { sendCommunityNote, type HardMessage } from '../lib/remote';
+import { standardsUrl } from '../lib/config';
 import { useLoaded } from '../lib/store';
 import { C } from '../lib/theme';
 import { LetterSheet } from './Letters';
@@ -266,7 +267,8 @@ export function WriteSheet({ mode: m0, back }: { mode: 'self' | 'person' | 'new'
           <Check label="Sign with my first name" sub="Otherwise it's signed Anonymous with your days sober." value={sign} onChange={setSign} />
           {sign && s.profile.region.trim() ? <Check label={`Include where I live (${D.regionLabel(s.profile.region)})`} value={withRegion} onChange={setWithRegion} /> : null}
           <Small>Signed: {D.signature(sign ? s.profile.name.trim() || 'Anonymous' : 'Anonymous', sign && withRegion ? s.profile.region : '', ds)}</Small>
-          <Small>Notes are read by a reviewer before anyone sees them.</Small>
+          <Small>Notes are read by a reviewer before anyone sees them, and must follow the Community Standards.</Small>
+          <LinkBtn label="Read the Community Standards" onPress={() => Linking.openURL(standardsUrl()).catch(() => {})} />
         </>
       ) : null}
       <Btn kind="pri" disabled={busy} label={mode === 'self' ? 'Save' : mode === 'person' ? 'Send as a text' : 'Send to someone new'} onPress={submit} testID="write-done" />

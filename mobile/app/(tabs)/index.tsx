@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
-import React from 'react';
+import { useFocusEffect } from 'expo-router';
+import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MedalIcon } from '../../src/components/Medal';
@@ -11,6 +12,7 @@ import { due, weekStart, weekStats } from '../../src/domain/plan';
 import * as D from '../../src/domain/state';
 import { useActions } from '../../src/lib/actions';
 import { useLoaded } from '../../src/lib/store';
+import { supabase } from '../../src/lib/supabase';
 import { C, F } from '../../src/lib/theme';
 import { LetterSheet } from '../../src/sheets/Letters';
 import { ProfileSheet } from '../../src/sheets/Settings';
@@ -53,6 +55,17 @@ export default function Today() {
   const who = D.sevenNext(s);
   const last = s.draws[0];
   const kept = !!s.kept[today];
+  // For admins and moderators: reported notes and notes waiting for review are escalated here.
+  const [waiting, setWaiting] = useState<{ reports_open: number; notes_pending: number } | null>(null);
+  useFocusEffect(useCallback(() => {
+    let live = true;
+    supabase.rpc('is_moderator').then(async ({ data }) => {
+      if (!data) return;
+      const r = await supabase.functions.invoke('admin', { body: { action: 'pending' } });
+      if (live && r.data) setWaiting(r.data as { reports_open: number; notes_pending: number });
+    }, () => {});
+    return () => { live = false; };
+  }, []));
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.paper }}>
       <Screen testID="today">
@@ -83,6 +96,16 @@ export default function Today() {
             {nxm && ds ? `\nNext milestone: day ${nxm}${nxm === s.beat ? ', farther than last time,' : ''} in ${pl(nxm - ds, 'day')}${nxl ? ` · ${nxl.self ? 'a letter from you' : `${nxl.f}'s letter`}` : ''}` : ''}
           </Text>
         </View>
+
+        {waiting && (waiting.reports_open || waiting.notes_pending) ? (
+          <Card style={{ borderWidth: 2, borderColor: C.coral }} testID="admin-waiting">
+            <H3>Waiting for you</H3>
+            <Small muted={false}>
+              {[waiting.reports_open ? `${pl(waiting.reports_open, 'reported note')} (hidden until you decide)` : '', waiting.notes_pending ? `${pl(waiting.notes_pending, 'note')} to review` : ''].filter(Boolean).join(' · ')}
+            </Small>
+            <Btn kind="ind" label="Open the admin portal" onPress={() => router.push('/admin')} />
+          </Card>
+        ) : null}
 
         {!d.in && !d.lapse && ds > 0 ? (
           <Card testID="checkin-card">

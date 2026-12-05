@@ -39,12 +39,13 @@ another member is screened by software and then by a person, and can be reported
   their account email.
 
 **3. Reports from people who received a note** (`community_note_reports`)
-- Every community postcard has "Report this note", with four reasons:
+- Every Pass it on note shown has "Report this note" (on postcards, in Ride it out and in Rewards), with four reasons:
   - It doesn't help anyone stay sober.
   - It is hurtful or encourages using.
   - It tries to make contact outside the app.
   - Something else.
-- Three reports from different people hide an approved note at once. It returns to the queue for a second look.
+- One report hides the note for everyone at once and sends it to the admins (the number is a setting).
+  A first violation suspends the writer for 24 hours, and a second results in deletion. See `docs/admin.md`.
 
 **4. Blocking** (`block_note_writer(note_id)`): when reporting, a person can also stop seeing notes from that
 writer. The writer stays anonymous. The block is stored on the server and the feed leaves their notes out.

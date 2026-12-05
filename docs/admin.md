@@ -18,16 +18,35 @@ delete your own account. Another admin has to.
   and family invites and messages. Counts only.
 - **Members:** search by email or first name. Members with open reports come first. Tap someone to:
   - **change their role**
-  - **suspend** them: they're blocked from signing in, their data is kept, and their Pass it on notes are hidden by default
+  - **suspend** them for 24 hours: this counts as a violation (see below)
   - **restore** them
   - **delete** them: everything goes, permanently, and you type DELETE to confirm
 
   Every action asks for a reason, which goes in the audit log.
 - **Pass it on:** notes waiting for review, flagged ones first, with the automatic flags shown. **Approve** or
   **Hide**. You can't review your own note. Guidelines are in `docs/moderation.md`.
-- **Reports:** reported notes, grouped, with the reasons and counts. **Hide the note**, **Keep the note** (this also
-  restores a note hidden by three reports), or **Act on the writer's account** to suspend or delete it.
+- **Reports:** reported notes, grouped, with the reasons and counts. **Hide the note**, **Keep the note** (this puts
+  it back where members can see it), or **Act on the writer's account** to suspend or delete it.
+  It also shows how many earlier violations the writer has.
 - **Audit log:** every admin and moderator action, with who did it and when.
+- **Settings:** how many reports hide a note. It starts at 1, so a single report hides the note for everyone and
+  sends it to you.
+
+## Reports and violations
+1. **A report hides the note at once.** By default one report is enough; raise the number under Settings as the
+   app grows. The note stays hidden until you decide.
+2. **You're notified in the app.** Admins and moderators see "Waiting for you" on Today when a reported note or a
+   note to review is waiting.
+3. **First violation:** suspend the writer from the report, which blocks sign-in for **24 hours**.
+   - Signing in during that time shows: "This account is suspended for violation of community guidelines.
+     Please log in again tomorrow to reinstate your account. A second violation will result in account deletion."
+   - On their first sign-in afterwards, they see the message you judged a violation, and a warning that a second
+     violation means deletion. They tap "I understand", and it doesn't appear again.
+4. **Second violation:** the portal marks the member's earlier violations and suggests deletion. You decide.
+5. **Restore** ends a suspension early if you change your mind. The violation stays on record.
+
+Members accept the Community Standards (https://www.yearoneapp.com/community-standards/) when they create an
+account. The time they accepted is stored with their account.
 
 ## What admins can't see
 The portal shows account details only: email, first name, state, join date, last sign-in, and how many notes

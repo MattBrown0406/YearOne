@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { G, Rect, Path, Circle } from 'react-native-svg';
 import { B, Bar, Btn, Card, Check, Chips, Choice, Field, H1, H2, H3, Pill, Quote, Row, Screen, Seg, Small } from '../../src/components/ui';
@@ -10,6 +10,7 @@ import { LIB, MATTERS, odds, PATHS } from '../../src/domain/postcards';
 import * as D from '../../src/domain/state';
 import { useActions } from '../../src/lib/actions';
 import { sendCommunityNote } from '../../src/lib/remote';
+import { standardsUrl } from '../../src/lib/config';
 import { useLoaded } from '../../src/lib/store';
 import { C, F, TIER } from '../../src/lib/theme';
 import { LetterSheet } from '../../src/sheets/Letters';
@@ -231,6 +232,7 @@ function Forward() {
           {hasReg && sign ? <Check label={`Include where I live (${D.regionLabel(s.profile.region)})`} value={reg} onChange={setReg} /> : null}
           <Small>Signed: {D.signature(name, sign && reg ? s.profile.region : '', ds)}</Small>
           <Chips items={FW_CHIPS} onPick={setX} />
+          <Small style={{ marginTop: 8 }}>A reviewer reads every note first. Notes must follow the <Text style={{ color: C.coralInk, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(standardsUrl()).catch(() => {})}>Community Standards</Text>.</Small>
           <Btn kind="pri" disabled={busy} label="Send to someone new" testID="fw-send" onPress={async () => {
             if (!x.trim()) { toast('Write one line first.'); return; }
             setBusy(true);

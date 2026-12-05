@@ -1,8 +1,10 @@
 import { Tabs } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useApp } from '../../src/lib/store';
+import { supabase } from '../../src/lib/supabase';
+import { StrikeSheet, type Strike } from '../../src/sheets/Strike';
 import { C, F } from '../../src/lib/theme';
 
 const ICONS: Record<string, (c: string) => React.ReactNode> = {
@@ -41,7 +43,21 @@ const ICONS: Record<string, (c: string) => React.ReactNode> = {
 };
 
 export default function TabsLayout() {
-  const { state } = useApp();
+  const { state, session, openSheet } = useApp();
+  // After a suspension ends, show the message that broke the Community Standards, once.
+  const checked = useRef('');
+  useEffect(() => {
+    const uid = session?.user.id;
+    if (!state || !uid || checked.current === uid) return;
+    checked.current = uid;
+    supabase
+      .from('member_strikes')
+      .select('id, note_body, created_at')
+      .is('acknowledged_at', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .then(({ data }) => { if (data && data[0]) openSheet(<StrikeSheet strike={data[0] as Strike} />); });
+  }, [state, session, openSheet]);
   return (
     <Tabs
       // The tabs stay mounted (so a link straight to /plan opens Plan); each screen waits for the account to load.

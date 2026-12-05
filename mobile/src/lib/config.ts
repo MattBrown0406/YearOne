@@ -5,7 +5,13 @@ export const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://akr
 export const SUPABASE_KEY = process.env.EXPO_PUBLIC_SUPABASE_KEY || 'sb_publishable_tC3ieylX4eQfuGsdBRjcFw_rom-iz_v';
 
 /** The public site. The contributor recorder page (recorder/index.html) is served at /r/. */
-export const SITE_URL = 'https://yearoneapp.com';
+export const SITE_URL = 'https://www.yearoneapp.com';
+
+/** The Community Standards page (on the web build, this site's own copy). */
+export function standardsUrl(): string {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && /^https?:/.test(window.location.origin)) return `${window.location.origin}/community-standards/`;
+  return `${SITE_URL}/community-standards/`;
+}
 
 /**
  * Where invite links point. On the web build it is this site's own /r/ page (so previews and staging work);

@@ -1,6 +1,7 @@
 // admin: the admin portal's server side. Every call is checked against the caller's role first.
 //   POST { action, ...params } with the caller's session (Authorization: Bearer <access token>)
-// Moderators (and admins) can review Pass it on notes and reports. Only admins can see and manage members,
+// Moderators (and admins) can review Pass it on notes and reports. A suspension lasts 24 hours and records a
+// strike; the member sees the message that broke the standards when they return. Only admins can see and manage members,
 // change roles, and read the audit log. Every change is written to admin_audit.
 // Member views show account details only (email, name, region, activity), never recovery data.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -18,7 +19,7 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 });
 
 type Role = "admin" | "moderator" | "member";
-const FOREVER = "876000h"; // 100 years: a suspension lasts until an admin restores it
+const SUSPENSION = "24h"; // Community Standards: a first violation suspends for 24 hours; a second means deletion
 
 async function roleOf(uid: string): Promise<Role> {
   const [a, m] = await Promise.all([
@@ -88,14 +89,17 @@ Deno.serve(async (req) => {
         needAdmin();
         const users = await allUsers();
         const ids = users.map((u) => u.id);
-        const [profiles, admins, mods, status, notes, reported] = await Promise.all([
+        const [profiles, admins, mods, status, notes, reported, strikes] = await Promise.all([
           db.from("profiles").select("id, first_name, region").in("id", ids),
           db.from("admins").select("user_id"),
           db.from("moderators").select("user_id"),
           db.from("member_status").select("user_id, suspended, reason"),
           db.from("community_notes").select("author_id"),
           db.from("community_note_reports").select("note_id, community_notes!inner(author_id)").eq("status", "open"),
+          db.from("member_strikes").select("user_id"),
         ]);
+        const strikeCount = new Map<string, number>();
+        (strikes.data ?? []).forEach((x) => strikeCount.set(x.user_id, (strikeCount.get(x.user_id) ?? 0) + 1));
         const pf = new Map((profiles.data ?? []).map((x) => [x.id, x]));
         const A = new Set((admins.data ?? []).map((x) => x.user_id));
         const M = new Set((mods.data ?? []).map((x) => x.user_id));
@@ -121,6 +125,7 @@ Deno.serve(async (req) => {
             suspend_reason: S.get(u.id)?.reason ?? "",
             notes_sent: noteCount.get(u.id) ?? 0,
             open_reports: repCount.get(u.id) ?? 0,
+            strikes: strikeCount.get(u.id) ?? 0,
           }))
           .filter((m) => !q || m.email.toLowerCase().includes(q) || m.first_name.toLowerCase().includes(q))
           .sort((a, b) => b.open_reports - a.open_reports || b.joined.localeCompare(a.joined));
@@ -135,8 +140,17 @@ Deno.serve(async (req) => {
         if (target === uid) throw new HttpError(400, "You can't suspend your own account.");
         if (action === "suspend" && (await roleOf(target)) === "admin") throw new HttpError(400, "Remove their admin role first.");
         const reason = String(p.reason ?? "").slice(0, 300);
-        const { error } = await db.auth.admin.updateUserById(target, { ban_duration: action === "suspend" ? FOREVER : "none" });
+        const { error } = await db.auth.admin.updateUserById(target, { ban_duration: action === "suspend" ? SUSPENSION : "none" });
         if (error) throw error;
+        // A suspension is a strike: keep a copy of the message that broke the standards, to show them on return.
+        let strikes = 0;
+        if (action === "suspend") {
+          const noteId = p.note_id ? String(p.note_id) : null;
+          const { data: n } = noteId ? await db.from("community_notes").select("body").eq("id", noteId).maybeSingle() : { data: null };
+          await db.from("member_strikes").insert({ user_id: target, note_id: noteId, note_body: n?.body ?? "", reason, created_by: uid });
+          const { count } = await db.from("member_strikes").select("id", { count: "exact", head: true }).eq("user_id", target);
+          strikes = count ?? 1;
+        }
         await db.from("member_status").upsert({ user_id: target, suspended: action === "suspend", reason: action === "suspend" ? reason : "", updated_by: uid, updated_at: new Date().toISOString() });
         // A suspended member's Pass it on notes stop reaching anyone.
         let hidden = 0;
@@ -144,8 +158,8 @@ Deno.serve(async (req) => {
           const { data } = await db.from("community_notes").update({ status: "hidden", review_note: "Author suspended", reviewed_by: uid, reviewed_at: new Date().toISOString() }).eq("author_id", target).neq("status", "hidden").select("id");
           hidden = data?.length ?? 0;
         }
-        await audit(action, { user: target, email: await emailOf(target), detail: { reason, notes_hidden: hidden } });
-        return json({ ok: true, notes_hidden: hidden });
+        await audit(action, { user: target, email: await emailOf(target), note: p.note_id ? String(p.note_id) : undefined, detail: { reason, notes_hidden: hidden, strikes } });
+        return json({ ok: true, notes_hidden: hidden, strikes });
       }
 
       case "delete_member": {
@@ -229,7 +243,9 @@ Deno.serve(async (req) => {
         });
         const list = [...groups.values()].sort((a, b) => b.count - a.count || b.last.localeCompare(a.last));
         const emails = isAdmin ? await Promise.all(list.map((g) => emailOf(g.author_id))) : [];
-        return json({ reports: list.map((g, i) => ({ ...g, author_id: isAdmin ? g.author_id : null, author_email: isAdmin ? emails[i] : "" })) });
+        const { data: sk } = await db.from("member_strikes").select("user_id").in("user_id", list.map((g) => g.author_id));
+        const strikesOf = (id: string) => (sk ?? []).filter((x) => x.user_id === id).length;
+        return json({ reports: list.map((g, i) => ({ ...g, author_id: isAdmin ? g.author_id : null, author_email: isAdmin ? emails[i] : "", author_strikes: isAdmin ? strikesOf(g.author_id) : 0 })) });
       }
 
       case "resolve_reports": {
@@ -243,6 +259,32 @@ Deno.serve(async (req) => {
         const { error } = await db.from("community_note_reports").update({ status: to, resolved_by: uid, resolved_at: new Date().toISOString() }).eq("note_id", noteId).eq("status", "open");
         if (error) throw error;
         await audit(`reports_${to}`, { note: noteId, detail: { hide_note: !!p.hide_note, restore_note: !!p.restore_note } });
+        return json({ ok: true });
+      }
+
+      case "pending": {
+        // A light check for the "waiting for you" notice in the app.
+        const [n, r] = await Promise.all([
+          db.from("community_notes").select("id", { count: "exact", head: true }).eq("status", "pending"),
+          db.from("community_note_reports").select("note_id").eq("status", "open"),
+        ]);
+        return json({ notes_pending: n.count ?? 0, reports_open: new Set((r.data ?? []).map((x) => x.note_id)).size });
+      }
+
+      case "settings": {
+        const { data } = await db.from("app_settings").select("key, value");
+        const v = Object.fromEntries((data ?? []).map((x) => [x.key, x.value]));
+        return json({ settings: { report_hide_threshold: Number(v.report_hide_threshold ?? 1) } });
+      }
+
+      case "set_setting": {
+        needAdmin();
+        if (p.key !== "report_hide_threshold") throw new HttpError(400, "Unknown setting.");
+        const n = Math.round(Number(p.value));
+        if (!Number.isFinite(n) || n < 1 || n > 20) throw new HttpError(400, "Choose a number from 1 to 20.");
+        const { error } = await db.from("app_settings").upsert({ key: p.key, value: n, updated_by: uid, updated_at: new Date().toISOString() });
+        if (error) throw error;
+        await audit("set_setting", { detail: { key: p.key, value: n } });
         return json({ ok: true });
       }
 
