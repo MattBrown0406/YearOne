@@ -46,6 +46,10 @@ another member is screened by software and then by a person, and can be reported
   - Something else.
 - One report hides the note for everyone at once and sends it to the admins (the number is a setting).
   A first violation suspends the writer for 24 hours, and a second results in deletion. See `docs/admin.md`.
+- Limits that stop one account from hiding everyone's notes: a member can report at most 10 notes a day, can't
+  report their own note or one still waiting for review, and can't report while suspended. Who reported a note
+  is never shown, not even to moderators. A suspended member also can't send notes during the hour their old
+  sign-in still works.
 
 **4. Blocking** (`block_note_writer(note_id)`): when reporting, a person can also stop seeing notes from that
 writer. The writer stays anonymous. The block is stored on the server and the feed leaves their notes out.

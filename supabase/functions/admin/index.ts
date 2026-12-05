@@ -20,11 +20,42 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 
 type Role = "admin" | "moderator" | "member";
 const SUSPENSION = "24h"; // Community Standards: a first violation suspends for 24 hours; a second means deletion
+const PAGE = 1000; // PostgREST returns at most 1,000 rows per request
+
+class HttpError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function uuidParam(v: unknown, message: string): string {
+  const s = String(v ?? "");
+  if (!UUID.test(s)) throw new HttpError(400, message);
+  return s;
+}
+
+/** Awaits a Supabase call and throws its error, so a failed write is never reported as done. */
+async function must<T extends { error: unknown }>(q: PromiseLike<T>): Promise<T> {
+  const r = await q;
+  if (r.error) throw r.error;
+  return r;
+}
+
+/** Every row of a select, a page at a time. */
+// deno-lint-ignore no-explicit-any
+async function selectAll<T>(make: () => any): Promise<T[]> {
+  const out: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await make().range(from, from + PAGE - 1);
+    if (error) throw error;
+    out.push(...((data ?? []) as T[]));
+    if (!data || data.length < PAGE) return out;
+  }
+}
 
 async function roleOf(uid: string): Promise<Role> {
   const [a, m] = await Promise.all([
-    db.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
-    db.from("moderators").select("user_id").eq("user_id", uid).maybeSingle(),
+    must(db.from("admins").select("user_id").eq("user_id", uid).maybeSingle()),
+    must(db.from("moderators").select("user_id").eq("user_id", uid).maybeSingle()),
   ]);
   return a.data ? "admin" : m.data ? "moderator" : "member";
 }
@@ -40,10 +71,30 @@ async function allUsers() {
   return out;
 }
 
-async function emailOf(uid: string) {
-  const { data } = await db.auth.admin.getUserById(uid);
-  return data?.user?.email ?? "";
+/** The sign-in account, or null if it doesn't exist. */
+async function userOf(uid: string) {
+  const { data, error } = await db.auth.admin.getUserById(uid);
+  if (error || !data?.user) return null;
+  return data.user as typeof data.user & { banned_until?: string | null };
 }
+
+async function emailOf(uid: string) {
+  return (await userOf(uid))?.email ?? "";
+}
+
+/** Emails for many accounts, a few requests at a time (the auth server has a small connection pool). */
+async function emailsOf(ids: string[]) {
+  const unique = [...new Set(ids)];
+  const out = new Map<string, string>();
+  for (let i = 0; i < unique.length; i += 10) {
+    const batch = unique.slice(i, i + 10);
+    const emails = await Promise.all(batch.map(emailOf));
+    batch.forEach((id, j) => out.set(id, emails[j]));
+  }
+  return out;
+}
+
+const isBanned = (u: { banned_until?: string | null } | null) => !!(u?.banned_until && Date.parse(u.banned_until) > Date.now());
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -52,29 +103,38 @@ Deno.serve(async (req) => {
     const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
     const { data: me, error: meErr } = await db.auth.getUser(jwt);
     if (meErr || !me?.user) return json({ error: "Sign in again." }, 401);
+    if (isBanned(me.user as { banned_until?: string | null })) return json({ error: "This account is suspended." }, 403);
     const uid = me.user.id;
     const myEmail = me.user.email ?? "";
     const role = await roleOf(uid);
-    const p = await req.json().catch(() => ({}));
+    const raw = await req.json().catch(() => null);
+    // deno-lint-ignore no-explicit-any
+    const p: Record<string, any> = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     const action = String(p.action ?? "");
 
     if (action === "whoami") return json({ role, email: myEmail });
     if (role === "member") return json({ error: "You don't have access to the admin portal." }, 403);
     const isAdmin = role === "admin";
     const needAdmin = () => { if (!isAdmin) throw new HttpError(403, "Only admins can do that."); };
-    const audit = (a: string, x: { user?: string; email?: string; note?: string; detail?: Record<string, unknown> }) =>
-      db.from("admin_audit").insert({ actor_id: uid, actor_email: myEmail, action: a, target_user: x.user ?? null, target_email: x.email ?? "", target_note: x.note ?? null, detail: x.detail ?? {} });
+    // Every change is logged. If the log can't be written, say so instead of reporting success.
+    const audit = async (a: string, x: { user?: string; email?: string; note?: string; detail?: Record<string, unknown> }) => {
+      const { error } = await db.from("admin_audit").insert({ actor_id: uid, actor_email: myEmail, action: a, target_user: x.user ?? null, target_email: x.email ?? "", target_note: x.note ?? null, detail: x.detail ?? {} });
+      if (error) {
+        console.error("admin audit write failed", a, error.message);
+        throw new HttpError(500, "That was done, but it couldn't be written to the audit log. Tell the team.");
+      }
+    };
 
     switch (action) {
       case "overview": {
         const counts: Record<string, number> = {};
-        const q = async (k: string, f: () => PromiseLike<{ count: number | null }>) => { counts[k] = (await f()).count ?? 0; };
+        const q = async (k: string, f: () => PromiseLike<{ count: number | null; error: unknown }>) => { counts[k] = (await must(f())).count ?? 0; };
         const users = await allUsers();
         const since = Date.now() - 7 * 864e5;
         counts.members = users.length;
         counts.new_7d = users.filter((u) => Date.parse(u.created_at) > since).length;
         counts.active_7d = users.filter((u) => u.last_sign_in_at && Date.parse(u.last_sign_in_at) > since).length;
-        counts.suspended = users.filter((u) => u.banned_until && Date.parse(u.banned_until) > Date.now()).length;
+        counts.suspended = users.filter((u) => isBanned(u)).length;
         await Promise.all([
           q("notes_pending", () => db.from("community_notes").select("id", { count: "exact", head: true }).eq("status", "pending")),
           q("notes_approved", () => db.from("community_notes").select("id", { count: "exact", head: true }).eq("status", "approved")),
@@ -88,153 +148,201 @@ Deno.serve(async (req) => {
       case "members": {
         needAdmin();
         const users = await allUsers();
-        const ids = users.map((u) => u.id);
+        // Whole tables, paged: an `.in(id, [...every member])` filter outgrows the URL limit, and a single select
+        // stops at 1,000 rows.
         const [profiles, admins, mods, status, notes, reported, strikes] = await Promise.all([
-          db.from("profiles").select("id, first_name, region").in("id", ids),
-          db.from("admins").select("user_id"),
-          db.from("moderators").select("user_id"),
-          db.from("member_status").select("user_id, suspended, reason"),
-          db.from("community_notes").select("author_id"),
-          db.from("community_note_reports").select("note_id, community_notes!inner(author_id)").eq("status", "open"),
-          db.from("member_strikes").select("user_id"),
+          selectAll<{ id: string; first_name: string; region: string }>(() => db.from("profiles").select("id, first_name, region").order("id")),
+          selectAll<{ user_id: string }>(() => db.from("admins").select("user_id").order("user_id")),
+          selectAll<{ user_id: string }>(() => db.from("moderators").select("user_id").order("user_id")),
+          selectAll<{ user_id: string; suspended: boolean; reason: string }>(() => db.from("member_status").select("user_id, suspended, reason").order("user_id")),
+          selectAll<{ author_id: string }>(() => db.from("community_notes").select("author_id").order("id")),
+          selectAll<{ community_notes: { author_id: string } }>(() => db.from("community_note_reports").select("note_id, community_notes!inner(author_id)").eq("status", "open").order("id")),
+          selectAll<{ user_id: string }>(() => db.from("member_strikes").select("user_id").order("id")),
         ]);
         const strikeCount = new Map<string, number>();
-        (strikes.data ?? []).forEach((x) => strikeCount.set(x.user_id, (strikeCount.get(x.user_id) ?? 0) + 1));
-        const pf = new Map((profiles.data ?? []).map((x) => [x.id, x]));
-        const A = new Set((admins.data ?? []).map((x) => x.user_id));
-        const M = new Set((mods.data ?? []).map((x) => x.user_id));
-        const S = new Map((status.data ?? []).map((x) => [x.user_id, x]));
+        strikes.forEach((x) => strikeCount.set(x.user_id, (strikeCount.get(x.user_id) ?? 0) + 1));
+        const pf = new Map(profiles.map((x) => [x.id, x]));
+        const A = new Set(admins.map((x) => x.user_id));
+        const M = new Set(mods.map((x) => x.user_id));
+        const S = new Map(status.map((x) => [x.user_id, x]));
         const noteCount = new Map<string, number>();
-        (notes.data ?? []).forEach((n) => noteCount.set(n.author_id, (noteCount.get(n.author_id) ?? 0) + 1));
+        notes.forEach((n) => noteCount.set(n.author_id, (noteCount.get(n.author_id) ?? 0) + 1));
         const repCount = new Map<string, number>();
-        (reported.data ?? []).forEach((r) => {
-          const a = (r as unknown as { community_notes: { author_id: string } }).community_notes.author_id;
+        reported.forEach((r) => {
+          const a = r.community_notes.author_id;
           repCount.set(a, (repCount.get(a) ?? 0) + 1);
         });
         const q = String(p.q ?? "").trim().toLowerCase();
         const members = users
-          .map((u) => ({
-            id: u.id,
-            email: u.email ?? "",
-            first_name: pf.get(u.id)?.first_name ?? "",
-            region: pf.get(u.id)?.region ?? "",
-            joined: u.created_at,
-            last_sign_in: u.last_sign_in_at ?? null,
-            role: (A.has(u.id) ? "admin" : M.has(u.id) ? "moderator" : "member") as Role,
-            suspended: !!(u.banned_until && Date.parse(u.banned_until) > Date.now()),
-            suspend_reason: S.get(u.id)?.reason ?? "",
-            notes_sent: noteCount.get(u.id) ?? 0,
-            open_reports: repCount.get(u.id) ?? 0,
-            strikes: strikeCount.get(u.id) ?? 0,
-          }))
+          .map((u) => {
+            const suspended = isBanned(u);
+            return {
+              id: u.id,
+              email: u.email ?? "",
+              first_name: pf.get(u.id)?.first_name ?? "",
+              region: pf.get(u.id)?.region ?? "",
+              joined: u.created_at,
+              last_sign_in: u.last_sign_in_at ?? null,
+              role: (A.has(u.id) ? "admin" : M.has(u.id) ? "moderator" : "member") as Role,
+              suspended,
+              suspend_reason: suspended ? S.get(u.id)?.reason ?? "" : "",
+              notes_sent: noteCount.get(u.id) ?? 0,
+              open_reports: repCount.get(u.id) ?? 0,
+              strikes: strikeCount.get(u.id) ?? 0,
+            };
+          })
           .filter((m) => !q || m.email.toLowerCase().includes(q) || m.first_name.toLowerCase().includes(q))
           .sort((a, b) => b.open_reports - a.open_reports || b.joined.localeCompare(a.joined));
         return json({ members });
       }
 
-      case "suspend":
-      case "restore": {
+      case "suspend": {
         needAdmin();
-        const target = String(p.user_id ?? "");
-        if (!target) throw new HttpError(400, "Choose a member.");
+        const target = uuidParam(p.user_id, "Choose a member.");
         if (target === uid) throw new HttpError(400, "You can't suspend your own account.");
-        if (action === "suspend" && (await roleOf(target)) === "admin") throw new HttpError(400, "Remove their admin role first.");
+        if ((await roleOf(target)) === "admin") throw new HttpError(400, "Remove their admin role first.");
+        const user = await userOf(target);
+        if (!user) throw new HttpError(404, "That member no longer exists.");
+        // A second suspension while one is running would record a second violation for the same episode
+        // (a double tap, or suspending again from a second report).
+        if (isBanned(user)) throw new HttpError(409, "This member is already suspended.");
         const reason = String(p.reason ?? "").slice(0, 300);
-        const { error } = await db.auth.admin.updateUserById(target, { ban_duration: action === "suspend" ? SUSPENSION : "none" });
-        if (error) throw error;
-        // A suspension is a strike: keep a copy of the message that broke the standards, to show them on return.
-        let strikes = 0;
-        if (action === "suspend") {
-          const noteId = p.note_id ? String(p.note_id) : null;
-          const { data: n } = noteId ? await db.from("community_notes").select("body").eq("id", noteId).maybeSingle() : { data: null };
-          await db.from("member_strikes").insert({ user_id: target, note_id: noteId, note_body: n?.body ?? "", reason, created_by: uid });
-          const { count } = await db.from("member_strikes").select("id", { count: "exact", head: true }).eq("user_id", target);
-          strikes = count ?? 1;
+
+        // The strike keeps a copy of the message that broke the standards, to show them on return. It must be
+        // their own note: anything else would show them another member's words.
+        const noteId = p.note_id ? uuidParam(p.note_id, "That note wasn't found.") : null;
+        let noteBody = "";
+        if (noteId) {
+          const { data: n } = await must(db.from("community_notes").select("author_id, body").eq("id", noteId).maybeSingle());
+          if (!n) throw new HttpError(404, "That note wasn't found.");
+          if (n.author_id !== target) throw new HttpError(400, "That note was written by someone else.");
+          noteBody = n.body;
         }
-        await db.from("member_status").upsert({ user_id: target, suspended: action === "suspend", reason: action === "suspend" ? reason : "", updated_by: uid, updated_at: new Date().toISOString() });
+        const { data: strike, error: strikeErr } = await db.from("member_strikes")
+          .insert({ user_id: target, note_id: noteId, note_body: noteBody, reason, created_by: uid }).select("id").single();
+        if (strikeErr) {
+          if (strikeErr.code === "23505") throw new HttpError(409, "This note has already been counted as a violation.");
+          throw strikeErr;
+        }
+        const { error: banErr } = await db.auth.admin.updateUserById(target, { ban_duration: SUSPENSION });
+        if (banErr) {
+          await db.from("member_strikes").delete().eq("id", strike.id);
+          throw banErr;
+        }
+        const { count } = await must(db.from("member_strikes").select("id", { count: "exact", head: true }).eq("user_id", target));
+        const strikes = count ?? 1;
+        await must(db.from("member_status").upsert({ user_id: target, suspended: true, reason, updated_by: uid, updated_at: new Date().toISOString() }));
         // A suspended member's Pass it on notes stop reaching anyone.
         let hidden = 0;
-        if (action === "suspend" && p.hide_notes !== false) {
-          const { data } = await db.from("community_notes").update({ status: "hidden", review_note: "Author suspended", reviewed_by: uid, reviewed_at: new Date().toISOString() }).eq("author_id", target).neq("status", "hidden").select("id");
+        if (p.hide_notes !== false) {
+          const { data } = await must(db.from("community_notes").update({ status: "hidden", review_note: "Author suspended", reviewed_by: uid, reviewed_at: new Date().toISOString() }).eq("author_id", target).neq("status", "hidden").select("id"));
           hidden = data?.length ?? 0;
         }
-        await audit(action, { user: target, email: await emailOf(target), note: p.note_id ? String(p.note_id) : undefined, detail: { reason, notes_hidden: hidden, strikes } });
+        await audit("suspend", { user: target, email: user.email ?? "", note: noteId ?? undefined, detail: { reason, notes_hidden: hidden, strikes } });
         return json({ ok: true, notes_hidden: hidden, strikes });
+      }
+
+      case "restore": {
+        needAdmin();
+        const target = uuidParam(p.user_id, "Choose a member.");
+        if (target === uid) throw new HttpError(400, "You can't restore your own account.");
+        const user = await userOf(target);
+        if (!user) throw new HttpError(404, "That member no longer exists.");
+        const reason = String(p.reason ?? "").slice(0, 300);
+        const { error } = await db.auth.admin.updateUserById(target, { ban_duration: "none" });
+        if (error) throw error;
+        await must(db.from("member_status").upsert({ user_id: target, suspended: false, reason: "", updated_by: uid, updated_at: new Date().toISOString() }));
+        await audit("restore", { user: target, email: user.email ?? "", detail: { reason } });
+        return json({ ok: true, notes_hidden: 0, strikes: 0 });
       }
 
       case "delete_member": {
         needAdmin();
-        const target = String(p.user_id ?? "");
-        if (!target) throw new HttpError(400, "Choose a member.");
+        const target = uuidParam(p.user_id, "Choose a member.");
         if (target === uid) throw new HttpError(400, "You can't delete your own account here.");
         if ((await roleOf(target)) === "admin") throw new HttpError(400, "Remove their admin role first.");
-        const email = await emailOf(target);
+        const user = await userOf(target);
+        if (!user) throw new HttpError(404, "That member no longer exists.");
+        // Voice notes first: if they can't be removed, stop, so no one's family recordings outlive the account.
         for (let i = 0; i < 50; i++) {
-          const { data: files } = await db.storage.from("postcard-audio").list(target, { limit: 100 });
+          const { data: files, error } = await db.storage.from("postcard-audio").list(target, { limit: 100 });
+          if (error) throw error;
           if (!files?.length) break;
-          await db.storage.from("postcard-audio").remove(files.map((f) => `${target}/${f.name}`));
+          const { error: re } = await db.storage.from("postcard-audio").remove(files.map((f) => `${target}/${f.name}`));
+          if (re) throw re;
         }
         const { error } = await db.auth.admin.deleteUser(target);
         if (error) throw error;
-        await audit("delete_member", { user: target, email, detail: { reason: String(p.reason ?? "").slice(0, 300) } });
+        await audit("delete_member", { user: target, email: user.email ?? "", detail: { reason: String(p.reason ?? "").slice(0, 300) } });
         return json({ ok: true });
       }
 
       case "set_role": {
         needAdmin();
-        const target = String(p.user_id ?? "");
+        const target = uuidParam(p.user_id, "Choose a member.");
         const to = String(p.role ?? "") as Role;
         if (!["admin", "moderator", "member"].includes(to)) throw new HttpError(400, "Unknown role.");
-        if (target === uid && to !== "admin") throw new HttpError(400, "You can't remove your own admin role.");
-        await db.from("admins").delete().eq("user_id", target);
-        await db.from("moderators").delete().eq("user_id", target);
-        if (to === "admin") await db.from("admins").insert({ user_id: target });
-        if (to === "moderator") await db.from("moderators").insert({ user_id: target });
-        await audit("set_role", { user: target, email: await emailOf(target), detail: { role: to } });
+        if (target === uid) {
+          if (to !== "admin") throw new HttpError(400, "You can't remove your own admin role.");
+          return json({ ok: true }); // already an admin
+        }
+        const user = await userOf(target);
+        if (!user) throw new HttpError(404, "That member no longer exists.");
+        const from = await roleOf(target);
+        if (from !== to) {
+          if (to === "admin") await must(db.from("admins").upsert({ user_id: target }));
+          if (to === "moderator") await must(db.from("moderators").upsert({ user_id: target }));
+          if (to !== "admin") await must(db.from("admins").delete().eq("user_id", target));
+          if (to !== "moderator") await must(db.from("moderators").delete().eq("user_id", target));
+          // Two admins demoting each other at the same moment could leave nobody; put this one back if so.
+          const { count } = await must(db.from("admins").select("user_id", { count: "exact", head: true }));
+          if (!count) {
+            await db.from("admins").insert({ user_id: target });
+            throw new HttpError(409, "There has to be at least one admin.");
+          }
+        }
+        await audit("set_role", { user: target, email: user.email ?? "", detail: { role: to, from } });
         return json({ ok: true });
       }
 
       case "notes": {
         const st = ["pending", "approved", "hidden"].includes(p.status) ? p.status : "pending";
-        const { data, error } = await db
+        const { data } = await must(db
           .from("community_notes")
           .select("id, author_id, body, signer, region, days_sober, status, screen_flags, review_note, created_at, reviewed_at")
           .eq("status", st)
           .order("created_at", { ascending: st === "pending" })
-          .limit(200);
-        if (error) throw error;
+          .limit(200));
         const rows = data ?? [];
-        const emails = isAdmin ? await Promise.all(rows.map((r) => emailOf(r.author_id))) : [];
+        const emails = isAdmin ? await emailsOf(rows.map((r) => r.author_id)) : new Map<string, string>();
         return json({
-          notes: rows.map((r, i) => ({ ...r, author_id: isAdmin ? r.author_id : null, author_email: isAdmin ? emails[i] : "", own: r.author_id === uid })),
+          notes: rows.map((r) => ({ ...r, author_id: isAdmin ? r.author_id : null, author_email: isAdmin ? emails.get(r.author_id) ?? "" : "", own: r.author_id === uid })),
         });
       }
 
       case "moderate_note": {
-        const id = String(p.id ?? "");
+        const id = uuidParam(p.id, "Note not found.");
         const to = String(p.status ?? "");
         if (!["approved", "hidden"].includes(to)) throw new HttpError(400, "Approve or hide.");
-        const { data: n } = await db.from("community_notes").select("author_id").eq("id", id).maybeSingle();
+        const { data: n } = await must(db.from("community_notes").select("author_id").eq("id", id).maybeSingle());
         if (!n) throw new HttpError(404, "Note not found.");
         if (n.author_id === uid) throw new HttpError(400, "Someone else has to review your own note.");
-        const { error } = await db.from("community_notes").update({ status: to, reviewed_by: uid, reviewed_at: new Date().toISOString(), review_note: String(p.note ?? "").slice(0, 200) }).eq("id", id);
-        if (error) throw error;
-        await audit(to === "approved" ? "approve_note" : "hide_note", { note: id, detail: { note: p.note ?? "" } });
+        await must(db.from("community_notes").update({ status: to, reviewed_by: uid, reviewed_at: new Date().toISOString(), review_note: String(p.note ?? "").slice(0, 200) }).eq("id", id));
+        await audit(to === "approved" ? "approve_note" : "hide_note", { note: id, detail: { note: String(p.note ?? "").slice(0, 200) } });
         return json({ ok: true });
       }
 
       case "reports": {
         const st = ["open", "dismissed", "actioned"].includes(p.status) ? p.status : "open";
-        const { data, error } = await db
+        const { data } = await must(db
           .from("community_note_reports")
           .select("id, note_id, reason, status, created_at, community_notes!inner(id, author_id, body, signer, region, days_sober, status, created_at)")
           .eq("status", st)
           .order("created_at", { ascending: false })
-          .limit(500);
-        if (error) throw error;
+          .limit(500));
         type Row = { note_id: string; reason: string; created_at: string; community_notes: { author_id: string; body: string; signer: string; region: string; days_sober: number; status: string; created_at: string } };
         const groups = new Map<string, { note_id: string; body: string; signer: string; region: string; days_sober: number; note_status: string; author_id: string; reasons: Record<string, number>; count: number; last: string }>();
-        (data as unknown as Row[]).forEach((r) => {
+        ((data ?? []) as unknown as Row[]).forEach((r) => {
           const g = groups.get(r.note_id) ?? { note_id: r.note_id, body: r.community_notes.body, signer: r.community_notes.signer, region: r.community_notes.region, days_sober: r.community_notes.days_sober, note_status: r.community_notes.status, author_id: r.community_notes.author_id, reasons: {}, count: 0, last: r.created_at };
           g.reasons[r.reason] = (g.reasons[r.reason] ?? 0) + 1;
           g.count++;
@@ -242,37 +350,46 @@ Deno.serve(async (req) => {
           groups.set(r.note_id, g);
         });
         const list = [...groups.values()].sort((a, b) => b.count - a.count || b.last.localeCompare(a.last));
-        const emails = isAdmin ? await Promise.all(list.map((g) => emailOf(g.author_id))) : [];
-        const { data: sk } = await db.from("member_strikes").select("user_id").in("user_id", list.map((g) => g.author_id));
-        const strikesOf = (id: string) => (sk ?? []).filter((x) => x.user_id === id).length;
-        return json({ reports: list.map((g, i) => ({ ...g, author_id: isAdmin ? g.author_id : null, author_email: isAdmin ? emails[i] : "", author_strikes: isAdmin ? strikesOf(g.author_id) : 0 })) });
+        const emails = isAdmin ? await emailsOf(list.map((g) => g.author_id)) : new Map<string, string>();
+        // The strikes table is small; reading it whole avoids a URL with hundreds of ids in it.
+        const sk = isAdmin && list.length ? await selectAll<{ user_id: string }>(() => db.from("member_strikes").select("user_id").order("id")) : [];
+        const strikesOf = (id: string) => sk.filter((x) => x.user_id === id).length;
+        return json({ reports: list.map((g) => ({ ...g, author_id: isAdmin ? g.author_id : null, author_email: isAdmin ? emails.get(g.author_id) ?? "" : "", author_strikes: isAdmin ? strikesOf(g.author_id) : 0 })) });
       }
 
       case "resolve_reports": {
-        const noteId = String(p.note_id ?? "");
+        const noteId = uuidParam(p.note_id, "Note not found.");
         const to = p.resolution === "actioned" ? "actioned" : "dismissed";
+        const { data: n } = await must(db.from("community_notes").select("author_id, status").eq("id", noteId).maybeSingle());
+        if (!n) throw new HttpError(404, "Note not found.");
+        let restored = false;
         if (p.hide_note) {
-          await db.from("community_notes").update({ status: "hidden", review_note: "Hidden after review of reports", reviewed_by: uid, reviewed_at: new Date().toISOString() }).eq("id", noteId);
+          await must(db.from("community_notes").update({ status: "hidden", review_note: "Hidden after review of reports", reviewed_by: uid, reviewed_at: new Date().toISOString() }).eq("id", noteId));
         } else if (p.restore_note) {
-          await db.from("community_notes").update({ status: "approved", review_note: "Reports reviewed: kept", reviewed_by: uid, reviewed_at: new Date().toISOString() }).eq("id", noteId);
+          // Keeping a note puts it back in front of newcomers: the same rule as approving it.
+          if (n.author_id === uid) throw new HttpError(400, "Someone else has to review your own note.");
+          // Only a note that was live and then hidden goes back. A note still waiting for review stays in the queue.
+          if (n.status === "hidden") {
+            await must(db.from("community_notes").update({ status: "approved", review_note: "Reports reviewed: kept", reviewed_by: uid, reviewed_at: new Date().toISOString() }).eq("id", noteId));
+            restored = true;
+          }
         }
-        const { error } = await db.from("community_note_reports").update({ status: to, resolved_by: uid, resolved_at: new Date().toISOString() }).eq("note_id", noteId).eq("status", "open");
-        if (error) throw error;
-        await audit(`reports_${to}`, { note: noteId, detail: { hide_note: !!p.hide_note, restore_note: !!p.restore_note } });
+        await must(db.from("community_note_reports").update({ status: to, resolved_by: uid, resolved_at: new Date().toISOString() }).eq("note_id", noteId).eq("status", "open"));
+        await audit(`reports_${to}`, { note: noteId, detail: { hide_note: !!p.hide_note, restore_note: restored } });
         return json({ ok: true });
       }
 
       case "pending": {
         // A light check for the "waiting for you" notice in the app.
         const [n, r] = await Promise.all([
-          db.from("community_notes").select("id", { count: "exact", head: true }).eq("status", "pending"),
-          db.from("community_note_reports").select("note_id").eq("status", "open"),
+          must(db.from("community_notes").select("id", { count: "exact", head: true }).eq("status", "pending")),
+          selectAll<{ note_id: string }>(() => db.from("community_note_reports").select("note_id").eq("status", "open").order("id")),
         ]);
-        return json({ notes_pending: n.count ?? 0, reports_open: new Set((r.data ?? []).map((x) => x.note_id)).size });
+        return json({ notes_pending: n.count ?? 0, reports_open: new Set(r.map((x) => x.note_id)).size });
       }
 
       case "settings": {
-        const { data } = await db.from("app_settings").select("key, value");
+        const { data } = await must(db.from("app_settings").select("key, value"));
         const v = Object.fromEntries((data ?? []).map((x) => [x.key, x.value]));
         return json({ settings: { report_hide_threshold: Number(v.report_hide_threshold ?? 1) } });
       }
@@ -282,16 +399,14 @@ Deno.serve(async (req) => {
         if (p.key !== "report_hide_threshold") throw new HttpError(400, "Unknown setting.");
         const n = Math.round(Number(p.value));
         if (!Number.isFinite(n) || n < 1 || n > 20) throw new HttpError(400, "Choose a number from 1 to 20.");
-        const { error } = await db.from("app_settings").upsert({ key: p.key, value: n, updated_by: uid, updated_at: new Date().toISOString() });
-        if (error) throw error;
+        await must(db.from("app_settings").upsert({ key: p.key, value: n, updated_by: uid, updated_at: new Date().toISOString() }));
         await audit("set_setting", { detail: { key: p.key, value: n } });
         return json({ ok: true });
       }
 
       case "audit": {
         needAdmin();
-        const { data, error } = await db.from("admin_audit").select("*").order("created_at", { ascending: false }).limit(300);
-        if (error) throw error;
+        const { data } = await must(db.from("admin_audit").select("*").order("created_at", { ascending: false }).limit(300));
         return json({ audit: data ?? [] });
       }
     }
@@ -302,7 +417,3 @@ Deno.serve(async (req) => {
     return json({ error: "Something went wrong. Try again." }, 500);
   }
 });
-
-class HttpError extends Error {
-  constructor(public status: number, message: string) { super(message); }
-}
