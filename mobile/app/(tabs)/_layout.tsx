@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useApp } from '../../src/lib/store';
 import { supabase } from '../../src/lib/supabase';
@@ -44,6 +45,8 @@ const ICONS: Record<string, (c: string) => React.ReactNode> = {
 
 export default function TabsLayout() {
   const { state, session, openSheet } = useApp();
+  // A fixed tab bar height must include the home indicator inset, or the icons and labels are squeezed on iPhones.
+  const insets = useSafeAreaInsets();
   // After a suspension ends, show the message that broke the Community Standards, once.
   const checked = useRef('');
   useEffect(() => {
@@ -56,7 +59,11 @@ export default function TabsLayout() {
       .is('acknowledged_at', null)
       .order('created_at', { ascending: false })
       .limit(1)
-      .then(({ data }) => { if (data && data[0]) openSheet(<StrikeSheet strike={data[0] as Strike} />); });
+      .then(({ data }) => {
+        const k = data?.[0] as Strike | undefined;
+        // A suspended member's access token can outlive the ban by up to an hour; only say "restored" once the 24 hours are up.
+        if (k && Date.now() >= Date.parse(k.created_at) + 24 * 3600e3) openSheet(<StrikeSheet strike={k} />);
+      }, () => {});
   }, [state, session, openSheet]);
   return (
     <Tabs
@@ -67,7 +74,7 @@ export default function TabsLayout() {
         tabBarActiveTintColor: C.violet,
         tabBarInactiveTintColor: '#8a8cab',
         tabBarLabelStyle: { fontFamily: F.bold, fontSize: 12 },
-        tabBarStyle: { borderTopWidth: 0, backgroundColor: C.paper, height: 64, paddingTop: 6, ...shadow },
+        tabBarStyle: { borderTopWidth: 0, backgroundColor: C.paper, height: 64 + insets.bottom, paddingTop: 6, ...shadow },
         tabBarIcon: ({ color }) => ICONS[route.name]?.(String(color)) ?? null,
         sceneStyle: { backgroundColor: C.bg },
       })}

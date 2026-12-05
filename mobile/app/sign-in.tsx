@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn, Check, Field, LinkBtn, Small } from '../src/components/ui';
-import { standardsUrl } from '../src/lib/config';
+import { privacyUrl, standardsUrl } from '../src/lib/config';
 import { supabase } from '../src/lib/supabase';
 import { C, F, G, shadow } from '../src/lib/theme';
 
@@ -39,6 +40,7 @@ export default function SignIn() {
   };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.field }}>
+      <StatusBar style="light" />
       <LinearGradient colors={G.signIn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View pointerEvents="none" style={{ position: 'absolute', width: 340, height: 340, borderRadius: 170, right: -120, top: -100, backgroundColor: 'rgba(255,106,77,.28)' }} />
       <View pointerEvents="none" style={{ position: 'absolute', width: 280, height: 280, borderRadius: 140, left: -120, bottom: -60, backgroundColor: 'rgba(255,207,90,.16)' }} />
@@ -65,6 +67,7 @@ export default function SignIn() {
               {msg ? <Small style={{ marginTop: 10, color: C.coralInk }} muted={false} testID="auth-msg">{msg}</Small> : null}
               <Btn kind="pri" label={busy ? 'One moment…' : mode === 'up' ? 'Create account' : 'Sign in'} disabled={busy || (mode === 'up' && !agree)} onPress={go} testID="auth-go" />
               <LinkBtn label={mode === 'up' ? 'I already have an account' : 'I need an account'} onPress={() => { setMode(mode === 'up' ? 'in' : 'up'); setMsg(''); }} testID="auth-switch" />
+              <LinkBtn label="Privacy policy" onPress={() => Linking.openURL(privacyUrl()).catch(() => {})} />
             </View>
             <Text style={{ fontFamily: F.regular, fontSize: 14, color: C.heroSub, marginTop: 18 }}>
               In crisis? Call or text 988, any time. In danger right now: 911.

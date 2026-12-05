@@ -137,7 +137,8 @@ export default function AdminPortal() {
         testID="admin"
       >
         <View style={{ maxWidth: 1100, width: '100%', alignSelf: 'center' }}>
-          <Row>
+          {/* Wraps on phones: the title and both buttons don't fit on one line at iPhone widths. */}
+          <Row style={{ flexWrap: 'wrap' }}>
             <View>
               <Small style={{ color: C.coralInk, fontFamily: F.semibold }} muted={false}>Year One · {role === 'admin' ? 'Admin' : 'Moderator'}</Small>
               <H1 style={{ marginTop: 2 }}>Admin portal</H1>

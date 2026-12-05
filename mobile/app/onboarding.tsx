@@ -31,7 +31,7 @@ export default function Onboarding() {
   const finish = async () => {
     if (!soberDate || busy) return;
     setBusy(true);
-    if (notify) await askForNotifications();
+    if (notify) await askForNotifications().catch(() => false);
     const profile = { ...P, name: P.name.trim(), kid: P.kid.trim(), pet: P.pet.trim(), why: P.why.trim(), region: P.region.trim() };
     const s = D.createInitialState({ profile, soberDate, today });
     setState(D.update(s, (n) => { n.notif.on = notify; }));
@@ -103,6 +103,7 @@ export default function Onboarding() {
           <Btn kind="pri" disabled={busy} label={step === 4 ? 'Start building' : 'Next'} onPress={step === 4 ? finish : next} style={{ flex: 2 }} testID="ob-next" />
         </View>
         <LinkBtn label="Sign out" onPress={signOut} style={{ marginTop: 18 }} />
+        <Small style={{ marginTop: 10 }}>In crisis? Call or text 988, any time. In danger right now: 911.</Small>
       </Screen>
     </SafeAreaView>
   );

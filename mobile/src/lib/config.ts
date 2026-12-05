@@ -13,6 +13,14 @@ export function standardsUrl(): string {
   return `${SITE_URL}/community-standards/`;
 }
 
+/** The privacy policy (Apple requires a link to it inside the app). */
+export function privacyUrl(): string {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && /^https?:/.test(window.location.origin)) return `${window.location.origin}/privacy/`;
+  return `${SITE_URL}/privacy/`;
+}
+
+export const SUPPORT_EMAIL = 'support@yearoneapp.com';
+
 /**
  * Where invite links point. On the web build it is this site's own /r/ page (so previews and staging work);
  * in the phone app it is yearoneapp.com/r/.

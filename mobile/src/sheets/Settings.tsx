@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { deleteAccount } from '../lib/remote';
 import { saveFile } from '../lib/share';
+import { privacyUrl, standardsUrl, SUPPORT_EMAIL } from '../lib/config';
 import { Sheet, SheetTitle } from '../components/Overlays';
-import { Btn, Check, Choice, Field, H2, Small } from '../components/ui';
+import { Btn, Check, Choice, Field, H2, LinkBtn, Small } from '../components/ui';
 import { diffDays, fmtUS, parseUS, tfmt, tmin } from '../domain/dates';
 import { MATTERS, PATHS, TONES } from '../domain/postcards';
 import { NKINDS, notifsFor } from '../domain/reminders';
@@ -108,6 +109,9 @@ export function ProfileSheet() {
       <Small style={{ marginTop: 10 }}>Signed in as {session?.user.email}. Your data is yours: it's private to your account, and you can download it any time.</Small>
       <Btn kind="ghost" label="Sign out" onPress={signOut} testID="sign-out" />
       <Btn kind="ghost" label="Delete my account" onPress={() => openSheet(<DeleteAccountSheet />)} />
+      <LinkBtn label="Privacy policy" onPress={() => Linking.openURL(privacyUrl()).catch(() => {})} />
+      <LinkBtn label="Community Standards" onPress={() => Linking.openURL(standardsUrl()).catch(() => {})} />
+      <Small>Questions, or something to report? Email {SUPPORT_EMAIL} and a person will answer.</Small>
     </Sheet>
   );
 }
@@ -185,7 +189,7 @@ export function RemindersSheet() {
             if (vals.some((v) => v === null)) { toast('Use times like 8:00 am or 9:30 pm.'); return; }
             const [m, e, qs, qe] = vals as number[];
             // Ask first, so the reminders are scheduled with permission already in place.
-            if (N.on) await askForNotifications();
+            if (N.on) await askForNotifications().catch(() => false);
             update((cur) => D.update(cur, (n) => { n.notif = { ...N, morning: tfmt(m), evening: tfmt(e), quietStart: tfmt(qs), quietEnd: tfmt(qe) }; }));
             closeSheet();
             toast('Reminders saved.');

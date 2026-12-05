@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pl } from '../domain/dates';
 import { BEAT, MEDALS } from '../domain/milestones';
@@ -22,14 +22,14 @@ export function Sheet({ children, testID }: { children: ReactNode; testID?: stri
   );
 }
 
-function SheetHost() {
-  const { sheets, closeSheet, celQ, replay } = useApp();
+function SheetHost({ visible }: { visible: boolean }) {
+  const { sheets, closeSheet } = useApp();
   const insets = useSafeAreaInsets();
   const top = sheets[sheets.length - 1];
-  const celebrating = celQ.length > 0 || !!replay;
   return (
-    <Modal visible={!!top && !celebrating} transparent animationType="slide" onRequestClose={closeSheet}>
-      <View style={o.scrim}>
+    <Modal visible={visible && !!top} transparent animationType="slide" onRequestClose={closeSheet}>
+      {/* On iPhones the keyboard would cover the lower half of a sheet (and its Save button); lift the sheet above it. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={o.scrim}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={closeSheet} />
         <View style={[o.sheet, { paddingBottom: 16 + insets.bottom }]} accessibilityViewIsModal>
           <View style={o.grab} />
@@ -47,7 +47,7 @@ function SheetHost() {
         </View>
         {/* On phones a modal covers everything, so messages for an open sheet show inside it. */}
         <Toast />
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
@@ -169,12 +169,38 @@ function Toast() {
   );
 }
 
+// iOS silently refuses to present a modal while another one is still animating out. If that happens to a
+// celebration, its queue never empties and every sheet (Support included) stays hidden, so hand over between
+// the sheet and the celebration only once the previous modal has had time to leave.
+type Shown = 'sheet' | 'cel' | null;
+function useModalHandover(want: Shown): Shown {
+  const [shown, setShown] = useState<Shown>(want);
+  const cur = useRef<Shown>(want);
+  const hidAt = useRef(0);
+  useEffect(() => {
+    const set = (v: Shown) => {
+      if (cur.current && v !== cur.current) hidAt.current = Date.now();
+      cur.current = v;
+      setShown(v);
+    };
+    if (want === cur.current) return;
+    if (Platform.OS !== 'ios' || !want) { set(want); return; }
+    if (cur.current) set(null);
+    const wait = hidAt.current + 500 - Date.now();
+    if (wait <= 0) { set(want); return; }
+    const t = setTimeout(() => set(want), wait);
+    return () => clearTimeout(t);
+  }, [want]);
+  return shown;
+}
+
 export function Overlays() {
-  const { sheets } = useApp();
+  const { sheets, celQ, replay } = useApp();
+  const shown = useModalHandover(celQ.length > 0 || replay ? 'cel' : sheets.length ? 'sheet' : null);
   return (
     <>
-      <SheetHost />
-      <CelebrationHost />
+      <SheetHost visible={shown === 'sheet'} />
+      {shown === 'cel' ? <CelebrationHost /> : null}
       {sheets.length ? null : <Toast />}
     </>
   );

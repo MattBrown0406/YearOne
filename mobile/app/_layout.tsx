@@ -58,6 +58,7 @@ function Gate() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.paper } }} />
       {ready ? <Overlays /> : (
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: C.field }}>
+          <StatusBar style="light" />
           <ActivityIndicator color={C.coral} />
         </View>
       )}
