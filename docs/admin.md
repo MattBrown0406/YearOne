@@ -24,7 +24,8 @@ delete your own account. Another admin has to.
 
   Every action asks for a reason, which goes in the audit log.
 - **Pass it on:** notes waiting for review, flagged ones first, with the automatic flags shown. **Approve** or
-  **Hide**. You can't review your own note. Guidelines are in `docs/moderation.md`.
+  **Hide**. Notes written by an admin are approved when sent and skip the queue (links and contact details are
+  still refused). A moderator can't review their own note. Guidelines are in `docs/moderation.md`.
 - **Reports:** reported notes, grouped, with the reasons and counts. **Hide the note**, **Keep the note** (this puts
   it back where members can see it), or **Act on the writer's account** to suspend or delete it.
   It also shows how many earlier violations the writer has.

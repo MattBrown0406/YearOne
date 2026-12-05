@@ -237,10 +237,10 @@ function Forward() {
             if (!x.trim()) { toast('Write one line first.'); return; }
             setBusy(true);
             try {
-              await sendCommunityNote({ body: x, signer: name, region: sign && reg ? s.profile.region : '', days: ds });
+              const live = await sendCommunityNote({ body: x, signer: name, region: sign && reg ? s.profile.region : '', days: ds });
               update((cur) => D.recordSent(cur, { m: fp, x, signed: sign, withRegion: sign && reg }, today));
               setX('');
-              toast('Sent. Once a reviewer approves it, it reaches someone in their first week.');
+              toast(live ? "Sent. It's live now and can reach someone in their first week." : 'Sent. Once a reviewer approves it, it reaches someone in their first week.');
             } catch (e) {
               toast(e instanceof Error && e.message ? e.message : "Couldn't send. Check your connection.");
             } finally { setBusy(false); }
@@ -291,7 +291,7 @@ export default function Rewards() {
     }
   }, [params.sub, router]));
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.paper }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen testID="rewards">
         <H1>Rewards</H1>
         <Small>Earned with kept days. Nothing here can be bought.</Small>

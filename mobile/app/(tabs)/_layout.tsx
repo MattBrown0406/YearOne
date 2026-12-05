@@ -5,7 +5,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useApp } from '../../src/lib/store';
 import { supabase } from '../../src/lib/supabase';
 import { StrikeSheet, type Strike } from '../../src/sheets/Strike';
-import { C, F } from '../../src/lib/theme';
+import { C, F, shadow } from '../../src/lib/theme';
 
 const ICONS: Record<string, (c: string) => React.ReactNode> = {
   index: (c) => (
@@ -64,12 +64,12 @@ export default function TabsLayout() {
       screenLayout={({ children }) => (state ? children : <View style={{ flex: 1, backgroundColor: C.paper }} />)}
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: C.coralInk,
-        tabBarInactiveTintColor: C.soft,
-        tabBarLabelStyle: { fontFamily: F.semibold, fontSize: 12 },
-        tabBarStyle: { borderTopColor: C.line, backgroundColor: C.paper },
+        tabBarActiveTintColor: C.violet,
+        tabBarInactiveTintColor: '#8a8cab',
+        tabBarLabelStyle: { fontFamily: F.bold, fontSize: 12 },
+        tabBarStyle: { borderTopWidth: 0, backgroundColor: C.paper, height: 64, paddingTop: 6, ...shadow },
         tabBarIcon: ({ color }) => ICONS[route.name]?.(String(color)) ?? null,
-        sceneStyle: { backgroundColor: C.paper },
+        sceneStyle: { backgroundColor: C.bg },
       })}
     >
       <Tabs.Screen name="index" options={{ title: 'Today' }} />

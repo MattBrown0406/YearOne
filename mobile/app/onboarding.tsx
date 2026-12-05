@@ -38,7 +38,7 @@ export default function Onboarding() {
   };
   const ds = soberDate ? Math.max(0, diffDays(soberDate, today) + 1) : 0;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.paper }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen testID="onboarding">
         <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }} accessibilityLabel={`Step ${step + 1} of 5`}>
           {[0, 1, 2, 3, 4].map((k) => <View key={k} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: k <= step ? C.coral : C.line }} />)}

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Btn, Check, Field, LinkBtn, Small } from '../src/components/ui';
 import { standardsUrl } from '../src/lib/config';
 import { supabase } from '../src/lib/supabase';
-import { C, F } from '../src/lib/theme';
+import { C, F, G, shadow } from '../src/lib/theme';
 
 export default function SignIn() {
   const [mode, setMode] = useState<'in' | 'up'>('up');
@@ -38,15 +39,18 @@ export default function SignIn() {
   };
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.field }}>
+      <LinearGradient colors={G.signIn} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={{ position: 'absolute', width: 340, height: 340, borderRadius: 170, right: -120, top: -100, backgroundColor: 'rgba(255,106,77,.28)' }} />
+      <View pointerEvents="none" style={{ position: 'absolute', width: 280, height: 280, borderRadius: 140, left: -120, bottom: -60, backgroundColor: 'rgba(255,207,90,.16)' }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 22, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
-            <Image source={require('../assets/icon.png')} style={{ width: 88, height: 88, borderRadius: 22, marginBottom: 16 }} accessibilityIgnoresInvertColors />
+            <Image source={require('../assets/icon.png')} style={{ width: 96, height: 96, borderRadius: 24, marginBottom: 16, borderWidth: 2, borderColor: 'rgba(255,255,255,.25)' }} accessibilityIgnoresInvertColors />
             <Text style={{ fontFamily: F.heavy, fontSize: 40, color: '#fff', letterSpacing: -1 }} accessibilityRole="header">Year One</Text>
             <Text style={{ fontFamily: F.regular, fontSize: 17, lineHeight: 25, color: C.heroSub, marginTop: 6 }}>
               One brick a day, built toward a year of continuous sobriety. Your app, your data, your pace.
             </Text>
-            <View style={{ backgroundColor: C.paper, borderRadius: 22, padding: 18, marginTop: 24 }}>
+            <View style={{ backgroundColor: C.paper, borderRadius: 26, padding: 20, marginTop: 24, ...shadow }}>
               <Text style={{ fontFamily: F.bold, fontSize: 20, color: C.ink }}>{mode === 'up' ? 'Create your account' : 'Welcome back'}</Text>
               <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" testID="email" />
               <Field label="Password" value={pw} onChangeText={setPw} secureTextEntry autoComplete={mode === 'up' ? 'new-password' : 'current-password'} testID="password" onSubmitEditing={go} />

@@ -239,10 +239,10 @@ export function WriteSheet({ mode: m0, back }: { mode: 'self' | 'person' | 'new'
       setBusy(true);
       try {
         const reg = sign && withRegion;
-        await sendCommunityNote({ body: t, signer: sign ? s.profile.name.trim() || 'Anonymous' : 'Anonymous', region: reg ? s.profile.region : '', days: ds });
+        const live = await sendCommunityNote({ body: t, signer: sign ? s.profile.name.trim() || 'Anonymous' : 'Anonymous', region: reg ? s.profile.region : '', days: ds });
         update((cur) => D.recordSent(cur, { m: null, x: t, signed: sign, withRegion: reg }, today));
         closeAll();
-        toast('Sent. Once a reviewer approves it, it reaches someone in their first week.');
+        toast(live ? "Sent. It's live now and can reach someone in their first week." : 'Sent. Once a reviewer approves it, it reaches someone in their first week.');
       } catch (e) {
         toast(e instanceof Error && e.message ? e.message : "Couldn't send. Check your connection and try again.");
       } finally {

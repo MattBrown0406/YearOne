@@ -24,7 +24,7 @@ export default function Year() {
   const [date, setDate] = useState('');
   const storms = s.storms.filter((x) => diffDays(x.date, today) <= 2).sort((a, b) => diffDays(b.date, a.date));
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.paper }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen testID="year">
         <H1>Your year</H1>
         <Small>Risk isn't spread evenly across the year, so the plan isn't either.</Small>

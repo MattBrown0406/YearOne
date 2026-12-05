@@ -215,7 +215,8 @@ export async function reportNote(noteId: string, reason: 'not-helpful' | 'harmfu
 
 // Pass it on
 
-export async function sendCommunityNote(note: { body: string; signer: string; region: string; days: number }) {
+/** Returns true when the note went live right away (notes by admins skip review). */
+export async function sendCommunityNote(note: { body: string; signer: string; region: string; days: number }): Promise<boolean> {
   const { error } = await supabase.from('community_notes').insert({
     body: note.body.trim().slice(0, 240),
     signer: (note.signer.trim() || 'Anonymous').slice(0, 40),
@@ -227,6 +228,8 @@ export async function sendCommunityNote(note: { body: string; signer: string; re
     if (/^Notes can't/.test(error.message)) throw new Error(`${error.message} Notes reach people in their first week, so they stay inside the app.`);
     throw new Error("Couldn't send. Check your connection and try again.");
   }
+  const { data } = await supabase.rpc('is_admin');
+  return data === true;
 }
 
 // Inviting people

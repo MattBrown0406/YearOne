@@ -113,7 +113,7 @@ export default function Plan() {
   const nt = notifsFor(s, today);
   const remove = (k: 'ther' | 'meds' | 'svc', id: string) => { setState(D.update(s, (n) => { (n.plan[k] as { id: string }[]) = (n.plan[k] as { id: string }[]).filter((x) => x.id !== id); })); toast('Removed from your plan.'); };
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.paper }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen testID="plan">
         <H1>Your plan</H1>
         <Small>Built by you, measured every week. A week counts as kept at 80% or more.</Small>

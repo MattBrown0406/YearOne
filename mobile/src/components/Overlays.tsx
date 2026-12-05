@@ -32,6 +32,7 @@ function SheetHost() {
       <View style={o.scrim}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={closeSheet} />
         <View style={[o.sheet, { paddingBottom: 16 + insets.bottom }]} accessibilityViewIsModal>
+          <View style={o.grab} />
           {/* Sheets underneath stay mounted (hidden), so a flow like Ride it out keeps its timer and ticks. */}
           {sheets.map((sh, i) => (
             <ScrollView
@@ -187,8 +188,9 @@ export const SheetTitle = ({ kicker, title }: { kicker: string; title: string })
 );
 
 const o = StyleSheet.create({
-  scrim: { flex: 1, backgroundColor: 'rgba(12,13,36,.55)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: C.paper, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '92%', width: '100%', maxWidth: 600, alignSelf: 'center' },
+  scrim: { flex: 1, backgroundColor: 'rgba(20,16,60,.5)', justifyContent: 'flex-end' },
+  sheet: { backgroundColor: C.paper, borderTopLeftRadius: 30, borderTopRightRadius: 30, maxHeight: '92%', width: '100%', maxWidth: 600, alignSelf: 'center' },
+  grab: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: C.line, marginTop: 10 },
   celBg: { flex: 1, backgroundColor: 'rgba(12,13,36,.86)', alignItems: 'center', justifyContent: 'center', padding: 18 },
   celCard: { backgroundColor: C.paper, borderRadius: 24, padding: 22, width: '100%', maxWidth: 420 },
   big: { fontFamily: F.heavy, fontSize: 40, lineHeight: 44, textAlign: 'center', color: C.ink, marginVertical: 6 },

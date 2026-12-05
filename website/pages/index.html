@@ -4,15 +4,76 @@ description: A recovery app owned by the person in recovery, built around one go
 hero: |
   <div class="wrap hero">
     <div>
+      <span class="pill-tag"><i></i>Free to start · Built for the first year</span>
       <h1>One brick a day.<br><span>One year.</span></h1>
-      <p class="lead">Year One is a recovery app owned by the person in recovery. Every honest sober day lays a brick on your wall. Keep your plan, and your people, people further along and the Year One team send you something worth opening.</p>
+      <p class="lead">Year One turns the ordinary work of early recovery into something you can see, keep and celebrate, so every honest day counts.</p>
       <div class="cta">
         <a class="btn pri" href="/app/">Start in your browser</a>
         <a class="btn ghost" href="#how">How it works</a>
       </div>
-      <p class="soon" style="margin-top:14px">Coming soon to the App Store and Google Play.</p>
+      <ol class="loop" aria-label="How Year One keeps you engaged, day by day">
+        <li class="on"><button type="button" data-go="0"><span class="n">1</span>Check in sober and lay a brick<i class="bar"></i></button></li>
+        <li><button type="button" data-go="1"><span class="n">2</span>Keep today's plan<i class="bar"></i></button></li>
+        <li><button type="button" data-go="2"><span class="n">3</span>Hear from your people<i class="bar"></i></button></li>
+        <li><button type="button" data-go="3"><span class="n">4</span>Celebrate every milestone<i class="bar"></i></button></li>
+        <li><button type="button" data-go="4"><span class="n">5</span>Ride out the hard moments<i class="bar"></i></button></li>
+      </ol>
     </div>
-    <div class="phone"><img src="/img/screens/today.png" alt="The Today screen: 42 days sober, today's plan, and the Proof Wall built from the ground up."></div>
+    <div class="phone" role="img" aria-label="An animation of the Year One app: checking in lays a brick on the wall, today's plan gets ticked off, a postcard arrives from Mom, the 30-day medal is celebrated, and a 15-minute Ride it out timer helps through a hard moment.">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b3fd6"/><stop offset="1" stop-color="#ff6a4d"/></linearGradient>
+        <linearGradient id="ringv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6a4d"/><stop offset="1" stop-color="#ffcf5a"/></linearGradient>
+      </defs></svg>
+      <div class="screen" aria-hidden="true">
+        <div class="scene on" data-scene="0">
+          <div class="s-top"><b>Hi, Jordan</b><span class="s-av">J</span></div>
+          <div class="s-hero"><div class="s-days"><span>41<br>42</span></div><div style="font-weight:600">days sober</div><div class="s-prog"><i></i></div><div class="s-sub">Next milestone: day 60</div></div>
+          <div class="s-card"><h4>Daily check-in</h4><span class="s-btn press">Sober today. Lay my brick</span></div>
+          <div class="s-card"><h4>Proof wall</h4><div class="s-wall"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="ms"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="new"></i><i class="fu"></i><i class="fu"></i><i class="fu"></i><i class="fu"></i><i class="fu"></i><i class="fu"></i><i class="fu"></i></div></div>
+          <div class="s-toast">Brick laid. 42 and counting.</div>
+        </div>
+        <div class="scene" data-scene="1">
+          <div class="s-top"><b>Today's plan</b><span class="s-av">J</span></div>
+          <div class="s-card">
+            <div class="s-item"><span class="s-ck"></span><span>Buprenorphine 8 mg<small>Medication · 8:00 am</small></span></div>
+            <div class="s-item"><span class="s-ck"></span><span>Tuesday Night Big Book<small>Home group · 7:00 pm</small></span></div>
+            <div class="s-item"><span class="s-ck"></span><span>Food bank sort shift<small>Service · Riverside</small></span></div>
+          </div>
+          <div class="s-card"><div class="s-ring"><svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="28"/><circle class="val" cx="32" cy="32" r="28"/></svg><div><b style="font-size:20px">This week</b><div style="font-size:12px;color:#575a7e">Meetings, therapy, medication and service</div></div></div>
+          <span class="s-chip">Today is kept · postcard earned</span></div>
+          <div class="s-card"><h4>This week</h4>
+            <div class="s-meter"><span>Meetings</span><i style="--w:100%"></i><b>4 of 4</b></div>
+            <div class="s-meter"><span>In person</span><i style="--w:100%;--d:.3s"></i><b>5 of 5</b></div>
+            <div class="s-meter"><span>Medication</span><i style="--w:100%;--d:.6s"></i><b>7 of 7</b></div>
+          </div>
+        </div>
+        <div class="scene" data-scene="2">
+          <div class="s-top"><b>Rewards</b><span class="s-av">J</span></div>
+          <div class="s-post">
+            <div class="s-kick">Postcard from your people</div>
+            <div style="font-weight:800;font-size:18px;margin-top:4px">Mom</div>
+            <div class="s-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div style="font-size:11px;color:#575a7e">Voice note · 0:24</div>
+            <p class="s-q">"I took the long way home past the lake today. I thought about how you laugh now. I'd forgotten that sound."</p>
+          </div>
+          <div class="s-card s-later"><div style="display:flex;gap:10px;align-items:center"><span class="s-seal">60</span><span><b style="font-size:13px">A sealed letter from Mom</b><br><small style="color:#575a7e;font-size:11px">Opens at day 60 · 18 days to go</small></span></div></div>
+          <div class="s-card s-later" style="--d:.5s"><div style="display:flex;gap:10px;align-items:center"><span class="s-seal" style="background:linear-gradient(135deg,#22c59a,#12a37f)">K</span><span><b style="font-size:13px">Kayla left a message</b><br><small style="color:#575a7e;font-size:11px">For hard moments · under Support</small></span></div></div>
+        </div>
+        <div class="scene" data-scene="3">
+          <div class="s-cel"><div><i class="spark" style="--x:-10px;--y:5px;--d:0.30s;background:#e7a86f"></i><i class="spark" style="--x:115px;--y:-71px;--d:0.30s;background:#ffcf5a"></i><i class="spark" style="--x:75px;--y:-2px;--d:0.65s;background:#ffcf5a"></i><i class="spark" style="--x:-17px;--y:34px;--d:0.39s;background:#ff6a4d"></i><i class="spark" style="--x:-76px;--y:-16px;--d:0.36s;background:#ffcf5a"></i><i class="spark" style="--x:3px;--y:-11px;--d:0.35s;background:#ffffff"></i><i class="spark" style="--x:18px;--y:40px;--d:0.29s;background:#8a6cff"></i><i class="spark" style="--x:42px;--y:48px;--d:0.50s;background:#ff6a4d"></i><i class="spark" style="--x:-4px;--y:92px;--d:0.39s;background:#8a6cff"></i><i class="spark" style="--x:23px;--y:-147px;--d:0.70s;background:#8a6cff"></i><i class="spark" style="--x:29px;--y:110px;--d:0.35s;background:#e7a86f"></i><i class="spark" style="--x:17px;--y:70px;--d:0.48s;background:#ff6a4d"></i><i class="spark" style="--x:26px;--y:-18px;--d:0.66s;background:#ffcf5a"></i><i class="spark" style="--x:-89px;--y:-127px;--d:0.48s;background:#ffffff"></i><i class="spark" style="--x:111px;--y:25px;--d:0.32s;background:#3ee6b0"></i><i class="spark" style="--x:-30px;--y:-116px;--d:0.46s;background:#ff6a4d"></i><i class="spark" style="--x:95px;--y:-9px;--d:0.34s;background:#e7a86f"></i><i class="spark" style="--x:34px;--y:-49px;--d:0.70s;background:#ffcf5a"></i><i class="spark" style="--x:-99px;--y:-33px;--d:0.39s;background:#8a6cff"></i><i class="spark" style="--x:-9px;--y:-88px;--d:0.42s;background:#ff6a4d"></i><i class="spark" style="--x:18px;--y:85px;--d:0.26s;background:#ffffff"></i><i class="spark" style="--x:-88px;--y:-4px;--d:0.62s;background:#ffffff"></i><div class="s-medal">30</div><h5>30 days</h5><p>One month. Thirty mornings you chose this.<br>Your day-30 brick is bronze, for good.</p></div></div>
+        </div>
+        <div class="scene" data-scene="4">
+          <div class="s-top"><b>Ride it out</b><span class="s-av">J</span></div>
+          <div style="font-size:12px;color:#575a7e;margin-bottom:4px">Obsessive thoughts rise, peak and pass. Fifteen minutes.</div>
+          <div class="s-timer"><svg viewBox="0 0 150 150"><circle class="track" cx="75" cy="75" r="65"/><circle class="val" cx="75" cy="75" r="65"/></svg><b data-timer>15:00</b></div>
+          <div class="s-card" style="margin-top:6px">
+            <div class="s-item"><span class="s-ck"></span><span>Called Dave<small>Your Seven</small></span></div>
+            <div class="s-item"><span class="s-ck"></span><span>Read my hard-day letter<small>From you, day 24</small></span></div>
+          </div>
+          <span class="s-still">Still here</span>
+        </div>
+      </div>
+    </div>
   </div>
 ---
 <section id="how">
@@ -21,12 +82,12 @@ hero: |
     <h2>Built for the first year, the one that matters most.</h2>
     <p class="muted" style="max-width:44em">Recovery from addiction is built in ordinary days: a check-in, a meeting, a call, a dose taken on time. Year One makes those days visible and makes them count.</p>
     <div class="grid">
-      <div class="card"><h3>Lay a brick every sober day</h3><p>Check in honestly and your Proof Wall grows from the ground up. Milestones at 30, 60 and 90 days, then 6, 9 and 12 months, turn their bricks bronze, silver, gold and beyond, for good.</p></div>
-      <div class="card"><h3>Build a plan you can keep</h3><p>Meetings, therapy, medication and service, measured every week. A week counts as kept at 80%. Medication taken as prescribed counts as recovery.</p></div>
-      <div class="card"><h3>Rewards that are never money</h3><p>Kept days bring postcards: voice notes and letters from your people, notes from people further along in recovery, and messages written for exactly where you are.</p></div>
-      <div class="card"><h3>Support, one tap away</h3><p>When obsessive thoughts about returning to use show up, Ride it out walks you through fifteen minutes: your own letter for a hard day, a call to someone in your Seven, and a message from your people.</p></div>
-      <div class="card"><h3>Your Seven</h3><p>Seven people you'll call. Practise on good days so the phone isn't a thousand pounds on a bad one. Year One notices if you go quiet before you do.</p></div>
-      <div class="card"><h3>A Contract you write</h3><p>On a clear day, decide who you call at your first sober moment if you use, and how you'll step up care. Adding a commitment takes effect now. Loosening one waits 72 hours.</p></div>
+      <div class="card"><span class="ic c1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="8" height="6" rx="1"/><rect x="13" y="13" width="8" height="6" rx="1"/><rect x="8" y="5" width="8" height="6" rx="1"/></svg></span><h3>Lay a brick every sober day</h3><p>Check in honestly and your Proof Wall grows from the ground up. Milestones at 30, 60 and 90 days, then 6, 9 and 12 months, turn their bricks bronze, silver, gold and beyond, for good.</p></div>
+      <div class="card"><span class="ic c2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5 2.5-2.5M3.5 18l1.5 1.5 2.5-2.5"/></svg></span><h3>Build a plan you can keep</h3><p>Meetings, therapy, medication and service, measured every week. A week counts as kept at 80%. Medication taken as prescribed counts as recovery.</p></div>
+      <div class="card"><span class="ic c3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/></svg></span><h3>Rewards that are never money</h3><p>Kept days bring postcards: voice notes and letters from your people, notes from people further along in recovery, and messages written for exactly where you are.</p></div>
+      <div class="card"><span class="ic c4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"/></svg></span><h3>Support, one tap away</h3><p>When obsessive thoughts about returning to use show up, Ride it out walks you through fifteen minutes: your own letter for a hard day, a call to someone in your Seven, and a message from your people.</p></div>
+      <div class="card"><span class="ic c5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 4.9"/></svg></span><h3>Your Seven</h3><p>Seven people you'll call. Practise on good days so the phone isn't a thousand pounds on a bad one. Year One notices if you go quiet before you do.</p></div>
+      <div class="card"><span class="ic c6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 18h5"/></svg></span><h3>A Contract you write</h3><p>On a clear day, decide who you call at your first sober moment if you use, and how you'll step up care. Adding a commitment takes effect now. Loosening one waits 72 hours.</p></div>
     </div>
   </div>
 </section>
@@ -54,7 +115,7 @@ hero: |
         <li>No reminders on that day. No guilt, no streak threats, ever.</li>
       </ul>
     </div>
-    <div class="card" style="background:var(--mist);box-shadow:none">
+    <div class="feature">
       <p class="quote">"Day 4 was my worst. Day 5 was a little better. That's all I've got, and it's enough."</p>
       <p class="muted" style="margin:8px 0 0">The kind of note people further along pass on to someone in their first week. Every note is read by a reviewer first.</p>
     </div>

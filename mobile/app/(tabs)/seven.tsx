@@ -18,7 +18,7 @@ export default function Seven() {
   const sorted = [...s.seven].sort((a, b) => (a.last ? (b.last ? diffDays(b.last, a.last) : 1) : b.last ? -1 : 0));
   const allQuiet = s.seven.length > 0 && s.seven.every((p) => !p.last || diffDays(p.last, today) > 7);
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.paper }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen testID="seven">
         <H1>The Seven</H1>
         <Small>Seven people you'll call. Practise on good days so the phone isn't a thousand pounds on a bad one.</Small>

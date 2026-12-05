@@ -1,9 +1,10 @@
 import React, { type ReactNode } from 'react';
 import {
-  Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
-import { C, F } from '../lib/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { C, F, G, shadow } from '../lib/theme';
 
 type TP = { children?: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; testID?: string; selectable?: boolean };
 
@@ -32,6 +33,7 @@ type BtnKind = 'pri' | 'ind' | 'ghost' | 'mist';
 export function Btn({
   label, onPress, kind = 'mist', disabled, mini, style, testID, accessibilityLabel,
 }: { label: string; onPress?: () => void; kind?: BtnKind; disabled?: boolean; mini?: boolean; style?: StyleProp<ViewStyle>; testID?: string; accessibilityLabel?: string }) {
+  const grad = kind === 'pri' ? G.coral : kind === 'ind' ? G.indigo : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -40,8 +42,9 @@ export function Btn({
       testID={testID}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [s.btn, mini && s.mini, s[kind], disabled && { opacity: 0.5 }, pressed && { opacity: 0.8 }, style]}
+      style={({ pressed }) => [s.btn, mini && s.mini, s[kind], grad && s.lift, disabled && { opacity: 0.5 }, pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] }, style]}
     >
+      {grad ? <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: mini ? 12 : 16 }]} /> : null}
       <Text style={[s.btnT, mini && { fontSize: 14 }, kind === 'ind' && { color: '#fff' }, kind === 'pri' && { color: C.onCoral }]}>{label}</Text>
     </Pressable>
   );
@@ -56,7 +59,7 @@ export const LinkBtn = ({ label, onPress, testID, style }: { label: string; onPr
 export function Field({ label, hint, style, ...p }: TextInputProps & { label: string; hint?: string }) {
   return (
     <View style={{ marginTop: 10 }}>
-      <Text style={[s.small, { color: C.soft, marginBottom: 4 }]}>{label}</Text>
+      <Text style={[s.small, { color: C.soft, marginBottom: 4, fontFamily: F.semibold }]}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor="#9a9cb8"
@@ -143,9 +146,12 @@ export function Check({ label, sub, value, onChange, testID }: { label: string; 
   );
 }
 
-export const Bar = ({ pct, color = C.coral, track = C.line }: { pct: number; color?: string; track?: string }) => (
+/** A progress bar: a coral-to-gold gradient unless a color is given. */
+export const Bar = ({ pct, color, track = C.mist }: { pct: number; color?: string; track?: string }) => (
   <View style={[s.bar, { backgroundColor: track }]}>
-    <View style={{ width: `${Math.max(0, Math.min(100, pct))}%`, height: '100%', backgroundColor: color, borderRadius: 5 }} />
+    <View style={{ width: `${Math.max(0, Math.min(100, pct))}%`, height: '100%', borderRadius: 5, overflow: 'hidden', backgroundColor: color }}>
+      {color ? null : <LinearGradient colors={['#ff6a4d', '#ffb03d']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />}
+    </View>
   </View>
 );
 
@@ -166,7 +172,7 @@ export function Stepper({ value, onChange, min, max, label }: { value: number; o
 
 export function Screen({ children, testID }: { children: ReactNode; testID?: string }) {
   return (
-    <ScrollView testID={testID} style={{ flex: 1, backgroundColor: C.paper }} contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">
+    <ScrollView testID={testID} style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={s.screen} keyboardShouldPersistTaps="handled">
       <View style={{ width: '100%', maxWidth: 560, alignSelf: 'center' }}>{children}</View>
     </ScrollView>
   );
@@ -175,35 +181,36 @@ export function Screen({ children, testID }: { children: ReactNode; testID?: str
 export const s = StyleSheet.create({
   t: { fontFamily: F.regular, fontSize: 16, lineHeight: 24, color: C.ink },
   b: { fontFamily: F.semibold, fontSize: 16, lineHeight: 24, color: C.ink },
-  h1: { fontFamily: F.heavy, fontSize: 30, lineHeight: 34, letterSpacing: -0.5, color: C.ink, marginTop: 10, marginBottom: 4 },
-  h2: { fontFamily: F.bold, fontSize: 20, lineHeight: 25, color: C.ink, marginTop: 26, marginBottom: 6 },
+  h1: { fontFamily: F.heavy, fontSize: 32, lineHeight: 36, letterSpacing: -0.8, color: C.ink, marginTop: 10, marginBottom: 4 },
+  h2: { fontFamily: F.heavy, fontSize: 21, lineHeight: 26, letterSpacing: -0.3, color: C.ink, marginTop: 28, marginBottom: 6 },
   h3: { fontFamily: F.bold, fontSize: 17, lineHeight: 23, color: C.ink, marginBottom: 2 },
   small: { fontFamily: F.regular, fontSize: 14, lineHeight: 20, color: C.ink },
-  kicker: { fontFamily: F.semibold, fontSize: 14, color: C.coralInk },
+  kicker: { fontFamily: F.bold, fontSize: 13, color: C.violet, textTransform: 'uppercase', letterSpacing: 0.8 },
   quote: { fontFamily: F.quote, fontStyle: 'italic', color: C.ink },
-  card: { backgroundColor: C.mist, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, marginTop: 12 },
-  outline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: C.line },
+  card: { backgroundColor: C.paper, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 16, marginTop: 14, ...shadow },
+  outline: { backgroundColor: C.violetTint, borderWidth: 0, shadowOpacity: 0, elevation: 0, boxShadow: 'none' } as object,
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
-  btn: { minHeight: 44, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-  mini: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 8, marginTop: 0 },
-  btnT: { fontFamily: F.semibold, fontSize: 16, color: C.ink, textAlign: 'center' },
+  btn: { minHeight: 48, borderRadius: 16, paddingHorizontal: 18, paddingVertical: 11, alignItems: 'center', justifyContent: 'center', marginTop: 10, overflow: 'hidden' },
+  lift: Platform.select({ web: { boxShadow: '0 6px 16px rgba(107,63,214,.22)' }, default: {} }) as object,
+  mini: { minHeight: 44, paddingHorizontal: 14, paddingVertical: 8, marginTop: 0, borderRadius: 12 },
+  btnT: { fontFamily: F.bold, fontSize: 16, color: C.ink, textAlign: 'center' },
   pri: { backgroundColor: C.coral },
   ind: { backgroundColor: C.indigo },
-  ghost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: C.line },
+  ghost: { backgroundColor: C.paper, borderWidth: 1.5, borderColor: C.line },
   mist: { backgroundColor: C.mist },
   link: { fontFamily: F.semibold, fontSize: 16, color: C.coralInk, textDecorationLine: 'underline' },
-  input: { borderWidth: 1.5, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12, minHeight: 46, fontSize: 16, fontFamily: F.regular, color: C.ink, backgroundColor: C.paper },
+  input: { borderWidth: 1.5, borderColor: C.line, borderRadius: 14, paddingHorizontal: 12, minHeight: 46, fontSize: 16, fontFamily: F.regular, color: C.ink, backgroundColor: C.paper },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   chip: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: C.mist, minHeight: 44, justifyContent: 'center' },
-  chipOn: { backgroundColor: C.coralTint, borderWidth: 2, borderColor: C.coral, paddingHorizontal: 10, paddingVertical: 7 },
-  seg: { flexDirection: 'row', backgroundColor: C.mist, borderRadius: 14, padding: 4, gap: 4, marginTop: 10 },
+  chipOn: { backgroundColor: C.violetTint, borderWidth: 2, borderColor: C.violet, paddingHorizontal: 10, paddingVertical: 7 },
+  seg: { flexDirection: 'row', backgroundColor: C.mist, borderRadius: 16, padding: 4, gap: 4, marginTop: 12 },
   segB: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  segOn: { backgroundColor: C.paper },
+  segOn: { backgroundColor: C.paper, ...shadow },
   segT: { fontFamily: F.semibold, fontSize: 14, color: C.soft },
   check: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 8, minHeight: 44 },
   box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: C.soft, alignItems: 'center', justifyContent: 'center' },
-  boxOn: { backgroundColor: C.coral, borderColor: C.coral },
-  tick: { width: 12, height: 7, borderLeftWidth: 3, borderBottomWidth: 3, borderColor: C.onCoral, transform: [{ translateY: -2 }, { rotate: '-45deg' }] },
+  boxOn: { backgroundColor: C.violet, borderColor: C.violet },
+  tick: { width: 12, height: 7, borderLeftWidth: 3, borderBottomWidth: 3, borderColor: '#fff', transform: [{ translateY: -2 }, { rotate: '-45deg' }] },
   bar: { height: 10, borderRadius: 5, overflow: 'hidden', marginTop: 8 },
   pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: C.mist, alignSelf: 'flex-start' },
   screen: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 48 },

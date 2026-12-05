@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MedalIcon } from '../../src/components/Medal';
 import { Bar, Btn, Card, H2, H3, LinkBtn, Quote, Row, Screen, Small } from '../../src/components/ui';
@@ -13,7 +13,8 @@ import * as D from '../../src/domain/state';
 import { useActions } from '../../src/lib/actions';
 import { useLoaded } from '../../src/lib/store';
 import { supabase } from '../../src/lib/supabase';
-import { C, F } from '../../src/lib/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { C, F, G, shadow } from '../../src/lib/theme';
 import { LetterSheet } from '../../src/sheets/Letters';
 import { ProfileSheet } from '../../src/sheets/Settings';
 import { PersonSheet } from '../../src/sheets/People';
@@ -25,7 +26,7 @@ function Level({ level, prior, run }: { level: number; prior: number; run: numbe
       <Text style={{ fontFamily: F.bold, fontSize: 20, color: '#fff' }}>Level {level}</Text>
       <Text style={st.heroSub}>of 10</Text>
       <View style={{ flexDirection: 'row', gap: 3, marginTop: 4 }}>
-        {Array.from({ length: 10 }, (_, k) => <View key={k} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: k < level ? C.coral : 'rgba(255,255,255,.25)' }} />)}
+        {Array.from({ length: 10 }, (_, k) => <View key={k} style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: k < level ? C.gold : 'rgba(255,255,255,.22)' }} />)}
       </View>
       {prior ? <Text style={[st.heroSub, { textAlign: 'right', marginTop: 6 }]}>Level {prior} returns{'\n'}in {pl(3 - run, 'kept day')}</Text> : null}
     </View>
@@ -67,7 +68,7 @@ export default function Today() {
     return () => { live = false; };
   }, []));
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.paper }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen testID="today">
         <Row>
           <Text style={st.hi} accessibilityRole="header" numberOfLines={1}>Hi, {s.profile.name}</Text>
@@ -83,6 +84,10 @@ export default function Today() {
         <Small>{fmtLong(today)}{sync === 'offline' ? ' · saved on this phone, will sync when online' : ''}</Small>
 
         <View style={st.hero}>
+          <LinearGradient colors={G.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          {/* Soft glows for depth */}
+          <View pointerEvents="none" style={[st.glow, { backgroundColor: 'rgba(255,106,77,.35)', right: -60, top: -70 }]} />
+          <View pointerEvents="none" style={[st.glow, { backgroundColor: 'rgba(255,207,90,.18)', left: -80, bottom: -110, width: 220, height: 220 }]} />
           <Row style={{ alignItems: 'flex-start' }}>
             <View>
               <Text style={st.big} testID="days">{ds}</Text>
@@ -108,7 +113,7 @@ export default function Today() {
         ) : null}
 
         {!d.in && !d.lapse && ds > 0 ? (
-          <Card testID="checkin-card">
+          <Card testID="checkin-card" style={{ backgroundColor: C.mintTint }}>
             <H3>Daily check-in</H3>
             <Small>Sober today? Every honest yes lays a brick.</Small>
             <Btn kind="ind" label="Sober today. Lay my brick" onPress={A.checkIn} testID="checkin" />
@@ -212,11 +217,11 @@ export default function Today() {
         ) : null}
 
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
-          <Card style={{ flex: 1, marginTop: 0 }}>
-            <Text style={[st.big, { fontSize: 40, lineHeight: 44, color: C.ink }]}>{s.ridden}</Text>
+          <Card style={{ flex: 1, marginTop: 0, backgroundColor: C.violetTint }}>
+            <Text style={[st.big, { fontSize: 40, lineHeight: 44, color: C.violet }]}>{s.ridden}</Text>
             <Small>times you rode out obsessive thoughts</Small>
           </Card>
-          <Card style={{ flex: 1, marginTop: 0 }}>
+          <Card style={{ flex: 1, marginTop: 0, backgroundColor: C.goldTint }}>
             <Small>Today's call</Small>
             {who ? (
               <Pressable accessibilityRole="button" onPress={() => router.navigate('/(tabs)/seven')}>
@@ -251,14 +256,15 @@ export default function Today() {
 
 const st = StyleSheet.create({
   hi: { fontFamily: F.heavy, fontSize: 28, color: C.ink, flexShrink: 1, marginTop: 8 },
-  sup: { borderRadius: 999, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', borderWidth: 1.5, borderColor: C.coral },
-  av: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.indigo, alignItems: 'center', justifyContent: 'center' },
-  hero: { backgroundColor: C.indigo, borderRadius: 24, padding: 18, marginTop: 10 },
+  sup: { borderRadius: 999, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderWidth: 1.5, borderColor: C.coral, backgroundColor: C.paper },
+  av: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.violet, alignItems: 'center', justifyContent: 'center' },
+  hero: { backgroundColor: C.indigo, borderRadius: 28, padding: 20, marginTop: 12, overflow: 'hidden', ...shadow },
+  glow: { position: 'absolute', width: 200, height: 200, borderRadius: 100, ...(Platform.OS === 'web' ? { filter: 'blur(40px)' } : {}) } as object,
   big: { fontFamily: F.heavy, fontSize: 80, lineHeight: 80, color: '#fff', letterSpacing: -3, fontVariant: ['tabular-nums'] },
   heroSub: { fontFamily: F.regular, fontSize: 14, lineHeight: 20, color: C.heroSub },
   pi: { flexDirection: 'row', gap: 12, alignItems: 'center', borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 10, minHeight: 54, marginTop: 4 },
-  ck: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: C.soft, alignItems: 'center', justifyContent: 'center' },
-  ckOn: { backgroundColor: C.coral, borderColor: C.coral },
-  tick: { width: 12, height: 7, borderLeftWidth: 3, borderBottomWidth: 3, borderColor: C.onCoral, transform: [{ translateY: -2 }, { rotate: '-45deg' }] },
+  ck: { width: 28, height: 28, borderRadius: 9, borderWidth: 2, borderColor: '#b9b6d8', alignItems: 'center', justifyContent: 'center' },
+  ckOn: { backgroundColor: C.violet, borderColor: C.violet },
+  tick: { width: 12, height: 7, borderLeftWidth: 3, borderBottomWidth: 3, borderColor: '#fff', transform: [{ translateY: -2 }, { rotate: '-45deg' }] },
   key: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 10 },
 });
