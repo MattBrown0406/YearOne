@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { addDays, diffDays, pl, type DateStr } from '../domain/dates';
 import { BEAT, MEDALS } from '../domain/milestones';
-import { foundation, medalEarned, runBricks } from '../domain/state';
+import { foundation, laidInRun, medalEarned, runBricks } from '../domain/state';
 import type { AppState } from '../domain/types';
 import { isBig, stoneUnits, wallRows } from '../domain/wall';
 import { C, F } from '../lib/theme';
@@ -34,7 +34,7 @@ function Brick({ s, k, today }: { s: AppState; k: number; today: DateStr }) {
   const st: (object | false | null)[] = [b.brick, big && b.big, cap && b.cap];
   if (future) st.push(b.future);
   else if (d.lapse) st.push({ backgroundColor: C.ink });
-  else if (d.in) st.push({ backgroundColor: C.coralSoft });
+  else if (laidInRun(s, date)) st.push({ backgroundColor: C.coralSoft });
   else if (!isToday) st.push(b.missed);
   if (M && !got) st.push(b.mk, future && { backgroundColor: C.bronzeTint });
   if (beat && !M) st.push(gotBeat ? null : b.rb);

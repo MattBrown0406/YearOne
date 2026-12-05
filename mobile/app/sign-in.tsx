@@ -28,7 +28,7 @@ export default function SignIn() {
       }
     } catch (err) {
       const m = err instanceof Error ? err.message : '';
-      setMsg(/invalid login/i.test(m) ? "That email and password don't match." : /already registered/i.test(m) ? 'You already have an account. Sign in instead.' : m || 'Something went wrong. Try again.');
+      setMsg(/banned/i.test(m) ? 'This account is suspended. If you think this is a mistake, email support@yearoneapp.com.' : /invalid login/i.test(m) ? "That email and password don't match." : /already registered/i.test(m) ? 'You already have an account. Sign in instead.' : m || 'Something went wrong. Try again.');
     } finally {
       setBusy(false);
     }

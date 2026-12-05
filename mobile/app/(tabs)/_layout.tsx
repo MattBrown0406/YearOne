@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useApp } from '../../src/lib/store';
 import { C, F } from '../../src/lib/theme';
@@ -41,10 +42,10 @@ const ICONS: Record<string, (c: string) => React.ReactNode> = {
 
 export default function TabsLayout() {
   const { state } = useApp();
-  // Signed out or switching accounts: nothing to show until the gate moves on.
-  if (!state) return null;
   return (
     <Tabs
+      // The tabs stay mounted (so a link straight to /plan opens Plan); each screen waits for the account to load.
+      screenLayout={({ children }) => (state ? children : <View style={{ flex: 1, backgroundColor: C.paper }} />)}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: C.coralInk,

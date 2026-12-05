@@ -351,3 +351,12 @@ describe('merging two phones', () => {
     expect(m.plan.meet.target).toBe(5);
   });
 });
+
+describe('long-term sobriety', () => {
+  it('counts every day since the sober date, not just the last year', () => {
+    const s = fresh('2003-03-01', T0);
+    expect(runBricks(s, T0)).toBe(daysSoberOn(s, T0) - 1); // today isn't checked in yet
+    const c = checkIn(s, T0, pools, rnd).state;
+    expect(runBricks(c, T0)).toBe(daysSoberOn(c, T0));
+  });
+});

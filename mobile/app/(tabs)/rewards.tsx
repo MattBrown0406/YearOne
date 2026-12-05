@@ -14,6 +14,7 @@ import { useLoaded } from '../../src/lib/store';
 import { C, F, TIER } from '../../src/lib/theme';
 import { LetterSheet } from '../../src/sheets/Letters';
 import { ProfileSheet } from '../../src/sheets/Settings';
+import { Report } from '../../src/sheets/Postcard';
 
 type Sub = 'cards' | 'letters' | 'ladder' | 'forward';
 
@@ -268,7 +269,7 @@ function Forward() {
         <>
           <H2>Notes passed on to you</H2>
           {received.map((c) => (
-            <View key={`${c.id}${c.date}`} style={st.li}><View style={{ flex: 1 }}><Quote size={17}>{c.x}</Quote><Small>{[c.f, c.r].filter(Boolean).join(' · ')}</Small></View></View>
+            <View key={`${c.id}${c.date}`} style={st.li}><View style={{ flex: 1 }}><Quote size={17}>{c.x}</Quote><Small>{[c.f, c.r].filter(Boolean).join(' · ')}</Small><Report id={c.id} /></View></View>
           ))}
         </>
       ) : null}

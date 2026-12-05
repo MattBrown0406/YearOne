@@ -102,9 +102,20 @@ export const daysSoberOn = (s: AppState, today: DateStr) => Math.max(0, diffDays
 const laid = (d?: { in?: boolean; lapse?: boolean }) => !!d && !d.lapse && !!d.in;
 
 /** Bricks in the current wall. */
+/** A day in the current run counts as laid when checked in, or when it came before the person joined (their
+ * sober date says they were sober). A reported return to use is never counted. */
+export const laidInRun = (s: AppState, d: DateStr) => {
+  const r = s.days[d];
+  if (r?.lapse) return false;
+  return !!r?.in || (diffDays(d, s.startDate) > 0 && diffDays(s.soberDate, d) >= 0);
+};
+
+/** Bricks in the current wall. */
 export function runBricks(s: AppState, today: DateStr) {
-  let n = 0;
-  for (let d = s.soberDate; diffDays(d, today) >= 0; d = addDays(d, 1)) if (laid(s.days[d])) n++;
+  const pre = Math.max(0, Math.min(diffDays(s.soberDate, s.startDate), diffDays(s.soberDate, today) + 1));
+  let n = pre;
+  const from = pre ? s.startDate : s.soberDate;
+  for (let d = from; diffDays(d, today) >= 0; d = addDays(d, 1)) if (laid(s.days[d])) n++;
   return n;
 }
 

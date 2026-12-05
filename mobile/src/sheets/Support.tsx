@@ -10,6 +10,7 @@ import { sendCommunityNote, type HardMessage } from '../lib/remote';
 import { useLoaded } from '../lib/store';
 import { C } from '../lib/theme';
 import { LetterSheet } from './Letters';
+import { Report } from './Postcard';
 
 export const NEVER_USE_ALONE = '800-484-3731';
 
@@ -137,6 +138,7 @@ export function RideItOutSheet() {
           <H3>{++step}. From {note.f}{note.r ? ` · ${note.r}` : ''}</H3>
           <Quote size={17}>{note.x}</Quote>
           <Small style={{ marginTop: 4 }}>Passed on to you through Pass it on.</Small>
+          <Report id={note.id} />
         </Card>
       ) : null}
       <Card>

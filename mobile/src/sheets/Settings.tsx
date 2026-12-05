@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { deleteAccount } from '../lib/remote';
 import { saveFile } from '../lib/share';
@@ -55,6 +56,11 @@ export function ProfileSheet() {
   const { state: s, today, setState, toast, closeSheet, openSheet, signOut, session } = app;
   const [P, setP] = useState(s.profile);
   const canFixDate = diffDays(s.startDate, today) <= 3 && s.runs.length === 0;
+  const router = useRouter();
+  const [staff, setStaff] = useState(false);
+  useEffect(() => {
+    supabase.rpc('is_moderator').then(({ data }) => setStaff(data === true), () => setStaff(false));
+  }, []);
   const [date, setDate] = useState(fmtUS(s.soberDate));
   return (
     <Sheet testID="profile">
@@ -91,6 +97,7 @@ export function ProfileSheet() {
           toast('Profile saved. Your next postcard will fit it.');
         }}
       />
+      {staff ? <Btn kind="ind" label="Admin portal" onPress={() => { app.closeAll(); router.push('/admin'); }} testID="admin-portal" /> : null}
       <H2>Settings</H2>
       <Btn kind="ghost" label="Reminders and notifications" onPress={() => openSheet(<RemindersSheet />)} />
       <Btn

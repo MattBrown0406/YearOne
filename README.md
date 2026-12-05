@@ -20,7 +20,7 @@ Year One is the third product alongside Sober Helpline and Family Bridge, and it
 - `prototype/index.html` is the original single-file, clickable prototype, with sample data.
 - `website/` is yearoneapp.com: home, privacy, terms and support pages, plus the recorder at `/r/` and the web app at `/app/`. It deploys to Vercel from `vercel.json`.
 - `store/` holds the App Store listing (`store/app-store-listing.md`) and screenshots. `brand/` holds the app icon and icon concepts.
-- `docs/` holds the product design, backend notes, moderation guide and bug audits.
+- `docs/` holds the product design, backend notes, admin and moderation guides, and bug audits.
 
 ## The idea in one paragraph
 

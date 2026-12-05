@@ -11,7 +11,7 @@ import { C } from '../lib/theme';
 type Reason = 'not-helpful' | 'harmful' | 'contact' | 'other';
 
 /** Anyone who receives a Pass it on note can report it. Three reports hide it until a reviewer looks again. */
-function Report({ id }: { id: string }) {
+export function Report({ id }: { id: string }) {
   const { toast, refreshServer } = useApp();
   const [open, setOpen] = useState(false);
   const [block, setBlock] = useState(true);

@@ -24,8 +24,10 @@ function Gate() {
   useEffect(() => {
     if (!ready || loadError) return;
     if (!session) { if (where !== 'sign-in') router.replace('/sign-in'); }
+    else if (where === 'admin') return; // the admin portal works without app state
     else if (!state) { if (where !== 'onboarding') router.replace('/onboarding'); }
-    else if (where === 'sign-in' || where === 'onboarding' || !where) router.replace('/(tabs)');
+    // The bare / route redirects itself (app/index.tsx); deep links like /plan or /admin are left alone.
+    else if (where === 'sign-in' || where === 'onboarding') router.replace('/(tabs)');
   }, [ready, session, state, where, router, loadError]);
 
   // Tapping a reminder opens the tab it is about, including when the tap started the app.
@@ -49,17 +51,16 @@ function Gate() {
       </View>
     );
   }
-  if (!ready) {
-    return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.field }}>
-        <ActivityIndicator color={C.coral} />
-      </View>
-    );
-  }
+  // The router is always mounted, so a deep link (like /admin or /plan) is known from the first render;
+  // until the account is loaded, a cover sits on top.
   return (
     <>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.paper } }} />
-      <Overlays />
+      {ready ? <Overlays /> : (
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', backgroundColor: C.field }}>
+          <ActivityIndicator color={C.coral} />
+        </View>
+      )}
     </>
   );
 }

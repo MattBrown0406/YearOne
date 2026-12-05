@@ -71,7 +71,9 @@ export function useLoaded() {
 export function AppProvider({ children }: { children: ReactNode }) {
   const [authReady, setAuthReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
-  const [loaded, setLoaded] = useState(false);
+  // Which account the loaded state belongs to (undefined: nothing loaded yet). `loaded` is true only when it
+  // matches the account signed in right now, so a fresh sign-in never looks loaded before its data arrives.
+  const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined);
   const [loadError, setLoadError] = useState(false);
   const [loadNonce, setLoadNonce] = useState(0);
   const [state, setStateRaw] = useState<AppState | null>(null);
@@ -83,6 +85,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [celQ, setCelQ] = useState<Celebration[]>([]);
   const [replay, setReplay] = useState<{ m: Celebration } | null>(null);
   const uid = session?.user.id ?? null;
+  const loaded = authReady && loadedFor === uid;
   const stateRef = useRef<AppState | null>(null);
   const base = useRef(0);
   const dirty = useRef(false);
@@ -202,7 +205,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Load the person's state for this account.
   useEffect(() => {
     let live = true;
-    setLoaded(false);
     setLoadError(false);
     apply(null as unknown as AppState);
     stateRef.current = null;
@@ -212,7 +214,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setReplay(null);
     base.current = 0;
     dirty.current = false;
-    if (!uid) { setLoaded(true); return; }
+    if (!uid) { setLoadedFor(null); return; }
     (async () => {
       const t = todayStr();
       let local: Local | null = null;
@@ -235,7 +237,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!remote && !local) {
         // Never start onboarding over an account we couldn't check: that could replace a whole year.
         setLoadError(true);
-        setLoaded(true);
+        setLoadedFor(uid);
         return;
       }
       let pick: AppState | null;
@@ -257,7 +259,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         dirty.current = local.dirty;
       }
       apply(pick as AppState);
-      setLoaded(true);
+      setLoadedFor(uid);
       if (pick) {
         pushed.current = { profile: JSON.stringify([pick.profile, pick.soberDate]), notif: '' };
         writeLocal(uid, pick);
