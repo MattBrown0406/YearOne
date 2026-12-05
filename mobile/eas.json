@@ -1,16 +1,23 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "local" },
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
   "build": {
-    "development": { "developmentClient": true, "distribution": "internal" },
-    "preview": { "distribution": "internal" },
-    "production": { "autoIncrement": false }
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal"
+    },
+    "production": {
+      "autoIncrement": false
+    }
   },
   "submit": {
     "production": {
-      "ios": {
-        "ascAppId": "SET_AFTER_CREATING_THE_APP_IN_APP_STORE_CONNECT",
-        "appleTeamId": "SET_TO_YOUR_APPLE_TEAM_ID"
-      }
+      "ios": {}
     }
   }
 }

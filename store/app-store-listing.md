@@ -15,7 +15,7 @@ App Store Connect → Apps → **+** → New App:
 | SKU | `yearone-ios-001` |
 | User access | Full access |
 
-After it's created, copy the **Apple ID** number shown under App Information into `mobile/eas.json` → `ascAppId`.
+If you create it here first, EAS finds it by the bundle ID on the first upload. If you don't, EAS offers to create it for you during that upload.
 Put your Team ID (from developer.apple.com → Membership) in `appleTeamId`.
 
 ## 2. App Information
@@ -144,10 +144,10 @@ From `mobile/`, with an Expo account (free):
 ```
 npx eas-cli@latest login
 npx eas-cli@latest init            # creates the EAS project and adds its ID to app.json
-npx eas-cli@latest build -p ios --profile production
-npx eas-cli@latest submit -p ios --latest
+npx eas-cli@latest build -p ios --profile production --auto-submit
 ```
-EAS signs into your Apple Developer account and creates the certificates and provisioning profile. Then pick the build under version 1.0 in App Store Connect, and submit for review.
+EAS signs into your Apple Developer account, creates the certificates and provisioning profile, builds in the
+cloud (about 15–25 minutes) and uploads the build to App Store Connect. Apple then processes it (10–30 minutes). Then pick the build under version 1.0 in App Store Connect, and submit for review.
 
 ## Before you submit: checklist
 - [ ] yearoneapp.com is live (privacy, support, terms and /r/ must load).
