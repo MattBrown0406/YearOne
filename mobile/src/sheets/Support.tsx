@@ -13,6 +13,8 @@ import { C } from '../lib/theme';
 import { LetterSheet } from './Letters';
 import { BreatheSheet, ExperienceCard, ExperienceSheet, FindMeetingCard, GroupTextSheet, MeetingFinderSheet, Scale } from './Moment';
 import * as M from '../domain/moment';
+import { askSafe } from '../domain/weekly';
+import { NaloxoneCard, SafeCheck, SelfCheckSheet, WarningSignsSheet } from './Weekly';
 import { Report } from './Postcard';
 
 export const NEVER_USE_ALONE = '800-484-3731';
@@ -50,6 +52,8 @@ export function SupportSheet() {
       {hard.length ? <Btn kind="ghost" label="Read the letter you wrote for a hard day" onPress={() => openSheet(<LetterSheet id={hard[hard.length - 1].id} />)} /> : null}
       <Btn kind="ghost" label="Write it out" onPress={() => openSheet(<WriteSheet mode="self" />)} testID="write-open" />
       <CrisisCard />
+      {s.warn.signs.length ? <Btn kind="ghost" label="Check in on my warning signs" onPress={() => openSheet(<SelfCheckSheet />)} /> : <Btn kind="ghost" label="Choose my warning signs" onPress={() => openSheet(<WarningSignsSheet />)} />}
+      <NaloxoneCard />
       <Card>
         <H3>I used</H3>
         <Small>Using is the addiction. Telling the truth is recovery. We'll get you safe, connected and back on your plan.</Small>
@@ -104,6 +108,9 @@ export function RideItOutSheet() {
   const [a, setA] = useState<number | null>(null);
   const [ending, setEnding] = useState(false);
   const evidence = M.rideEvidenceLine(s.rides, s.ridden);
+  // Late at night, or a second time today: ask first whether they're safe (it never blocks the steps below).
+  const [safeAsk] = useState(() => askSafe(s, today));
+  const contractPerson = callPerson(s);
   const finish = (before: number | null, after: number | null) => {
     const r = D.rodeItOut(M.logRide(s, before, after), today, pools);
     setState(r.state);
@@ -121,6 +128,7 @@ export function RideItOutSheet() {
     <Sheet testID="ride-sheet">
       <SheetTitle kicker="Ride it out" title="Fifteen minutes. That's all this asks." />
       <Small>Obsessive thoughts about returning to use rise, peak and pass. Stay with these steps until they do.</Small>
+      {safeAsk ? <SafeCheck who={contractPerson ? { n: contractPerson.n, phone: contractPerson.phone } : null} /> : null}
       <Card>
         <H3>How strong is it right now?</H3>
         <Scale value={b} onChange={setB} testID="ride-b" />

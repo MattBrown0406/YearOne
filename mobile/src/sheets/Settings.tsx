@@ -9,6 +9,7 @@ import { Btn, Check, Choice, Field, H2, LinkBtn, Small } from '../components/ui'
 import { diffDays, fmtUS, parseUS, tfmt, tmin } from '../domain/dates';
 import { MATTERS, PATHS, TONES } from '../domain/postcards';
 import { NKINDS, notifsFor } from '../domain/reminders';
+import { NaloxoneQuestion } from './Weekly';
 import * as D from '../domain/state';
 import type { NotifPrefs, Profile, RecoveryPath, Tone } from '../domain/types';
 import { askForNotifications, sendTestNotification } from '../lib/notify';
@@ -69,6 +70,7 @@ export function ProfileSheet() {
       <Small>Only you see this. It shapes which Year One messages reach you.</Small>
       <ProfileFields P={P} set={setP} />
       <RegionField P={P} set={setP} />
+      <NaloxoneQuestion P={P} set={setP} />
       <Choice
         label="Postcards come from"
         options={[['1', 'My people, people further along, and Year One'], ['0', 'People further along and Year One']]}

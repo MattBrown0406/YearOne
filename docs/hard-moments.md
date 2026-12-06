@@ -46,3 +46,49 @@ Mindfulness app, so the sheet tells watch owners where to find it (Mindfulness, 
 
 ## Needs a new build
 `expo-sms` and `expo-haptics` are native modules: these features reach iPhones in the next EAS build.
+
+# Staying ahead of it: added in version 1.2
+
+## Personal warning signs
+On the Plan tab ("Staying ahead of it"), the person picks the signs that have come before using for them.
+- **Year One can notice these** from their own records, on the phone only: no call with anyone in the Seven for 5
+  days; no meeting in 7 days; plan under 60% and lower than last week (from day 4 of the plan week); no check-in on
+  2 of the last 3 days; Ride it out late at night or 3+ times in 3 days; 2+ doses not ticked off in 3 days.
+  New members get a few days before anything is watched.
+- **Only they can notice these** (isolating, "just once" thinking, sleep, resentment, old places, secrets, stress,
+  running on empty): checked in the weekly review, or any time from Support.
+- When **two or more** of their own signs show together, Today shows a gentle card: what was seen, one small step
+  (call the next person in the Seven, Ride it out, weekly review), and "I'm OK, thanks", which quiets it for 3 days.
+  Never on a return-to-use day.
+- **Contract term:** "When my warning signs stack up, I let ___ know." The card then offers one tap to text that
+  person a prepared message (opens Messages; nothing is sent automatically). Choosing someone takes effect now;
+  going back to "only me" waits 72 hours.
+Logic: `mobile/src/domain/weekly.ts`.
+
+## Weekly review
+Due Sunday (or Monday, if Sunday got away), with a Sunday reminder an hour before the evening one (discreet text).
+It shows the week in numbers (days kept, check-ins, plan score, meetings, people in the Seven talked with, doses or
+times ridden out), then asks for one win, one hard moment, the self-noticed warning signs, anything hard coming up
+(with an optional date that goes onto their hard dates), and one thing to do differently. "Adjust my plan" goes to
+the Plan tab. Also on the Plan tab any time.
+
+## Weekly summary (Contract term)
+"Each week, I send a summary to ___", with the fields the person chooses: days kept, check-ins, meetings, plan
+score, medication taken, people talked with. Never notes, letters or anything written. After the weekly review the
+app offers to text it (prepared in Messages). Sharing more takes effect now; sharing less, or changing who, waits 72
+hours, like every loosening of the Contract. People named in the Contract can't be removed from the Seven until the
+Contract changes.
+
+## Medication refills
+Reminders 5 days and 2 days before each refill date (discreet: "time to call the pharmacy"; full text names the
+medication). Today shows a refill card from 5 days out, and "I picked it up" asks how many days the new supply
+lasts.
+
+## Are you safe right now?
+Ride it out asks first when it's opened after 10 pm or before 5 am, or a second time in a day. "No" shows Call 988,
+Text 988, the person they call in their Contract, and 911. The steps below are never blocked.
+
+## Naloxone
+Onboarding asks everyone "Do you have naloxone (Narcan) at home?" (fentanyl is in much of the supply, including
+pills and stimulants). "No" or "Not sure" explains it's sold without a prescription and links NEXT Distro for free
+naloxone. Support shows a naloxone card until they say they have it; the answer can be changed in Profile.

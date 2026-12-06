@@ -14,7 +14,7 @@ export type Letter = { id: string; d: number; f: string; x: string; audioPath?: 
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const uid = (p: string) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-export const PROFILE_DEFAULT: Profile = { name: '', region: '', path: 'other', meds: false, matters: [], kid: '', pet: '', why: '', tone: 'warm', people: true };
+export const PROFILE_DEFAULT: Profile = { name: '', region: '', path: 'other', meds: false, matters: [], kid: '', pet: '', why: '', tone: 'warm', people: true, naloxone: '' };
 
 /**
  * Days the person was already sober before they started using the app count as laid bricks (no postcards:
@@ -53,7 +53,7 @@ function baseState(opts: { profile: Profile; soberDate: DateStr; today: DateStr 
     wkScores: {},
     keptWeeks: 0,
     wkEval: null,
-    contract: { call: '', stepUp: '', witness: '', signed: null },
+    contract: { call: '', stepUp: '', witness: '', warn: '', sum: '', signed: null },
     pend: {},
     seven: [],
     storms: [],
@@ -68,6 +68,8 @@ function baseState(opts: { profile: Profile; soberDate: DateStr; today: DateStr 
     rides: [],
     exp: { cost: [], gain: [] },
     meetPref: '',
+    warn: { signs: [], self: {}, snooze: null, told: null },
+    reviews: [],
     rideDraws: { date: null, n: 0 },
     callDraw: null,
     svcDraw: null,
@@ -97,6 +99,8 @@ export function migrate(raw: unknown, today: DateStr): AppState | null {
   out.rides = Array.isArray(r.rides) ? r.rides : [];
   out.exp = { cost: Array.isArray(r.exp?.cost) ? r.exp.cost : [], gain: Array.isArray(r.exp?.gain) ? r.exp.gain : [] };
   out.meetPref = typeof r.meetPref === 'string' ? r.meetPref : '';
+  out.warn = { ...base.warn, ...(r.warn || {}), self: { ...(r.warn?.self || {}) } };
+  out.reviews = Array.isArray(r.reviews) ? r.reviews : [];
   return out;
 }
 
@@ -311,6 +315,15 @@ export function rungState(s: AppState, id: string, d: number, today: DateStr): '
  * Change a Contract term. Setting a term for the first time takes effect now. Changing or removing an
  * existing commitment waits 72 hours, so it is decided on a clear day, and the witness can be told.
  */
+/** A weekly summary change that only adds: the same person, and every field shared before is still shared. */
+export function sumStricter(cur: string, next: string) {
+  const [a, af = ''] = cur.split('|');
+  const [b, bf = ''] = next.split('|');
+  if (!a || a !== b) return false;
+  const have = new Set(bf.split(',').filter(Boolean));
+  return af.split(',').filter(Boolean).every((f) => have.has(f));
+}
+
 export function changeContract(s0: AppState, k: ContractKey, v: string, label: string, today: DateStr, now: number = Date.now()): { state: AppState; now: boolean; message: string } {
   const s = clone(s0);
   const cur = s.contract[k];
@@ -321,7 +334,8 @@ export function changeContract(s0: AppState, k: ContractKey, v: string, label: s
     touch(s);
     return { state: s, now: true, message: had ? 'Kept as it was.' : 'No change.' };
   }
-  if (!cur) {
+  // Adding to a weekly summary (same person, more shared) is stricter: in effect now, like a new term.
+  if (!cur || (k === 'sum' && sumStricter(cur, v))) {
     s.contract[k] = v;
     delete s.pend[k];
     if (!s.contract.signed && s.contract.call) s.contract.signed = today;

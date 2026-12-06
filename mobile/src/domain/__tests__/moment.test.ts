@@ -7,7 +7,7 @@ import type { AppState } from '../types';
 const T0 = '2026-03-02';
 const fresh = (soberDate = T0, today = T0): AppState =>
   createInitialState({
-    profile: { name: 'Sam', region: 'Ohio', path: '12step', meds: false, matters: [], kid: '', pet: '', why: '', tone: 'warm', people: false },
+    profile: { name: 'Sam', region: 'Ohio', path: '12step', meds: false, matters: [], kid: '', pet: '', why: '', tone: 'warm', people: false, naloxone: '' },
     soberDate, today,
   });
 

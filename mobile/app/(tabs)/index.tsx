@@ -19,6 +19,7 @@ import { LetterSheet } from '../../src/sheets/Letters';
 import { ProfileSheet } from '../../src/sheets/Settings';
 import { PersonSheet } from '../../src/sheets/People';
 import { ReturnToUseSheet, RideItOutSheet, SupportSheet } from '../../src/sheets/Support';
+import { RefillCard, ReviewCard, WarningCard } from '../../src/sheets/Weekly';
 
 function Level({ level, prior, run }: { level: number; prior: number; run: number }) {
   return (
@@ -154,6 +155,10 @@ export default function Today() {
               : kept ? 'Today is kept. Your postcard is in Rewards.' : "Check in and finish today's plan to keep the day and earn a postcard."}
           </Small>
         </Card>
+
+        <RefillCard />
+        <WarningCard />
+        <ReviewCard />
 
         {lr ? (
           <Card>

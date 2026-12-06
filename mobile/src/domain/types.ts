@@ -16,6 +16,8 @@ export type Profile = {
   tone: Tone;
   /** Postcards come from the person's own people too (otherwise only the library and community). */
   people: boolean;
+  /** Has naloxone at home: '' (not asked yet), yes, no, unsure, or skip (prefer not to say). */
+  naloxone: '' | 'yes' | 'no' | 'unsure' | 'skip';
 };
 
 export type DayRecord = { in?: boolean; lapse?: boolean };
@@ -32,9 +34,13 @@ export type Plan = {
   svc: Service[];
 };
 
-/** Written by the person on a clear day. `signed` is the day it was first signed. */
-export type Contract = { call: string; stepUp: string; witness: string; signed: DateStr | null };
-export type ContractKey = 'call' | 'stepUp' | 'witness';
+/**
+ * Written by the person on a clear day. `signed` is the day it was first signed.
+ * `warn`: the person in the Seven (id) to text when warning signs stack up ('' = tell only me).
+ * `sum`: a weekly summary: "<person id>|<field>,<field>…" ('' = none). See domain/weekly.ts.
+ */
+export type Contract = { call: string; stepUp: string; witness: string; warn: string; sum: string; signed: DateStr | null };
+export type ContractKey = 'call' | 'stepUp' | 'witness' | 'warn' | 'sum';
 /** A Contract change waiting out its 72 hours. `at` is when it takes effect (ISO timestamp). */
 export type Pending = { v: string; label: string; at: string };
 
@@ -42,6 +48,8 @@ export type Pending = { v: string; label: string; at: string };
 export type Person = { id: string; n: string; r: string; phone: string; last: DateStr | null; loc?: boolean };
 /** One time through Ride it out: how strong the obsessive thoughts were at the start (b) and the end (a), 0–10. */
 export type Ride = { at: string; b: number | null; a: number | null };
+/** A weekly review. `w` is the Sunday the week ends on. */
+export type Review = { w: DateStr; at: string; win: string; hard: string; ahead: string; next: string };
 /** One line of "What my experience shows me". */
 export type ExpItem = { id: string; x: string };
 export type Storm = { id: string; n: string; date: DateStr; p: string };
@@ -73,7 +81,7 @@ export type NotifPrefs = {
   evening: string;
   quietStart: string;
   quietEnd: string;
-  k: Record<'morning' | 'evening' | 'meds' | 'meetings' | 'milestones' | 'storms' | 'arrivals' | 'quiet', boolean>;
+  k: Record<'morning' | 'evening' | 'meds' | 'meetings' | 'milestones' | 'storms' | 'arrivals' | 'quiet' | 'review', boolean>;
 };
 
 export type AppState = {
@@ -112,6 +120,13 @@ export type AppState = {
   exp: { cost: ExpItem[]; gain: ExpItem[] };
   /** The fellowship the online meeting finder looks in first (aa, na, smart…), once chosen. */
   meetPref: string;
+  /**
+   * Personal warning signs, picked by the person. Watched only on this phone. `self`: signs only the person can
+   * see, as they reported them on a date. `snooze`: no warning card until after this date. `told`: the last day
+   * the person texted their Contract person about it.
+   */
+  warn: { signs: string[]; self: Record<DateStr, string[]>; snooze: DateStr | null; told: DateStr | null };
+  reviews: Review[];
   rideDraws: { date: DateStr | null; n: number };
   callDraw: DateStr | null;
   svcDraw: DateStr | null;

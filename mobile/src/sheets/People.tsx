@@ -53,7 +53,8 @@ export function PersonSheet({ id }: { id?: string }) {
   const [r, setR] = useState(p?.r || '');
   const [phone, setPhone] = useState(p?.phone || '');
   const [loc, setLoc] = useState(!!p?.loc);
-  const onContract = !!p && (s.contract.call === p.id || s.pend.call?.v === p.id);
+  const inTerm = (v?: string) => !!p && !!v && (v === p.id || v.split('|')[0] === p.id);
+  const onContract = !!p && [s.contract.call, s.pend.call?.v, s.contract.warn, s.pend.warn?.v, s.contract.sum, s.pend.sum?.v].some(inTerm);
   return (
     <Sheet testID="person">
       <SheetTitle kicker="Your Seven" title={p ? `Edit ${p.n}` : 'Add someone you would call'} />
@@ -83,7 +84,7 @@ export function PersonSheet({ id }: { id?: string }) {
           kind="ghost"
           label={`Remove ${p.n}`}
           onPress={() => {
-            if (onContract) { toast(`${p.n} is the person you call in your Contract. Change that first, on the Plan tab.`); return; }
+            if (onContract) { toast(`${p.n} is named in your Contract. Change that first, on the Plan tab.`); return; }
             setState(D.update(s, (x) => { x.seven = x.seven.filter((q) => q.id !== p.id); }));
             closeSheet();
           }}

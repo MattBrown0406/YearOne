@@ -12,6 +12,8 @@ import { useLoaded } from '../../src/lib/store';
 import { C, F } from '../../src/lib/theme';
 import { PlanFormSheet, ServiceIdeasSheet } from '../../src/sheets/PlanForms';
 import { RemindersSheet } from '../../src/sheets/Settings';
+import { RefillSheet, SummaryTerm, WarningSignsSheet, WeeklyReviewSheet } from '../../src/sheets/Weekly';
+import { reviewWeek, signOf } from '../../src/domain/weekly';
 
 function Meter({ n, v }: { n: string; v: [number, number] }) {
   return (
@@ -24,7 +26,7 @@ function Meter({ n, v }: { n: string; v: [number, number] }) {
 }
 
 function Contract() {
-  const { state: s, today, setState, toast } = useLoaded();
+  const { state: s, today, setState, toast, openSheet } = useLoaded();
   const c = s.contract;
   const [stepUp, setStepUp] = useState(s.pend.stepUp?.v ?? c.stepUp);
   const [witness, setWitness] = useState(s.pend.witness?.v ?? c.witness);
@@ -85,6 +87,14 @@ function Contract() {
             setState(r.state);
             toast(r.message);
           }} />
+        </View>
+        <View style={st.term}>
+          <B>When my warning signs stack up, I let someone know</B>
+          <Small muted={false}>{(s.pend.warn?.v ?? c.warn) ? `I text ${callName(s.pend.warn?.v ?? c.warn)}.` : 'Only I see it.'}</Small>
+          <Btn kind="ghost" mini label="Choose" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<WarningSignsSheet />)} />
+        </View>
+        <View style={st.term}>
+          <SummaryTerm />
         </View>
         <View style={st.term}>
           <B>What a return to use never takes</B>
@@ -179,7 +189,7 @@ export default function Plan() {
                 <Small muted={left > 3} style={left <= 3 ? { color: C.coralInk, fontFamily: F.semibold } : undefined}>{left < 0 ? 'Refill overdue' : left === 0 ? 'Refill due today' : `Refill in ${pl(left, 'day')}`}</Small>
               </View>
               <View style={{ gap: 6 }}>
-                <Btn kind="ghost" mini label="Refilled" onPress={() => { setState(D.update(s, (n) => { const q = n.plan.meds.find((y) => y.id === m.id); if (q) q.refill = addDays(today, 30); })); toast('Refill logged. Next one in 30 days.'); }} />
+                <Btn kind="ghost" mini label="Refilled" onPress={() => openSheet(<RefillSheet id={m.id} />)} />
                 <Btn kind="ghost" mini label="Remove" accessibilityLabel={`Remove ${m.n}`} onPress={() => remove('meds', m.id)} />
               </View>
             </View>
@@ -217,6 +227,17 @@ export default function Plan() {
             </View>
             <Stepper label="in-person goal" value={P.inTarget} min={1} max={21} onChange={(v) => setState(D.update(s, (n) => { n.plan.inTarget = v; }))} />
           </Row>
+        </Card>
+        <H2>Staying ahead of it</H2>
+        <Card testID="signs-card">
+          <B>My warning signs</B>
+          <Small>{s.warn.signs.length ? s.warn.signs.map((k) => signOf(k)?.label).filter(Boolean).join(' · ') : "The signs that have come before using for you. Year One watches the ones it can see, only on this phone."}</Small>
+          <Btn kind="ghost" mini label={s.warn.signs.length ? 'Edit' : 'Choose my warning signs'} style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<WarningSignsSheet />)} testID="signs-open" />
+        </Card>
+        <Card>
+          <B>Weekly review</B>
+          <Small>Every Sunday: your week in numbers, a win, a hard moment, what's coming, and next week's plan.</Small>
+          <Btn kind="ghost" mini label="Review this week" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<WeeklyReviewSheet week={reviewWeek(today)} />)} testID="review-plan-open" />
         </Card>
         <Contract />
       </Screen>

@@ -1,11 +1,11 @@
-import { diffDays, tfmt, tmin, type DateStr } from './dates';
+import { diffDays, dow, tfmt, tmin, type DateStr } from './dates';
 import { MEDALS } from './milestones';
 import { due, firstTime } from './plan';
 import type { AppState, NotifPrefs } from './types';
 
 export const NOTIF_DEFAULT: NotifPrefs = {
   on: true, discreet: true, morning: '8:00 am', evening: '8:00 pm', quietStart: '10:00 pm', quietEnd: '7:00 am',
-  k: { morning: true, evening: true, meds: true, meetings: true, milestones: true, storms: true, arrivals: true, quiet: true },
+  k: { morning: true, evening: true, meds: true, meetings: true, milestones: true, storms: true, arrivals: true, quiet: true, review: true },
 };
 
 export const NKINDS: [keyof NotifPrefs['k'], string, string][] = [
@@ -17,6 +17,7 @@ export const NKINDS: [keyof NotifPrefs['k'], string, string][] = [
   ['storms', 'Hard dates', 'Two weeks ahead to write a plan, and the morning of.'],
   ['arrivals', 'Postcards and messages', 'When something arrives from your people.'],
   ['quiet', 'Thinking of you', "If you haven't opened the app in three days. Never a guilt trip."],
+  ['review', 'Weekly review', 'Sunday evening: a few minutes to look back at your week and plan the next.'],
 ];
 
 export type Notif = { v: number; t: string; kind: string; body: string; go: string };
@@ -56,6 +57,16 @@ export function notifsFor(s: AppState, date: DateStr): Notif[] {
     if (g === 0) add(tmin(N.morning), 'storms', "Today's plan has a note for you.", `Today is ${x.n}. Your plan is ready.`, 'year');
     if (g === 14 && !x.p.trim()) add(tmin(N.morning), 'storms', "A date is coming up. Plan it while it's calm.", `${x.n} is in two weeks. Write your plan while it's calm.`, 'year');
   });
+  // Refills: a heads-up 5 days and 2 days before, so there's never a gap. Discreet text names no medication.
+  if (K.meds) s.plan.meds.forEach((m) => {
+    const g = diffDays(date, m.refill);
+    if (g === 5 || g === 2) add(tmin(N.morning), 'refill', 'A reminder you set: time to call the pharmacy.', `${m.n} runs out in ${g} days. Call your pharmacy or prescriber today so there's no gap.`, 'plan');
+  });
+  // Sunday: the weekly review, an hour before the evening reminder.
+  if (K.review && dow(date) === 0 && !s.reviews.some((r) => r.w === date) && diffDays(s.startDate, date) >= 3) {
+    const ev = tmin(N.evening);
+    if (ev !== null) add(Math.max(0, ev - 60), 'review', 'A few quiet minutes for your week.', 'Your weekly review is ready: look back at your week and plan the next one.', 'today');
+  }
   if (K.evening && !s.kept[date]) add(tmin(N.evening), 'evening', "A few things are left on today's plan.", "Check in and finish today's plan to keep the day.", 'today');
 
   let n = 0;

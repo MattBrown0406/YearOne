@@ -11,6 +11,7 @@ import { useApp } from '../src/lib/store';
 import { C, F } from '../src/lib/theme';
 import { LocationHelp } from '../src/sheets/People';
 import { RegionField } from '../src/sheets/Settings';
+import { NaloxoneQuestion } from '../src/sheets/Weekly';
 
 export default function Onboarding() {
   const { today, setState, signOut } = useApp();
@@ -81,6 +82,7 @@ export default function Onboarding() {
             <T>It shapes the messages Year One writes for you. Any path, or none yet, is welcome.</T>
             <Choice options={PATHS as [RecoveryPath, string][]} value={P.path} onChange={(v) => up({ path: v })} />
             <Check label="I take medication for my recovery" sub="Medication taken as prescribed is recovery." value={P.meds} onChange={(v) => up({ meds: v })} />
+            <NaloxoneQuestion P={P} set={setP} />
           </>
         ) : null}
         {step === 3 ? (

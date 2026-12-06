@@ -20,7 +20,7 @@ const pools = { people: [], community: [] };
 const rnd = () => 0.5;
 const fresh = (soberDate = T0, today = T0): AppState =>
   createInitialState({
-    profile: { name: 'Sam', region: 'Ohio', path: '12step', meds: false, matters: ['kids'], kid: 'Mia', pet: '', why: 'my kids', tone: 'warm', people: false },
+    profile: { name: 'Sam', region: 'Ohio', path: '12step', meds: false, matters: ['kids'], kid: 'Mia', pet: '', why: 'my kids', tone: 'warm', people: false, naloxone: '' },
     soberDate, today,
   });
 
