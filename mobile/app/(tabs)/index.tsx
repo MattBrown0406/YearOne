@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MedalIcon } from '../../src/components/Medal';
 import { Bar, Btn, Card, H2, H3, LinkBtn, Quote, Row, Screen, Small } from '../../src/components/ui';
-import { Wall } from '../../src/components/Wall';
+import { WALL, Wall } from '../../src/components/Wall';
 import { addDays, diffDays, fmtLong, pl } from '../../src/domain/dates';
 import { BEAT, MEDALS, MS } from '../../src/domain/milestones';
 import { due, weekStart, weekStats } from '../../src/domain/plan';
@@ -177,16 +177,24 @@ export default function Today() {
         ) : null}
         <Wall s={s} today={today} />
         <View style={st.key}>
-          {([[C.coralSoft, 'Checked in'], ['#e0a84a', 'Milestone earned'], [C.bronzeTint, 'Milestone ahead'], ...(s.beat ? [[BEAT.b, 'Farther than last time']] : []), [C.line, 'Ahead']] as [string, string][]).map(([c, l]) => (
+          {([
+            [{ backgroundColor: WALL.brick, borderTopWidth: 1, borderTopColor: WALL.brickHi }, 'Sober day'],
+            [{ backgroundColor: '#d9a441', borderTopWidth: 1, borderTopColor: '#ffe08a' }, 'Milestone'],
+            ...(s.beat ? [[{ backgroundColor: BEAT.b }, 'Farther than last time']] : []),
+            [{ backgroundColor: WALL.missed }, 'Not checked in'],
+            [{ borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' }, 'Still to build'],
+          ] as [object, string][]).map(([sw, l]) => (
             <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 14, height: 10, borderRadius: 2, backgroundColor: c }} />
+              <View style={{ backgroundColor: WALL.panel, padding: 2, borderRadius: 3 }}>
+                <View style={[{ width: 16, height: 10, borderRadius: 1 }, sw]} />
+              </View>
               <Small>{l}</Small>
             </View>
           ))}
         </View>
 
         <H2>Milestones</H2>
-        <Small>Each one turns its brick a new color for good. Tap one you've earned to celebrate again.</Small>
+        <Small>Each one sets a metal plate into your wall, for good. Tap one you've earned to celebrate again.</Small>
         <View style={{ flexDirection: 'row', marginTop: 12 }}>
           {MEDALS.map((M) => {
             const got = D.medalEarned(s, M.m);
