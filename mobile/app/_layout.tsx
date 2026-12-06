@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Overlays } from '../src/components/Overlays';
 import { Btn, H2, Small } from '../src/components/ui';
 import { AppProvider, useApp } from '../src/lib/store';
+import { OrgProvider } from '../src/lib/org';
 import { C } from '../src/lib/theme';
 
 const TABS = ['today', 'rewards', 'seven', 'year', 'plan'];
@@ -23,8 +24,8 @@ function Gate() {
   const lastResponse = Platform.OS === 'web' ? null : Notifications.useLastNotificationResponse();
   useEffect(() => {
     if (!ready || loadError) return;
-    if (!session) { if (where !== 'sign-in') router.replace('/sign-in'); }
-    else if (where === 'admin') return; // the admin portal works without app state
+    if (!session) { if (where !== 'sign-in' && where !== 'partners') router.replace('/sign-in'); } // the partner portal has its own sign-in
+    else if (where === 'admin' || where === 'partners' || where === 'centers') return; // the portals work without app state
     else if (!state) { if (where !== 'onboarding') router.replace('/onboarding'); }
     // The bare / route redirects itself (app/index.tsx); deep links like /plan or /admin are left alone.
     else if (where === 'sign-in' || where === 'onboarding') router.replace('/(tabs)');
@@ -73,7 +74,9 @@ export default function Root() {
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <AppProvider>
-        <Gate />
+        <OrgProvider>
+          <Gate />
+        </OrgProvider>
       </AppProvider>
     </SafeAreaProvider>
   );

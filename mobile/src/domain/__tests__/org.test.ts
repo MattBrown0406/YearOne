@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { addDays } from '../dates';
+import { memberDay, memberDays } from '../org';
+import { createInitialState } from '../state';
+import type { AppState } from '../types';
+
+const T0 = '2026-03-02';
+const fresh = (start = T0): AppState =>
+  createInitialState({
+    profile: { name: 'Sam', region: 'Ohio', path: '12step', meds: true, matters: [], kid: '', pet: '', why: 'my kids', tone: 'warm', people: false, naloxone: '' },
+    soberDate: addDays(start, -40), today: start,
+  });
+
+describe('treatment center daily summaries', () => {
+  it('counts only, from the record, numbered from discharge', () => {
+    const s = fresh();
+    s.plan.meds = [{ id: 'm1', n: 'Buprenorphine 8 mg', times: ['8:00 am', '8:00 pm'], refill: addDays(T0, 20), from: T0 }];
+    s.days[T0] = { in: true };
+    s.kept[T0] = true;
+    s.plog[T0] = { m1_0: 1, xm: 2 };
+    s.rides = [{ at: new Date(`${T0}T21:00:00`).toISOString(), b: 8, a: 3 }, { at: new Date(`${T0}T22:00:00`).toISOString(), b: 6, a: null }];
+    s.seven = [{ id: 'p', n: 'Dave', r: 'sponsor', phone: '555', last: T0 }];
+    const row = memberDay(s, T0, addDays(T0, -10));
+    expect(row).toEqual({
+      d: 10, checked_in: true, lapse: false, kept: true, meetings: 2, plan_due: 2, plan_done: 1,
+      doses_due: 2, doses_taken: 1, rides: 2, ride_before: 8, ride_after: 3, seven: 1,
+    });
+    // Nothing anyone wrote, and no names, ever.
+    const text = JSON.stringify(row);
+    for (const secret of ['Dave', 'sponsor', 'Buprenorphine', 'my kids', 'Sam', '555']) expect(text).not.toContain(secret);
+  });
+
+  it('a return to use is a lapse, never a check-in', () => {
+    const s = fresh();
+    s.days[T0] = { lapse: true, in: false };
+    expect(memberDay(s, T0, T0)).toMatchObject({ d: 0, lapse: true, checked_in: false });
+  });
+
+  it('sends days from discharge, but not before the person started using Year One', () => {
+    const s = fresh(); // joined T0, sober 40 days earlier (those days are filled in, but not known day by day)
+    const today = addDays(T0, 4);
+    const fromDischarge = memberDays(s, addDays(T0, -20), today);
+    expect(fromDischarge.map((r) => r.d)).toEqual([20, 21, 22, 23, 24]);
+    const dischargedLater = memberDays(s, addDays(T0, 2), today);
+    expect(dischargedLater.map((r) => r.d)).toEqual([0, 1, 2]);
+    const recent = memberDays(s, addDays(T0, -20), today, addDays(today, -1));
+    expect(recent.map((r) => r.d)).toEqual([23, 24]);
+  });
+
+  it('not yet discharged: nothing to send', () => {
+    const s = fresh();
+    expect(memberDays(s, addDays(T0, 30), T0)).toEqual([]);
+  });
+});

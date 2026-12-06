@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C, F, G, shadow } from '../lib/theme';
+import { useBrand } from '../lib/brand';
 
 type TP = { children?: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number; testID?: string; selectable?: boolean };
 
@@ -18,7 +19,7 @@ export const H3 = ({ children, style }: TP) => <Text accessibilityRole="header" 
 export const Small = ({ children, style, muted = true, testID }: TP & { muted?: boolean }) => (
   <Text style={[s.small, muted && { color: C.soft }, style]} testID={testID}>{children}</Text>
 );
-export const Kicker = ({ children, style }: TP) => <Text style={[s.kicker, style]}>{children}</Text>;
+export const Kicker = ({ children, style }: TP) => { const brand = useBrand(); return <Text style={[s.kicker, { color: brand.tint }, style]}>{children}</Text>; };
 export const Quote = ({ children, style, size = 19 }: TP & { size?: number }) => (
   <Text style={[s.quote, { fontSize: size, lineHeight: size * 1.45 }, style]}>{children}</Text>
 );
@@ -33,7 +34,8 @@ type BtnKind = 'pri' | 'ind' | 'ghost' | 'mist';
 export function Btn({
   label, onPress, kind = 'mist', disabled, mini, style, testID, accessibilityLabel,
 }: { label: string; onPress?: () => void; kind?: BtnKind; disabled?: boolean; mini?: boolean; style?: StyleProp<ViewStyle>; testID?: string; accessibilityLabel?: string }) {
-  const grad = kind === 'pri' ? G.coral : kind === 'ind' ? G.indigo : null;
+  const brand = useBrand();
+  const grad = kind === 'pri' ? brand.pri : kind === 'ind' ? brand.ind : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -45,7 +47,7 @@ export function Btn({
       style={({ pressed }) => [s.btn, mini && s.mini, s[kind], grad && s.lift, disabled && { opacity: 0.5 }, pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] }, style]}
     >
       {grad ? <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, { borderRadius: mini ? 12 : 16 }]} /> : null}
-      <Text style={[s.btnT, mini && { fontSize: 14 }, kind === 'ind' && { color: '#fff' }, kind === 'pri' && { color: C.onCoral }]}>{label}</Text>
+      <Text style={[s.btnT, mini && { fontSize: 14 }, kind === 'ind' && { color: brand.onInd }, kind === 'pri' && { color: brand.onPri }]}>{label}</Text>
     </Pressable>
   );
 }

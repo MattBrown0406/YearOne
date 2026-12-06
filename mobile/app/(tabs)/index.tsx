@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from 'expo-router';
-import React, { useCallback, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MedalIcon } from '../../src/components/Medal';
 import { Bar, Btn, Card, H2, H3, LinkBtn, Quote, Row, Screen, Small } from '../../src/components/ui';
@@ -16,6 +16,8 @@ import { supabase } from '../../src/lib/supabase';
 import { LinearGradient } from 'expo-linear-gradient';
 import { C, F, G, shadow } from '../../src/lib/theme';
 import { LetterSheet } from '../../src/sheets/Letters';
+import { JoinProgramSheet, pendingProgram } from '../../src/sheets/Program';
+import { useBrand } from '../../src/lib/brand';
 import { ProfileSheet } from '../../src/sheets/Settings';
 import { PersonSheet } from '../../src/sheets/People';
 import { ReturnToUseSheet, RideItOutSheet, SupportSheet } from '../../src/sheets/Support';
@@ -37,6 +39,14 @@ function Level({ level, prior, run }: { level: number; prior: number; run: numbe
 export default function Today() {
   const app = useLoaded();
   const { state: s, today, server, openSheet, celebrate, toast, setState, sync } = app;
+  const brand = useBrand();
+  // A program code typed during onboarding: offer to join now that the app is set up.
+  useEffect(() => {
+    if (!pendingProgram.code) return;
+    const code = pendingProgram.code;
+    pendingProgram.code = null;
+    openSheet(<JoinProgramSheet code={code} />);
+  }, [openSheet]);
   const A = useActions();
   const router = useRouter();
   const ds = D.daysSoberOn(s, today);
@@ -85,7 +95,13 @@ export default function Today() {
         <Small>{fmtLong(today)}{sync === 'offline' ? ' · saved on this phone, will sync when online' : ''}</Small>
 
         <View style={st.hero}>
-          <LinearGradient colors={G.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <LinearGradient colors={brand.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          {brand.name ? (
+            <View style={st.coBrand} testID="co-brand">
+              {brand.logoUrl ? <Image source={{ uri: brand.logoUrl }} style={st.coLogo} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={`${brand.name} logo`} /> : null}
+              <Text style={st.coText} numberOfLines={1}>{brand.name} alumni</Text>
+            </View>
+          ) : null}
           {/* Soft glows for depth */}
           <View pointerEvents="none" style={[st.glow, { backgroundColor: 'rgba(255,106,77,.35)', right: -60, top: -70 }]} />
           <View pointerEvents="none" style={[st.glow, { backgroundColor: 'rgba(255,207,90,.18)', left: -80, bottom: -110, width: 220, height: 220 }]} />
@@ -268,6 +284,9 @@ export default function Today() {
 }
 
 const st = StyleSheet.create({
+  coBrand: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.14)', paddingVertical: 5, paddingHorizontal: 8, borderRadius: 12 },
+  coLogo: { width: 26, height: 26, borderRadius: 6, backgroundColor: '#fff' },
+  coText: { fontFamily: F.bold, color: '#fff', fontSize: 13, maxWidth: 220 },
   hi: { fontFamily: F.heavy, fontSize: 28, color: C.ink, flexShrink: 1, marginTop: 8 },
   sup: { borderRadius: 999, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderWidth: 1.5, borderColor: C.coral, backgroundColor: C.paper },
   av: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.violet, alignItems: 'center', justifyContent: 'center' },

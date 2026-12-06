@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useApp } from '../../src/lib/store';
+import { useBrand } from '../../src/lib/brand';
 import { supabase } from '../../src/lib/supabase';
 import { StrikeSheet, type Strike } from '../../src/sheets/Strike';
 import { C, F, shadow } from '../../src/lib/theme';
@@ -45,6 +46,7 @@ const ICONS: Record<string, (c: string) => React.ReactNode> = {
 
 export default function TabsLayout() {
   const { state, session, openSheet } = useApp();
+  const brand = useBrand();
   // A fixed tab bar height must include the home indicator inset, or the icons and labels are squeezed on iPhones.
   const insets = useSafeAreaInsets();
   // After a suspension ends, show the message that broke the Community Standards, once.
@@ -71,7 +73,7 @@ export default function TabsLayout() {
       screenLayout={({ children }) => (state ? children : <View style={{ flex: 1, backgroundColor: C.paper }} />)}
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: C.violet,
+        tabBarActiveTintColor: brand.tint,
         tabBarInactiveTintColor: '#8a8cab',
         tabBarLabelStyle: { fontFamily: F.bold, fontSize: 12 },
         tabBarStyle: { borderTopWidth: 0, backgroundColor: C.paper, height: 64 + insets.bottom, paddingTop: 6, ...shadow },

@@ -404,6 +404,146 @@ Deno.serve(async (req) => {
         return json({ ok: true });
       }
 
+      // ---------------- Treatment centers (admins only) ----------------
+      case "orgs": {
+        needAdmin();
+        const [orgs, programs, codes, staff, members] = await Promise.all([
+          selectAll<{ id: string; name: string; short_name: string; color_primary: string; color_accent: string; logo_path: string | null; active: boolean; created_at: string }>(() => db.from("orgs").select("*").order("created_at")),
+          selectAll<{ id: string; org_id: string; name: string }>(() => db.from("org_programs").select("id, org_id, name").order("created_at")),
+          selectAll<{ code: string; org_id: string; program_id: string; active: boolean }>(() => db.from("org_codes").select("code, org_id, program_id, active").order("created_at")),
+          selectAll<{ org_id: string; user_id: string; role: string }>(() => db.from("org_staff").select("org_id, user_id, role").order("created_at")),
+          selectAll<{ org_id: string }>(() => db.from("org_members").select("org_id").is("left_at", null).order("id")),
+        ]);
+        const emails = await emailsOf(staff.map((x) => x.user_id));
+        return json({
+          orgs: orgs.map((o) => ({
+            ...o,
+            members: members.filter((m) => m.org_id === o.id).length,
+            programs: programs.filter((p) => p.org_id === o.id).map((p) => ({ ...p, codes: codes.filter((c) => c.program_id === p.id) })),
+            staff: staff.filter((x) => x.org_id === o.id).map((x) => ({ ...x, email: emails.get(x.user_id) ?? "" })),
+          })),
+        });
+      }
+
+      case "org_save": {
+        needAdmin();
+        const hex = (v: unknown, d: string) => (/^#[0-9a-fA-F]{6}$/.test(String(v ?? "")) ? String(v) : d);
+        const row = {
+          name: String(p.name ?? "").trim().slice(0, 80),
+          short_name: String(p.short_name ?? "").trim().slice(0, 30),
+          color_primary: hex(p.color_primary, "#3438a8"),
+          color_accent: hex(p.color_accent, "#ff6a4d"),
+          active: p.active !== false,
+        };
+        if (row.name.length < 2) throw new HttpError(400, "Add the center's name.");
+        let id = p.id ? uuidParam(p.id, "Center not found.") : null;
+        if (id) await must(db.from("orgs").update(row).eq("id", id));
+        else id = (await must(db.from("orgs").insert(row).select("id").single())).data!.id as string;
+        await audit(p.id ? "org_update" : "org_create", { detail: { org: id, name: row.name } });
+        return json({ ok: true, id });
+      }
+
+      case "org_logo": {
+        needAdmin();
+        const id = uuidParam(p.org_id, "Center not found.");
+        const mime = String(p.mime ?? "");
+        const ext = ({ "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } as Record<string, string>)[mime];
+        if (!ext) throw new HttpError(400, "Use a PNG, JPEG or WebP image.");
+        const b64 = String(p.data ?? "").replace(/^data:[^,]+,/, "");
+        const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+        if (!bytes.length || bytes.length > 1024 * 1024) throw new HttpError(400, "The logo must be under 1 MB.");
+        const path = `${id}/${Date.now()}.${ext}`;
+        const { error } = await db.storage.from("org-logos").upload(path, bytes, { contentType: mime, upsert: false });
+        if (error) throw error;
+        const { data: before } = await must(db.from("orgs").select("logo_path").eq("id", id).maybeSingle());
+        await must(db.from("orgs").update({ logo_path: path }).eq("id", id));
+        // The old logo file goes too, so replaced logos don't pile up.
+        if (before?.logo_path && before.logo_path !== path) await db.storage.from("org-logos").remove([before.logo_path]);
+        await audit("org_logo", { detail: { org: id, path } });
+        return json({ ok: true, logo_path: path });
+      }
+
+      case "org_delete": {
+        // Removes a center: its logo files, programs, codes, staff links, enrollments and every shared summary.
+        // Members' own Year One accounts and data are untouched.
+        needAdmin();
+        const id = uuidParam(p.org_id, "Center not found.");
+        const { data: files } = await db.storage.from("org-logos").list(id, { limit: 100 });
+        if (files?.length) {
+          const { error } = await db.storage.from("org-logos").remove(files.map((f) => `${id}/${f.name}`));
+          if (error) throw error;
+        }
+        const { data: o } = await must(db.from("orgs").select("name").eq("id", id).maybeSingle());
+        await must(db.from("orgs").delete().eq("id", id));
+        await audit("org_delete", { detail: { org: id, name: o?.name ?? "" } });
+        return json({ ok: true });
+      }
+
+      case "program_add": {
+        needAdmin();
+        const org = uuidParam(p.org_id, "Center not found.");
+        const name = String(p.name ?? "").trim().slice(0, 60);
+        if (name.length < 2) throw new HttpError(400, "Name the program, for example Residential or Intensive outpatient.");
+        const { data } = await must(db.from("org_programs").insert({ org_id: org, name }).select("id").single());
+        await audit("program_add", { detail: { org, name } });
+        return json({ ok: true, id: data!.id });
+      }
+
+      case "code_create": {
+        needAdmin();
+        const org = uuidParam(p.org_id, "Center not found.");
+        const program = uuidParam(p.program_id, "Program not found.");
+        const { data: prog } = await must(db.from("org_programs").select("org_id").eq("id", program).maybeSingle());
+        if (!prog || prog.org_id !== org) throw new HttpError(400, "That program belongs to another center.");
+        const ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no 0/O or 1/I, so codes read cleanly
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const bytes = crypto.getRandomValues(new Uint8Array(8));
+          const code = Array.from(bytes, (b) => ABC[b % ABC.length]).join("");
+          const { error } = await db.from("org_codes").insert({ code, org_id: org, program_id: program });
+          if (!error) { await audit("code_create", { detail: { org, program, code } }); return json({ ok: true, code }); }
+          if (error.code !== "23505") throw error;
+        }
+        throw new HttpError(500, "Couldn't make a unique code. Try again.");
+      }
+
+      case "code_set": {
+        needAdmin();
+        const code = String(p.code ?? "").toUpperCase();
+        if (!/^[A-Z0-9]{6,12}$/.test(code)) throw new HttpError(400, "Code not found.");
+        await must(db.from("org_codes").update({ active: p.active === true }).eq("code", code));
+        await audit("code_set", { detail: { code, active: p.active === true } });
+        return json({ ok: true });
+      }
+
+      case "staff_add": {
+        needAdmin();
+        const org = uuidParam(p.org_id, "Center not found.");
+        const email = String(p.email ?? "").trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new HttpError(400, "Enter their work email.");
+        const role = p.role === "manager" ? "manager" : "viewer";
+        let user = (await allUsers()).find((u) => (u.email ?? "").toLowerCase() === email);
+        let temp: string | null = null;
+        if (!user) {
+          const ABC = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+          temp = Array.from(crypto.getRandomValues(new Uint8Array(14)), (b) => ABC[b % ABC.length]).join("");
+          const { data, error } = await db.auth.admin.createUser({ email, password: temp, email_confirm: true, user_metadata: { partner_staff: true } });
+          if (error) throw error;
+          user = { id: data.user.id, email, created_at: data.user.created_at };
+        }
+        await must(db.from("org_staff").upsert({ org_id: org, user_id: user.id, role }));
+        await audit("staff_add", { user: user.id, email, detail: { org, role } });
+        return json({ ok: true, temp_password: temp });
+      }
+
+      case "staff_remove": {
+        needAdmin();
+        const org = uuidParam(p.org_id, "Center not found.");
+        const target = uuidParam(p.user_id, "Staff member not found.");
+        await must(db.from("org_staff").delete().eq("org_id", org).eq("user_id", target));
+        await audit("staff_remove", { user: target, detail: { org } });
+        return json({ ok: true });
+      }
+
       case "audit": {
         needAdmin();
         const { data } = await must(db.from("admin_audit").select("*").order("created_at", { ascending: false }).limit(300));

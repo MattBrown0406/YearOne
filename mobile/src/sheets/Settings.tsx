@@ -10,6 +10,7 @@ import { diffDays, fmtUS, parseUS, tfmt, tmin } from '../domain/dates';
 import { MATTERS, PATHS, TONES } from '../domain/postcards';
 import { NKINDS, notifsFor } from '../domain/reminders';
 import { NaloxoneQuestion } from './Weekly';
+import { ProgramSection } from './Program';
 import * as D from '../domain/state';
 import type { NotifPrefs, Profile, RecoveryPath, Tone } from '../domain/types';
 import { askForNotifications, sendTestNotification } from '../lib/notify';
@@ -71,6 +72,7 @@ export function ProfileSheet() {
       <ProfileFields P={P} set={setP} />
       <RegionField P={P} set={setP} />
       <NaloxoneQuestion P={P} set={setP} />
+      <ProgramSection />
       <Choice
         label="Postcards come from"
         options={[['1', 'My people, people further along, and Year One'], ['0', 'People further along and Year One']]}

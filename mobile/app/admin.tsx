@@ -166,6 +166,7 @@ export default function AdminPortal() {
               </View>
               {(counts.notes_pending ?? 0) > 0 ? <Btn kind="pri" label={`Review ${counts.notes_pending} waiting note${counts.notes_pending === 1 ? '' : 's'}`} onPress={() => setTab('notes')} /> : null}
               {(counts.reports_open ?? 0) > 0 ? <Btn kind="ind" label={`Review ${counts.reports_open} open report${counts.reports_open === 1 ? '' : 's'}`} onPress={() => setTab('reports')} /> : null}
+              {role === 'admin' ? <Btn kind="ghost" label="Treatment centers: logos, colors, codes and staff" onPress={() => router.push('/centers')} testID="admin-centers" /> : null}
               <Small style={{ marginTop: 16 }}>
                 The portal shows account details only. Nobody here can see a member's check-ins, plan, journal, letters or messages from their people: that stays theirs.
               </Small>

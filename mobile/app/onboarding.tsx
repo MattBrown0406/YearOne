@@ -12,6 +12,7 @@ import { C, F } from '../src/lib/theme';
 import { LocationHelp } from '../src/sheets/People';
 import { RegionField } from '../src/sheets/Settings';
 import { NaloxoneQuestion } from '../src/sheets/Weekly';
+import { pendingProgram } from '../src/sheets/Program';
 
 export default function Onboarding() {
   const { today, setState, signOut } = useApp();
@@ -21,6 +22,7 @@ export default function Onboarding() {
   const [other, setOther] = useState('');
   const [err, setErr] = useState('');
   const [notify, setNotify] = useState(true);
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   // The Seven, started here: people they'd call, and whether they share their location with each.
   const [seven, setSeven] = useState<Person[]>([]);
@@ -51,6 +53,7 @@ export default function Onboarding() {
     if (notify) await askForNotifications().catch(() => false);
     const profile = { ...P, name: P.name.trim(), kid: P.kid.trim(), pet: P.pet.trim(), why: P.why.trim(), region: P.region.trim() };
     const s = D.createInitialState({ profile, soberDate, today });
+    if (code.trim()) pendingProgram.code = code.trim();
     setState(D.update(s, (n) => { n.notif.on = notify; n.seven = seven; }));
   };
   const ds = soberDate ? Math.max(0, diffDays(soberDate, today) + 1) : 0;
@@ -145,6 +148,8 @@ export default function Onboarding() {
             <Small style={{ marginTop: 6 }}>No support system yet? That's fine. Year One and people further along in recovery have you covered, and you can invite people any time.</Small>
             <RegionField P={P} set={setP} />
             <Check label="Send me gentle reminders" sub="At most four a day, private on the lock screen, never a guilt trip." value={notify} onChange={setNotify} />
+            <Field label="Program code from your treatment center (optional)" value={code} onChangeText={(v) => setCode(v.toUpperCase())} autoCapitalize="characters" maxLength={12} testID="ob-program-code" />
+            <Small style={{ marginTop: 4 }}>If you have one, you'll see exactly what your center can see before you agree.</Small>
           </>
         ) : null}
         {err ? <Small style={{ marginTop: 10, color: C.coralInk }} muted={false}>{err}</Small> : null}

@@ -1,0 +1,101 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { addDays, type DateStr } from '../domain/dates';
+import { memberDays } from '../domain/org';
+import { BrandProvider, brandFrom } from './brand';
+import { useApp } from './store';
+import { supabase } from './supabase';
+
+/** The treatment program a person joined, if any (from my_org()). */
+export type Org = {
+  member_id: string; org_id: string; name: string; short_name: string; program: string;
+  color_primary: string; color_accent: string; logo_path: string | null; discharged_on: DateStr; consented_at: string;
+};
+
+/** The version of the consent text people agree to when they join. Bump it when the text changes. */
+export const CONSENT_VERSION = 1;
+
+type OrgCtx = {
+  org: Org | null;
+  join: (code: string, discharged: DateStr) => Promise<Org>;
+  leave: () => Promise<void>;
+  refresh: () => Promise<void>;
+};
+const Ctx = createContext<OrgCtx>({ org: null, join: async () => { throw new Error('not ready'); }, leave: async () => {}, refresh: async () => {} });
+export const useOrg = () => useContext(Ctx);
+
+const cacheKey = (uid: string) => `yearone.org.${uid}`;
+const UPLOAD_EVERY_MS = 30 * 60_000;
+
+/**
+ * Loads the person's program (cached on the phone, so the co-branding works offline), applies its brand, and keeps
+ * the center's daily summaries up to date: everything since discharge right after joining, then the last two weeks
+ * at most every half hour while the app is in use. Nothing is sent unless the person has joined.
+ */
+export function OrgProvider({ children }: { children: ReactNode }) {
+  const { session, state, today } = useApp();
+  const uid = session?.user.id ?? null;
+  const [org, setOrg] = useState<Org | null>(null);
+  const lastUpload = useRef(0);
+  const needFull = useRef(false);
+
+  const save = useCallback((o: Org | null) => {
+    setOrg(o);
+    if (uid) (o ? AsyncStorage.setItem(cacheKey(uid), JSON.stringify(o)) : AsyncStorage.removeItem(cacheKey(uid))).catch(() => {});
+  }, [uid]);
+
+  const refresh = useCallback(async () => {
+    if (!uid) return;
+    const { data, error } = await supabase.rpc('my_org');
+    if (!error) save((data as Org | null) || null);
+  }, [uid, save]);
+
+  useEffect(() => {
+    setOrg(null);
+    lastUpload.current = 0;
+    if (!uid) return;
+    AsyncStorage.getItem(cacheKey(uid)).then((v) => { if (v) setOrg(JSON.parse(v)); }).catch(() => {});
+    refresh().catch(() => {});
+  }, [uid, refresh]);
+
+  const join = useCallback(async (code: string, discharged: DateStr) => {
+    const { data, error } = await supabase.rpc('join_org', { p_code: code.trim().toUpperCase(), p_discharged: discharged, p_consent: CONSENT_VERSION });
+    if (error) {
+      if (/code not found/i.test(error.message)) throw new Error("That code wasn't found. Check it with your program, or ask them for a new one.");
+      if (/out of range/i.test(error.message)) throw new Error('Use a discharge date within the last two years, or up to a year ahead.');
+      throw new Error("Couldn't join right now. Check your connection and try again.");
+    }
+    const o = data as Org;
+    save(o);
+    needFull.current = true;
+    lastUpload.current = 0;
+    return o;
+  }, [save]);
+
+  const leave = useCallback(async () => {
+    const { error } = await supabase.rpc('leave_org');
+    if (error) throw new Error("Couldn't leave right now. Check your connection and try again.");
+    save(null);
+  }, [save]);
+
+  // Keep the center's summaries current. Nothing is sent before discharge or for anyone not enrolled.
+  useEffect(() => {
+    if (!org || !state) return;
+    const now = Date.now();
+    if (!needFull.current && now - lastUpload.current < UPLOAD_EVERY_MS) return;
+    const full = needFull.current || lastUpload.current === 0;
+    const rows = memberDays(state, org.discharged_on, today, full ? undefined : addDays(today, -13));
+    lastUpload.current = now;
+    needFull.current = false;
+    if (!rows.length) return;
+    supabase.rpc('save_member_days', { p_rows: rows }).then(({ error }) => { if (error) lastUpload.current = 0; }, () => { lastUpload.current = 0; });
+  }, [org, state, today]);
+
+  const value = useMemo(() => ({ org, join, leave, refresh }), [org, join, leave, refresh]);
+  const brand = useMemo(() => brandFrom(org), [org]);
+  return (
+    <Ctx.Provider value={value}>
+      <BrandProvider brand={brand}>{children}</BrandProvider>
+    </Ctx.Provider>
+  );
+}
