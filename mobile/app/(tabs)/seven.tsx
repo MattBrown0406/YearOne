@@ -7,7 +7,7 @@ import * as D from '../../src/domain/state';
 import { useActions } from '../../src/lib/actions';
 import { useLoaded } from '../../src/lib/store';
 import { C, F } from '../../src/lib/theme';
-import { ContributorSheet, InviteSheet, PersonSheet } from '../../src/sheets/People';
+import { ContributorSheet, InviteSheet, LocationSheet, PersonSheet } from '../../src/sheets/People';
 
 const ago = (n: number) => (n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : `${n} days ago`);
 
@@ -48,6 +48,7 @@ export default function Seven() {
                 <Small muted={!quiet} style={quiet ? { color: C.coralInk, fontFamily: F.semibold } : undefined}>
                   {g === null ? 'No call logged yet' : g > 7 ? `Quiet for ${pl(g, 'day')}` : ago(g)}
                 </Small>
+                {p.loc ? <Small>Can see your location</Small> : null}
               </View>
               <View style={{ gap: 6 }}>
                 <Btn kind="ghost" mini label="Log call" onPress={() => A.logCall(p.id)} />
@@ -56,6 +57,16 @@ export default function Seven() {
             </View>
           );
         })}
+        {s.seven.length && s.seven.some((p) => !p.loc) ? (
+          <Card>
+            <H3>Share your location with your Seven</H3>
+            <Small>
+              {s.seven.every((p) => !p.loc) ? 'No one' : s.seven.filter((p) => !p.loc).map((p) => p.n).join(', ')}
+              {s.seven.every((p) => !p.loc) ? ' in your Seven can see where you are yet.' : ` can't see where you are yet.`} If you go quiet on a hard day, they can check you're safe.
+            </Small>
+            <Btn kind="ghost" label="Show me how" onPress={() => openSheet(<LocationSheet />)} testID="loc-how" />
+          </Card>
+        ) : null}
         {s.seven.length < 7 ? <Btn kind="ghost" label={s.seven.length ? 'Add someone' : 'Add your first person'} onPress={() => openSheet(<PersonSheet />)} testID="add-person" /> : null}
         <Small style={{ marginTop: 12 }}>
           {allQuiet ? 'It has been more than a week since a real talk with anyone in your Seven. That is an early warning sign. One call today changes it.'

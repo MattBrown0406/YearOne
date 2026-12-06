@@ -1,12 +1,49 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { shareText } from '../lib/share';
 import { Sheet, SheetTitle } from '../components/Overlays';
-import { Btn, Choice, Field, Quote, Small, T } from '../components/ui';
+import { B, Btn, Card, Check, Choice, Field, H3, Quote, Small, T } from '../components/ui';
 import { MEDALS } from '../domain/milestones';
 import * as D from '../domain/state';
 import { addContributor, inviteMessage, newInviteLink, turnOffLink, type Ask, type Contributor } from '../lib/remote';
 import { useLoaded } from '../lib/store';
+
+/**
+ * Sharing your location with your Seven happens in the phone's own apps (Find My, Google Maps), never through
+ * Year One: the app doesn't see or store anyone's location. This explains how, and opens Find My on an iPhone.
+ */
+export function LocationHelp({ compact }: { compact?: boolean }) {
+  const iphone = Platform.OS === 'ios' || (Platform.OS === 'web' && typeof navigator !== 'undefined' && /iPhone|iPad|iPod/.test(navigator.userAgent));
+  return (
+    <Card testID="location-help">
+      <H3>Share your location with them</H3>
+      {compact ? null : (
+        <T>
+          Recovery works better when your people can find you. Share your phone's location with each person in your Seven, so on a hard day,
+          if you go quiet, they can check you're safe. It's accountability you choose, and you can stop sharing any time.
+        </T>
+      )}
+      <B style={{ marginTop: 8 }}>On an iPhone</B>
+      <Small>Open Find My, tap Me (or People), then Share My Location, and choose each person. Or in Messages: tap their name at the top, then Share My Location.</Small>
+      <B style={{ marginTop: 8 }}>On Android</B>
+      <Small>Open Google Maps, tap your picture, then Location sharing, then New share, and choose each person.</Small>
+      {iphone && Platform.OS !== 'web' ? <Btn kind="ind" label="Open Find My" onPress={() => Linking.openURL('findmy://').catch(() => {})} /> : null}
+      <Small style={{ marginTop: 8 }}>Year One never sees, stores or shares your location.</Small>
+    </Card>
+  );
+}
+
+export function LocationSheet() {
+  const { closeSheet } = useLoaded();
+  return (
+    <Sheet testID="location">
+      <SheetTitle kicker="Your Seven" title="Let your people find you" />
+      <LocationHelp />
+      <Small style={{ marginTop: 6 }}>When you've shared with someone, tap Edit next to their name on the Seven tab and tick "I share my location".</Small>
+      <Btn kind="pri" label="OK" onPress={closeSheet} />
+    </Sheet>
+  );
+}
 
 /** Add or edit someone in the Seven. */
 export function PersonSheet({ id }: { id?: string }) {
@@ -15,6 +52,7 @@ export function PersonSheet({ id }: { id?: string }) {
   const [n, setN] = useState(p?.n || '');
   const [r, setR] = useState(p?.r || '');
   const [phone, setPhone] = useState(p?.phone || '');
+  const [loc, setLoc] = useState(!!p?.loc);
   const onContract = !!p && (s.contract.call === p.id || s.pend.call?.v === p.id);
   return (
     <Sheet testID="person">
@@ -23,7 +61,9 @@ export function PersonSheet({ id }: { id?: string }) {
       <Field label="Name" value={n} onChangeText={setN} maxLength={40} testID="person-n" />
       <Field label="Who they are to you (optional)" placeholder="sponsor" value={r} onChangeText={setR} maxLength={40} testID="person-r" />
       <Field label="Phone (optional, so you can call from here)" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={20} autoComplete="tel" />
-      <Small style={{ marginTop: 4 }}>Stays on your account. Year One never calls or texts them.</Small>
+      <Small style={{ marginTop: 4 }}>Stays on your account. Year One never calls or texts them; it only opens your phone or messages app for you.</Small>
+      <Check label={`I share my location with ${n.trim() || 'them'}`} sub="Through Find My or Google Maps, set up on your phone." value={loc} onChange={setLoc} testID="person-loc" />
+      {loc ? null : <LocationHelp compact />}
       <Btn
         kind="pri"
         label="Save"
@@ -32,8 +72,8 @@ export function PersonSheet({ id }: { id?: string }) {
           if (!n.trim()) { toast('Add their name.'); return; }
           if (!p && s.seven.length >= 7) { toast('Your Seven is full. Remove someone first.'); return; }
           setState(D.update(s, (x) => {
-            if (p) Object.assign(x.seven.find((q) => q.id === p.id)!, { n: n.trim(), r: r.trim(), phone: phone.trim() });
-            else x.seven.push({ id: D.uid('p'), n: n.trim(), r: r.trim(), phone: phone.trim(), last: null });
+            if (p) Object.assign(x.seven.find((q) => q.id === p.id)!, { n: n.trim(), r: r.trim(), phone: phone.trim(), loc });
+            else x.seven.push({ id: D.uid('p'), n: n.trim(), r: r.trim(), phone: phone.trim(), last: null, loc });
           }));
           closeSheet();
         }}

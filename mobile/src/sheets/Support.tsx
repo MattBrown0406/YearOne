@@ -11,6 +11,8 @@ import { standardsUrl } from '../lib/config';
 import { useLoaded } from '../lib/store';
 import { C } from '../lib/theme';
 import { LetterSheet } from './Letters';
+import { BreatheSheet, ExperienceCard, ExperienceSheet, FindMeetingCard, GroupTextSheet, MeetingFinderSheet, Scale } from './Moment';
+import * as M from '../domain/moment';
 import { Report } from './Postcard';
 
 export const NEVER_USE_ALONE = '800-484-3731';
@@ -40,6 +42,10 @@ export function SupportSheet() {
       <SheetTitle kicker="Support" title="What do you need right now?" />
       <Btn kind="pri" label="I'm having obsessive thoughts about using" onPress={() => openSheet(<RideItOutSheet />)} testID="ride" />
       {who ? <Btn kind="ind" label={`Call ${who.n}`} onPress={() => A.logCall(who.id, true)} /> : null}
+      {s.seven.some((p) => p.phone.trim()) ? <Btn kind="ghost" label="Text my whole Seven" onPress={() => openSheet(<GroupTextSheet />)} testID="group-text-open" /> : null}
+      <Btn kind="ghost" label="Breathe with me for a minute" onPress={() => openSheet(<BreatheSheet />)} testID="breathe-open" />
+      <Btn kind="ghost" label="Find an online meeting that starts soon" onPress={() => openSheet(<MeetingFinderSheet />)} />
+      <Btn kind="ghost" label="What my experience shows me" onPress={() => openSheet(<ExperienceSheet />)} testID="exp-open" />
       {server.hard.length ? <Btn kind="ghost" label={`Messages from your people for hard moments (${server.hard.length})`} onPress={() => openSheet(<HardMessagesSheet />)} /> : null}
       {hard.length ? <Btn kind="ghost" label="Read the letter you wrote for a hard day" onPress={() => openSheet(<LetterSheet id={hard[hard.length - 1].id} />)} /> : null}
       <Btn kind="ghost" label="Write it out" onPress={() => openSheet(<WriteSheet mode="self" />)} testID="write-open" />
@@ -93,6 +99,18 @@ export function RideItOutSheet() {
   const A = useActions();
   const [moved, setMoved] = useState([false, false, false]);
   const [more, setMore] = useState(false);
+  // How strong the obsessive thoughts are, at the start and at the end: the person's own proof that they pass.
+  const [b, setB] = useState<number | null>(null);
+  const [a, setA] = useState<number | null>(null);
+  const [ending, setEnding] = useState(false);
+  const evidence = M.rideEvidenceLine(s.rides, s.ridden);
+  const finish = (before: number | null, after: number | null) => {
+    const r = D.rodeItOut(M.logRide(s, before, after), today, pools);
+    setState(r.state);
+    const eased = before !== null && after !== null ? (after < before ? `It went from ${before} to ${after}. ` : `You stayed with it. `) : '';
+    if (r.card) A.showCard(r.card, `${eased}You've ridden out obsessive thoughts ${pl(r.state.ridden, 'time')}.`);
+    else replaceSheet(<RodeManySheet n={r.state.ridden} />);
+  };
   const letters = D.hardLetters(s);
   const letter = letters[letters.length - 1];
   const hard = server.hard.length ? server.hard[s.ridden % server.hard.length] : null;
@@ -103,6 +121,11 @@ export function RideItOutSheet() {
     <Sheet testID="ride-sheet">
       <SheetTitle kicker="Ride it out" title="Fifteen minutes. That's all this asks." />
       <Small>Obsessive thoughts about returning to use rise, peak and pass. Stay with these steps until they do.</Small>
+      <Card>
+        <H3>How strong is it right now?</H3>
+        <Scale value={b} onChange={setB} testID="ride-b" />
+        {evidence ? <Small muted={false} style={{ marginTop: 8, color: C.violet }} testID="ride-evidence">Your own record: {evidence}</Small> : null}
+      </Card>
       <Timer />
       {letter ? (
         <Card>
@@ -117,12 +140,18 @@ export function RideItOutSheet() {
           <HardCard h={hard} />
         </View>
       ) : null}
+      <Card>
+        <H3>{++step}. Breathe</H3>
+        <Small>One minute of slow breathing settles your body, so your thinking can catch up.</Small>
+        <Btn kind="ghost" label="Breathe with me" onPress={() => openSheet(<BreatheSheet />)} testID="ride-breathe" />
+      </Card>
       {s.profile.why.trim() ? (
         <Card>
           <H3>{++step}. Remember why</H3>
           <Quote size={17}>You're staying sober for {s.profile.why.trim().replace(/[.!]+$/, '')}.</Quote>
         </Card>
       ) : null}
+      <ExperienceCard k={s.ridden} step={++step} />
       <Card>
         <H3>{++step}. Call someone</H3>
         {who ? (
@@ -133,7 +162,9 @@ export function RideItOutSheet() {
         ) : (
           <Small>Add the people you'd call to your Seven, so the right number is here next time. For now: 988 is answered any time.</Small>
         )}
+        {s.seven.some((p) => p.phone.trim()) ? <Btn kind="ghost" label="Text my whole Seven" onPress={() => openSheet(<GroupTextSheet />)} testID="ride-group-text" /> : null}
       </Card>
+      <FindMeetingCard step={++step} />
       {note ? (
         <Card>
           <H3>{++step}. From {note.f}{note.r ? ` · ${note.r}` : ''}</H3>
@@ -157,21 +188,23 @@ export function RideItOutSheet() {
           <Check key={x} label={x} value={moved[k]} onChange={(v) => setMoved((m) => m.map((y, j) => (j === k ? v : y)))} />
         ))}
       </Card>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Btn
-          kind="pri"
-          label="Still here"
-          style={{ flex: 1 }}
-          testID="still-here"
-          onPress={() => {
-            const r = D.rodeItOut(s, today, pools);
-            setState(r.state);
-            if (r.card) A.showCard(r.card, `You've ridden out obsessive thoughts ${pl(r.state.ridden, 'time')}.`);
-            else replaceSheet(<RodeManySheet n={r.state.ridden} />);
-          }}
-        />
-        <Btn kind="ghost" label="I need more help" style={{ flex: 1 }} onPress={() => setMore(true)} />
-      </View>
+      {ending ? (
+        <Card testID="ride-end">
+          <H3>How strong is it now?</H3>
+          <Small>You started at {b}.</Small>
+          <Scale value={a} onChange={setA} testID="ride-a" />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Btn kind="ghost" label="Skip" style={{ flex: 1 }} onPress={() => finish(b, null)} />
+            <Btn kind="pri" label="Done" style={{ flex: 1 }} disabled={a === null} onPress={() => finish(b, a)} testID="ride-done" />
+          </View>
+          <Btn kind="ghost" label="I need more help" onPress={() => setMore(true)} />
+        </Card>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Btn kind="pri" label="Still here" style={{ flex: 1 }} testID="still-here" onPress={() => (b === null ? finish(null, null) : setEnding(true))} />
+          <Btn kind="ghost" label="I need more help" style={{ flex: 1 }} onPress={() => setMore(true)} />
+        </View>
+      )}
       {more ? <CrisisCard /> : null}
     </Sheet>
   );

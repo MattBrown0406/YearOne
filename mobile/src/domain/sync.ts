@@ -87,6 +87,8 @@ export function mergeStates(a: AppState, b: AppState): AppState {
     opened,
     cards: Math.max(a.cards, b.cards),
     ridden: Math.max(a.ridden, b.ridden),
+    rides: [...new Map([...older.rides, ...newer.rides].map((x) => [x.at, x])).values()].sort((x, y) => x.at.localeCompare(y.at)).slice(-300),
+    exp: { cost: byId(newer.exp.cost, older.exp.cost), gain: byId(newer.exp.gain, older.exp.gain) },
     updatedAt: new Date().toISOString(),
   };
 }

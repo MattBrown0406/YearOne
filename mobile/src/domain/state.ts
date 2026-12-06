@@ -65,6 +65,9 @@ function baseState(opts: { profile: Profile; soberDate: DateStr; today: DateStr 
     cards: 0,
     msSeen: {},
     ridden: 0,
+    rides: [],
+    exp: { cost: [], gain: [] },
+    meetPref: '',
     rideDraws: { date: null, n: 0 },
     callDraw: null,
     svcDraw: null,
@@ -91,6 +94,9 @@ export function migrate(raw: unknown, today: DateStr): AppState | null {
   out.contract = { ...base.contract, ...(r.contract || {}) };
   out.notif = { ...base.notif, ...(r.notif || {}), k: { ...base.notif.k, ...(r.notif?.k || {}) } };
   out.rideDraws = r.rideDraws || base.rideDraws;
+  out.rides = Array.isArray(r.rides) ? r.rides : [];
+  out.exp = { cost: Array.isArray(r.exp?.cost) ? r.exp.cost : [], gain: Array.isArray(r.exp?.gain) ? r.exp.gain : [] };
+  out.meetPref = typeof r.meetPref === 'string' ? r.meetPref : '';
   return out;
 }
 

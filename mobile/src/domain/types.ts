@@ -38,7 +38,12 @@ export type ContractKey = 'call' | 'stepUp' | 'witness';
 /** A Contract change waiting out its 72 hours. `at` is when it takes effect (ISO timestamp). */
 export type Pending = { v: string; label: string; at: string };
 
-export type Person = { id: string; n: string; r: string; phone: string; last: DateStr | null };
+/** `loc`: the person says they share their phone's location with this person (through Find My or Google Maps). */
+export type Person = { id: string; n: string; r: string; phone: string; last: DateStr | null; loc?: boolean };
+/** One time through Ride it out: how strong the obsessive thoughts were at the start (b) and the end (a), 0–10. */
+export type Ride = { at: string; b: number | null; a: number | null };
+/** One line of "What my experience shows me". */
+export type ExpItem = { id: string; x: string };
 export type Storm = { id: string; n: string; date: DateStr; p: string };
 export type SelfLetter = { id: string; d: number; f: string; w: number; x: string };
 export type JournalEntry = { date: DateStr; day: number; x: string };
@@ -102,6 +107,11 @@ export type AppState = {
   cards: number;
   msSeen: Record<string, true>;
   ridden: number;
+  rides: Ride[];
+  /** What my experience shows me: what using cost (cost) and what staying sober has given (gain). */
+  exp: { cost: ExpItem[]; gain: ExpItem[] };
+  /** The fellowship the online meeting finder looks in first (aa, na, smart…), once chosen. */
+  meetPref: string;
   rideDraws: { date: DateStr | null; n: number };
   callDraw: DateStr | null;
   svcDraw: DateStr | null;
