@@ -1,13 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
-import * as Notifications from 'expo-notifications';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState as RNAppState, Platform } from 'react-native';
+import { AppState as RNAppState } from 'react-native';
 import { addDays, today as todayStr, type DateStr } from '../domain/dates';
 import { awardMilestones, catchUp, migrate, type Celebration, type Pools } from '../domain/state';
 import { mergeStates } from '../domain/sync';
 import type { AppState } from '../domain/types';
-import { registerPush, scheduleReminders } from './notify';
+import { cancelReminders, registerPush, scheduleReminders } from './notify';
 import {
   EMPTY_SERVER, loadRemoteState, loadServerData, releasePushTokens, saveNotifPrefs, saveProfile, saveRemoteState,
   syncCheckins, VersionConflict, type ServerData,
@@ -93,6 +92,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saving = useRef<Promise<void> | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const remTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Stop timers that would save or schedule reminders for the account that was loaded before. */
+  const stopTimers = () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    if (remTimer.current) clearTimeout(remTimer.current);
+    saveTimer.current = null;
+    remTimer.current = null;
+  };
 
   // Auth
   useEffect(() => {
@@ -205,6 +212,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Load the person's state for this account.
   useEffect(() => {
     let live = true;
+    stopTimers();
     setLoadError(false);
     apply(null as unknown as AppState);
     stateRef.current = null;
@@ -304,18 +312,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [state, today, uid, pools, setState, toast]);
 
   // Rebuild the phone's reminders a moment after anything changes.
-  const remTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (!state) return;
     if (remTimer.current) clearTimeout(remTimer.current);
+    remTimer.current = null;
+    if (!state) return;
     remTimer.current = setTimeout(() => { scheduleReminders(state, today).catch(() => {}); }, 2000);
   }, [state, today]);
 
   const forget = useCallback(async () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
+    stopTimers();
     dirty.current = false;
     if (uid) await AsyncStorage.removeItem(key(uid)).catch(() => {});
-    if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    await cancelReminders();
     setSheets([]);
     setCelQ([]);
     setReplay(null);
@@ -355,7 +363,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await releasePushTokens().catch(() => {});
       if (!unsaved) await forget();
       else {
-        if (Platform.OS !== 'web') await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+        // Saving again after a merge would restart these; the copy on this phone is already written.
+        stopTimers();
+        await cancelReminders();
         setSheets([]); setCelQ([]); setReplay(null);
       }
       await supabase.auth.signOut();

@@ -189,7 +189,7 @@ function Ladder() {
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>
               <Small>{st2 === 'on' ? 'Earned' : st2 === 'paused' ? 'Back after 2 weeks' : `${pl(r.d - ds, 'day')} to go`}</Small>
-              <Btn kind="ghost" mini label="Remove" accessibilityLabel={`Remove ${r.x}`} onPress={() => setState(D.update(s, (n) => { n.rungs = n.rungs.filter((q) => q.id !== r.id); }))} />
+              <Btn kind="ghost" mini label="Remove" accessibilityLabel={`Remove ${r.x}`} onPress={() => setState(D.update(s, (n) => { n.rungs = n.rungs.filter((q) => q.id !== r.id); D.markGone(n, r.id); }))} />
             </View>
           </Row>
         );

@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Sheet, SheetTitle } from '../components/Overlays';
 import { B, Btn, Card, Check, Choice, Field, H3, Small, T } from '../components/ui';
-import { addDays, diffDays, fmtShort, parseUS, pl, type DateStr } from '../domain/dates';
+import { addDays, diffDays, fmtShort, fmtUS, parseUS, pl, type DateStr } from '../domain/dates';
 import * as D from '../domain/state';
 import type { Profile } from '../domain/types';
 import * as W from '../domain/weekly';
@@ -55,6 +55,12 @@ export function WarningSignsSheet() {
         label="Save my warning signs"
         testID="signs-save"
         onPress={() => {
+          // While the Contract says someone hears when these stack up, dropping a sign would quietly loosen it.
+          const dropped = s.warn.signs.filter((k) => !mine.includes(k));
+          if (dropped.length && s.contract.warn) {
+            toast(`Your Contract says you text ${personName(s, s.contract.warn)} when these stack up. To watch fewer signs, change that first (it waits 72 hours).`);
+            return;
+          }
           setState(D.update(s, (x) => { x.warn.signs = mine; }));
           toast(mine.length ? `Watching ${pl(mine.length, 'sign')}, only on this phone.` : 'No warning signs saved.');
           closeSheet();
@@ -91,7 +97,7 @@ export function SelfCheckSheet() {
 
 /** On Today, only when two or more of the person's own signs show up together. Warm, never alarming. */
 export function WarningCard() {
-  const { state: s, today, setState, toast, openSheet } = useLoaded();
+  const { state: s, today, setState, update, toast, openSheet } = useLoaded();
   const A = useActions();
   const signs = W.warningDue(s, today);
   if (!signs) return null;
@@ -113,13 +119,15 @@ export function WarningCard() {
           {s.warn.told === today ? null : (
             <Btn kind="pri" label={`Text ${tell.n}`} testID="warn-tell" onPress={async () => {
               const ok = await groupText([tell.phone], W.warnMessage(s.profile.name.trim() || 'me', signs));
-              if (ok) setState(D.update(s, (x) => { x.warn.told = today; }));
-              else toast("Couldn't open your messages app on this device.");
+              if (!ok) { toast("Couldn't open your messages app on this device."); return; }
+              if (ok === 'cancelled') return;
+              // After the await: apply to the latest state, not the one this card rendered with.
+              update((cur) => D.update(cur, (x) => { x.warn.told = today; }));
             }} />
           )}
         </View>
       ) : null}
-      <Btn kind="ghost" mini label="I'm OK, thanks" testID="warn-snooze" onPress={() => { setState(D.update(s, (x) => { x.warn.snooze = addDays(today, 3); })); toast("OK. We'll keep an eye out, quietly."); }} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
+      <Btn kind="ghost" mini label="I'm OK, thanks" testID="warn-snooze" onPress={() => { setState(D.update(s, (x) => { x.warn.snooze = addDays(today, 2); /* quiet today and the next two days */ })); toast("OK. We'll keep an eye out, quietly."); }} style={{ marginTop: 8, alignSelf: 'flex-start' }} />
     </Card>
   );
 }
@@ -164,7 +172,7 @@ export function WeeklyReviewSheet({ week }: { week: DateStr }) {
   const P = s.plan;
   const save = () => {
     const d = aheadDate.trim() ? parseUS(aheadDate.trim()) : null;
-    if (aheadDate.trim() && (!d || diffDays(today, d) < 0)) { toast('Use a date from today on, like 03/14/2026.'); return; }
+    if (aheadDate.trim() && (!d || diffDays(today, d) < 0)) { toast(`Use a date from today on, like ${fmtUS(addDays(today, 7))}.`); return; }
     const next0 = D.update(s, (x) => {
       x.reviews = [...x.reviews.filter((r) => r.w !== week), { w: week, at: new Date().toISOString(), win: win.trim(), hard: hard.trim(), ahead: ahead.trim(), next: next.trim() }];
       if (hasSelf) x.warn.self[today] = selfSigns;
@@ -230,6 +238,7 @@ export function SendSummarySheet({ week }: { week: DateStr }) {
         <Btn kind="pri" label={`Text it to ${p.n}`} testID="summary-send" onPress={async () => {
           const ok = await groupText([p.phone], text);
           if (!ok) { toast("Couldn't open your messages app on this device."); return; }
+          if (ok === 'cancelled') return;
           closeSheet();
         }} />
       ) : <Small style={{ marginTop: 6, color: C.coralInk }} muted={false}>Add a phone number for {p?.n || 'them'} on the Seven tab to text it.</Small>}

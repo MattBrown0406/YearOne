@@ -5,16 +5,17 @@ const digits = (n: string) => n.replace(/[^\d+]/g, '');
 
 /**
  * Open the phone's messages app with one group text to these numbers, ready to send. Nothing is sent until the
- * person presses send. Returns false if no messages app could be opened.
+ * person presses send. Returns false if no messages app could be opened, and 'cancelled' when the person closed
+ * the message without sending it (iPhones report this; elsewhere it opens and we can't tell).
  */
-export async function groupText(numbers: string[], body: string): Promise<boolean> {
+export async function groupText(numbers: string[], body: string): Promise<boolean | 'cancelled'> {
   const to = numbers.map(digits).filter(Boolean);
   if (!to.length) return false;
   if (Platform.OS !== 'web') {
     try {
       if (await SMS.isAvailableAsync()) {
-        await SMS.sendSMSAsync(to, body);
-        return true;
+        const r = await SMS.sendSMSAsync(to, body);
+        return r?.result === 'cancelled' ? 'cancelled' : true;
       }
     } catch {
       // fall through to a link

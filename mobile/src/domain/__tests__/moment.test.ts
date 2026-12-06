@@ -35,6 +35,12 @@ describe('Ride it out: proof that it passes', () => {
     expect(rideEvidenceLine(s.rides, 3)).toMatch(/^2 of the last 3 times, it eased: on average from 7 to 3.7 out of 10/);
   });
 
+  it('leaves out the averages when they did not go down, so the line never contradicts itself', () => {
+    let s = logRide(fresh(), 8, 3, 'a');
+    s = logRide(s, 2, 9, 'b');
+    expect(rideEvidenceLine(s.rides, 2)).toBe("1 of the last 2 times, it eased. You've ridden it out 2 times in all.");
+  });
+
   it('never shames when it did not ease', () => {
     let s = logRide(fresh(), 5, 5, 'a');
     s = logRide(s, 6, 7, 'b');

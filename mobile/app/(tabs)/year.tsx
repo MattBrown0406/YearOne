@@ -72,7 +72,7 @@ export default function Year() {
                   {has ? <Text style={{ fontFamily: F.regular, fontSize: 14, lineHeight: 20, color: C.ink, marginTop: 6 }}>{x.p}</Text> : null}
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Btn kind="ghost" mini label={has ? 'Edit plan' : 'Write the plan'} style={{ marginTop: 8 }} onPress={() => { setEdit(x.id); setPlan(x.p); }} />
-                    <Btn kind="ghost" mini label="Remove" style={{ marginTop: 8 }} onPress={() => setState(D.update(s, (st) => { st.storms = st.storms.filter((q) => q.id !== x.id); }))} />
+                    <Btn kind="ghost" mini label="Remove" style={{ marginTop: 8 }} onPress={() => setState(D.update(s, (st) => { st.storms = st.storms.filter((q) => q.id !== x.id); D.markGone(st, x.id); }))} />
                   </View>
                 </>
               )}

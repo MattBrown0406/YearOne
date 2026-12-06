@@ -72,6 +72,12 @@ export function PersonSheet({ id }: { id?: string }) {
         onPress={() => {
           if (!n.trim()) { toast('Add their name.'); return; }
           if (!p && s.seven.length >= 7) { toast('Your Seven is full. Remove someone first.'); return; }
+          // Clearing the number of the person who gets warning-sign texts or the weekly summary would switch that
+          // Contract term off at once; loosening a term waits 72 hours, so change the Contract first.
+          if (p && p.phone.trim() && !phone.trim() && [s.contract.warn, s.pend.warn?.v, s.contract.sum, s.pend.sum?.v].some(inTerm)) {
+            toast(`Your Contract has you text ${p.n}. Keep a number, or change that on the Plan tab first.`);
+            return;
+          }
           setState(D.update(s, (x) => {
             if (p) Object.assign(x.seven.find((q) => q.id === p.id)!, { n: n.trim(), r: r.trim(), phone: phone.trim(), loc });
             else x.seven.push({ id: D.uid('p'), n: n.trim(), r: r.trim(), phone: phone.trim(), last: null, loc });
@@ -85,7 +91,7 @@ export function PersonSheet({ id }: { id?: string }) {
           label={`Remove ${p.n}`}
           onPress={() => {
             if (onContract) { toast(`${p.n} is named in your Contract. Change that first, on the Plan tab.`); return; }
-            setState(D.update(s, (x) => { x.seven = x.seven.filter((q) => q.id !== p.id); }));
+            setState(D.update(s, (x) => { x.seven = x.seven.filter((q) => q.id !== p.id); D.markGone(x, p.id); }));
             closeSheet();
           }}
         />

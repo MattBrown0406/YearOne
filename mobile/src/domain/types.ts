@@ -127,6 +127,13 @@ export type AppState = {
    */
   warn: { signs: string[]; self: Record<DateStr, string[]>; snooze: DateStr | null; told: DateStr | null };
   reviews: Review[];
+  /**
+   * When each Contract term (or its waiting change) last changed, as an ISO time. Two phones merge each term from
+   * the copy that changed it last, so an old copy can never undo a newer, stricter term.
+   */
+  cat: Partial<Record<ContractKey, string>>;
+  /** Ids of things the person removed (people, hard dates, rungs, letters, experience lines), so a merge with an older copy doesn't bring them back. */
+  gone: Record<string, string>;
   rideDraws: { date: DateStr | null; n: number };
   callDraw: DateStr | null;
   svcDraw: DateStr | null;

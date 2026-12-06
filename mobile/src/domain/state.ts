@@ -70,6 +70,8 @@ function baseState(opts: { profile: Profile; soberDate: DateStr; today: DateStr 
     meetPref: '',
     warn: { signs: [], self: {}, snooze: null, told: null },
     reviews: [],
+    cat: {},
+    gone: {},
     rideDraws: { date: null, n: 0 },
     callDraw: null,
     svcDraw: null,
@@ -101,6 +103,8 @@ export function migrate(raw: unknown, today: DateStr): AppState | null {
   out.meetPref = typeof r.meetPref === 'string' ? r.meetPref : '';
   out.warn = { ...base.warn, ...(r.warn || {}), self: { ...(r.warn?.self || {}) } };
   out.reviews = Array.isArray(r.reviews) ? r.reviews : [];
+  out.cat = r.cat && typeof r.cat === 'object' ? r.cat : {};
+  out.gone = r.gone && typeof r.gone === 'object' ? r.gone : {};
   return out;
 }
 
@@ -277,6 +281,7 @@ export function catchUp(s0: AppState, today: DateStr, pools: Pools, rnd: () => n
     if (p && pendingAt(p.at) <= now) {
       s.contract[k] = p.v;
       delete s.pend[k];
+      s.cat[k] = new Date(pendingAt(p.at)).toISOString();
       effects.push({ toast: `A Contract change took effect: ${p.label}` });
     }
   });
@@ -326,6 +331,7 @@ export function sumStricter(cur: string, next: string) {
 
 export function changeContract(s0: AppState, k: ContractKey, v: string, label: string, today: DateStr, now: number = Date.now()): { state: AppState; now: boolean; message: string } {
   const s = clone(s0);
+  s.cat[k] = new Date(now).toISOString();
   const cur = s.contract[k];
   v = v.trim();
   if (v === cur) {
@@ -349,6 +355,7 @@ export function changeContract(s0: AppState, k: ContractKey, v: string, label: s
 
 export function cancelPending(s0: AppState, k: ContractKey): AppState {
   const s = clone(s0);
+  s.cat[k] = new Date().toISOString();
   delete s.pend[k];
   touch(s);
   return s;
@@ -479,3 +486,8 @@ export function update(s0: AppState, fn: (s: AppState) => void): AppState {
 }
 
 export { uid };
+
+/** Remember that something was removed, so merging with an older copy from another phone doesn't bring it back. */
+export function markGone(s: AppState, id: string) {
+  s.gone[id] = new Date().toISOString();
+}

@@ -1,5 +1,9 @@
 import { diffDays } from './dates';
-import type { AppState } from './types';
+import type { AppState, ContractKey } from './types';
+
+const CONTRACT_KEYS: ContractKey[] = ['call', 'stepUp', 'witness', 'warn', 'sum'];
+/** Removal markers are kept about six months: long enough for any phone that's been away to come back. */
+const GONE_DAYS = 180;
 
 const byId = <T extends { id: string }>(newer: T[], older: T[]) => {
   const m = new Map<string, T>();
@@ -19,7 +23,11 @@ const union = <T,>(a: Record<string, T>, b: Record<string, T>) => ({ ...b, ...a 
  */
 export function mergeStates(a: AppState, b: AppState): AppState {
   const [newer, older] = a.updatedAt >= b.updatedAt ? [a, b] : [b, a];
-  const later = diffDays(a.soberDate, b.soberDate) > 0 ? b : diffDays(b.soberDate, a.soberDate) > 0 ? a : newer;
+  // The level comes from the copy whose run is further along: the later sober date (a return to use stands), or on
+  // the same sober date the one with more kept days in this run. Taking it from the newer copy alone could undo a
+  // level earned on the other phone when the newer one only changed a setting.
+  const later = diffDays(a.soberDate, b.soberDate) > 0 ? b : diffDays(b.soberDate, a.soberDate) > 0 ? a
+    : a.run !== b.run ? (a.run > b.run ? a : b) : newer;
 
   const days: AppState['days'] = {};
   new Set([...Object.keys(a.days), ...Object.keys(b.days)]).forEach((d) => {
@@ -51,7 +59,28 @@ export function mergeStates(a: AppState, b: AppState): AppState {
   const opened: AppState['opened'] = { ...older.opened };
   Object.entries(newer.opened).forEach(([k, v]) => { opened[k] = opened[k] ? Math.min(opened[k], v) : v; });
 
-  const seven = byId(newer.seven, older.seven).map((p) => {
+  // Things removed on either phone stay removed.
+  const gone: AppState['gone'] = {};
+  const cutoff = Date.now() - GONE_DAYS * 864e5;
+  Object.entries({ ...older.gone, ...newer.gone }).forEach(([id, t]) => { if (Date.parse(t) >= cutoff) gone[id] = t; });
+  const live = <T extends { id: string }>(xs: T[]) => xs.filter((x) => !gone[x.id]);
+
+  // Each Contract term, with its waiting change, comes from the copy that changed that term last.
+  const contract = { ...newer.contract };
+  const pend: AppState['pend'] = {};
+  const cat: AppState['cat'] = {};
+  CONTRACT_KEYS.forEach((k) => {
+    const ta = a.cat[k] || '';
+    const tb = b.cat[k] || '';
+    const src = ta === tb ? newer : ta > tb ? a : b;
+    contract[k] = src.contract[k] ?? '';
+    if (src.pend[k]) pend[k] = src.pend[k];
+    if (ta || tb) cat[k] = ta > tb ? ta : tb;
+  });
+  contract.signed = [a.contract.signed, b.contract.signed].filter(Boolean).sort()[0] || null;
+
+  const rideCount = new Set([...a.rides, ...b.rides].map((r) => r.at)).size;
+  const seven = live(byId(newer.seven, older.seven)).map((p) => {
     const q = older.seven.find((x) => x.id === p.id);
     const last = [p.last, q?.last].filter(Boolean).sort().pop() || null;
     return { ...p, last };
@@ -78,17 +107,21 @@ export function mergeStates(a: AppState, b: AppState): AppState {
     keptWeeks: Math.max(a.keptWeeks, b.keptWeeks),
     wkEval: [a.wkEval, b.wkEval].filter(Boolean).sort().pop() || null,
     seven,
-    storms: byId(newer.storms, older.storms),
-    selfLetters: byId(newer.selfLetters, older.selfLetters),
-    rungs: byId(newer.rungs, older.rungs),
+    storms: live(byId(newer.storms, older.storms)),
+    selfLetters: live(byId(newer.selfLetters, older.selfLetters)),
+    rungs: live(byId(newer.rungs, older.rungs)),
     sent: byId(newer.sent, older.sent),
     journal: [...journal.values()].sort((x, y) => diffDays(y.date, x.date)),
     draws: [...draws.values()].sort((x, y) => diffDays(x.date, y.date)).slice(0, 60),
     opened,
     cards: Math.max(a.cards, b.cards),
-    ridden: Math.max(a.ridden, b.ridden),
+    ridden: Math.max(a.ridden, b.ridden, rideCount),
     rides: [...new Map([...older.rides, ...newer.rides].map((x) => [x.at, x])).values()].sort((x, y) => x.at.localeCompare(y.at)).slice(-300),
-    exp: { cost: byId(newer.exp.cost, older.exp.cost), gain: byId(newer.exp.gain, older.exp.gain) },
+    exp: { cost: live(byId(newer.exp.cost, older.exp.cost)), gain: live(byId(newer.exp.gain, older.exp.gain)) },
+    contract,
+    pend,
+    cat,
+    gone,
     warn: { ...newer.warn, self: { ...older.warn.self, ...newer.warn.self } },
     reviews: [...new Map([...older.reviews, ...newer.reviews].map((r) => [r.w, r])).values()].sort((x, y) => x.w.localeCompare(y.w)),
     updatedAt: new Date().toISOString(),

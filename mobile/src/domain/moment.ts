@@ -39,7 +39,9 @@ export function rideEvidenceLine(rides: Ride[], ridden: number): string | null {
   const fmt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1));
   const eased = e.eased === e.n ? `Every one of the last ${e.n} times` : `${e.eased} of the last ${e.n} times`;
   if (e.eased === 0) return `You've stayed with it ${pl(e.n, 'time')} and you're still here. You've ridden it out ${pl(Math.max(ridden, e.n), 'time')} in all.`;
-  return `${eased}, it eased: on average from ${fmt(e.before)} to ${fmt(e.after)} out of 10. You've ridden it out ${pl(Math.max(ridden, e.n), 'time')} in all.`;
+  // Only quote the averages when they went down: "eased: on average from 5 to 6" would contradict itself.
+  const avg = e.after < e.before ? `: on average from ${fmt(e.before)} to ${fmt(e.after)} out of 10` : '';
+  return `${eased}, it eased${avg}. You've ridden it out ${pl(Math.max(ridden, e.n), 'time')} in all.`;
 }
 
 // What my experience shows me
@@ -58,6 +60,7 @@ export function addExp(s0: AppState, kind: ExpKind, x: string): AppState {
 export function removeExp(s0: AppState, kind: ExpKind, id: string): AppState {
   const s = clone(s0);
   s.exp[kind] = s.exp[kind].filter((e: ExpItem) => e.id !== id);
+  s.gone[id] = new Date().toISOString();
   s.updatedAt = new Date().toISOString();
   return s;
 }

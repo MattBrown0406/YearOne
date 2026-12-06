@@ -47,14 +47,26 @@ const fromName = (r: PostcardRow) => r.contributors?.display_name || 'Someone wh
 
 /** Everything that comes from other people: postcards, letters, hard-moment messages and approved Pass it on notes. */
 export async function loadServerData(uid: string): Promise<ServerData> {
+  // Every message from the person's people, a page at a time (a busy family can send more than one page in a year).
+  const allPostcards = async () => {
+    const out: unknown[] = [];
+    for (let from = 0; from < 5000; from += 500) {
+      const r = await supabase
+        .from('postcards')
+        .select('id, kind, body, audio_path, duration_seconds, tier, purpose, open_at_days, contributor_id, delivered_at, contributors(display_name, relationship)')
+        .eq('owner_id', uid)
+        .eq('status', 'ready')
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + 499);
+      if (r.error) return { data: null, error: r.error };
+      out.push(...(r.data || []));
+      if ((r.data || []).length < 500) break;
+    }
+    return { data: out, error: null };
+  };
   const [pc, cn, ct, inv] = await Promise.all([
-    supabase
-      .from('postcards')
-      .select('id, kind, body, audio_path, duration_seconds, tier, purpose, open_at_days, contributor_id, delivered_at, contributors(display_name, relationship)')
-      .eq('owner_id', uid)
-      .eq('status', 'ready')
-      .order('created_at', { ascending: true })
-      .limit(500),
+    allPostcards(),
     supabase.rpc('community_feed', { p_limit: 200 }),
     supabase.from('contributors').select('id, display_name, relationship, can_send').eq('owner_id', uid).order('created_at'),
     supabase.from('contributor_invites').select('contributor_id, expires_at, revoked_at').eq('owner_id', uid),

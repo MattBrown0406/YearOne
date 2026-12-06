@@ -76,7 +76,9 @@ async function rebuild(s: AppState, today: DateStr, gen: number) {
   for (let i = 0; i < 7; i++) {
     const day = addDays(today, i);
     notifsFor(s, day).forEach((n) => {
-      if (i > 2 && n.kind !== 'meds') return;
+      // Doses, and refill heads-ups (5 days out), are scheduled for the whole week so they arrive even if the app
+      // isn't opened in between.
+      if (i > 2 && n.kind !== 'meds' && n.kind !== 'refill') return;
       jobs.push({ date: at(day, n.v), body: n.body, go: n.go });
     });
   }
@@ -85,13 +87,26 @@ async function rebuild(s: AppState, today: DateStr, gen: number) {
     const name = s.profile.name.trim() || 'friend';
     jobs.push({ date: at(addDays(today, 3), m + 1), body: `Thinking of you, ${name}. No catching up needed. Today counts.`, go: 'today' });
   }
-  for (const j of jobs.filter((x) => x.date.getTime() > now + 30_000).slice(0, 60)) {
+  // iOS keeps at most 64 pending reminders per app: keep the 60 soonest (dose times can add many in a week), so the
+  // ones that go are the furthest out, not the "thinking of you" or the next few days.
+  const soonest = jobs.filter((x) => x.date.getTime() > now + 30_000).sort((x, y) => x.date.getTime() - y.date.getTime()).slice(0, 60);
+  for (const j of soonest) {
     if (gen !== generation) return;
     await Notifications.scheduleNotificationAsync({
       content: { body: j.body, data: { go: j.go } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: j.date, channelId: 'reminders' },
     });
   }
+}
+
+/**
+ * Cancel every reminder on this phone (sign-out, account deletion). It waits for a rebuild that is under way and
+ * stops any that is queued, so nothing is scheduled again for an account that has left this phone.
+ */
+export function cancelReminders(): Promise<void> {
+  ++generation;
+  queue = queue.then(async () => { if (native) await Notifications.cancelAllScheduledNotificationsAsync(); }).catch(() => {});
+  return queue;
 }
 
 export async function sendTestNotification() {

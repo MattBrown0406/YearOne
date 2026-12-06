@@ -23,7 +23,7 @@ Put your Team ID (from developer.apple.com → Membership) in `appleTeamId`.
 |---|---|
 | Subtitle | `Build your first sober year` |
 | Category | Primary: **Health & Fitness**. Secondary: **Lifestyle** |
-| Content rights | Does not contain, show or access third-party content |
+| Content rights | **Yes**, it contains, shows or accesses third-party content (Apple then asks you to confirm you have the rights to use it; check the directories' terms before you confirm): the online meeting finder shows meeting names, times and links from the public AA (Online Intergroup of A.A., via Code4Recovery) and NA (Virtual NA) directories and links to other fellowships' official meeting lists; Pass it on notes are written by members |
 | Age rating | See section 6 |
 | Privacy Policy URL | `https://yearoneapp.com/privacy/` |
 
@@ -99,6 +99,8 @@ Messages from family: the person invites family through a private web link (Seve
 
 User-generated content ("Pass it on" notes between members): notes with links, phone numbers, emails or usernames are refused automatically, risky notes are flagged, and every note is held until a human moderator approves it. Every note shown has "Report this note" and an option to block the writer, and a single report hides the note until an admin reviews it. Members accept the Community Standards at sign-up (yearoneapp.com/community-standards/). Terms: yearoneapp.com/terms/
 
+Ride it out (Support) can find an online meeting starting soon: NA times come from Virtual NA's public directory through our server, AA times from the Online Intergroup of A.A.'s public directory, and other fellowships open their official meeting lists. Year One isn't affiliated with any fellowship and never asks for location. "Text my whole Seven", the warning-signs text and the weekly summary open Messages with a prepared message; nothing is sent until the user presses send.
+
 The app is not a medical device and gives no medical advice. Verified drug testing is shown as "Coming soon" and is not available in this version. No in-app purchases.
 ```
 
@@ -111,15 +113,15 @@ Data collected. All of it is **linked to the user**, **not used for tracking**, 
 |---|---|---|
 | Contact Info | Email Address | Sign-in |
 | Contact Info | Name | First name (shown to the user and on notes they choose to sign) |
-| Health & Fitness | Health | Sober date, check-ins, a return to use, medication names and dose times, therapy sessions |
-| Contacts | Contacts | Names and optional phone numbers the user types into their Seven (not read from the address book) |
+| Health & Fitness | Health | Sober date, check-ins, a return to use, medication names, dose times and refill dates, therapy sessions, whether the person has naloxone at home, Ride it out ratings (how strong obsessive thoughts were), warning signs they choose or report |
+| Contacts | Contacts | Names and optional phone numbers the user types into their Seven (not read from the address book), and the user's own yes/no for "I share my location with them" |
 | User Content | Audio Data | Voice messages that the user's invited family members send to them |
-| User Content | Other User Content | Letters to self, journal, plan, Contract, Pass it on notes |
+| User Content | Other User Content | Letters to self, journal, plan, Contract, Pass it on notes, weekly reviews, "What my experience shows me" lists |
 | Identifiers | User ID | Account ID |
 | Identifiers | Device ID | Push notification token (only when push is set up) |
 | Other Data | Other Data Types | Optional state or country typed by the user, reminder settings, time zone |
 
-Not collected: location from the device, photos, browsing, purchases, financial info, search history, sensitive info beyond the above, diagnostics, usage data.
+Not collected: location from the device (location sharing happens in Find My or Google Maps, outside Year One), contents of texts (group texts and weekly summaries open Messages and are sent by the user), photos, browsing, purchases, financial info, search history, sensitive info beyond the above, diagnostics, usage data.
 
 ## 6. Age rating (questionnaire answers)
 | Question | Answer |

@@ -350,6 +350,18 @@ describe('merging two phones', () => {
     expect(m.journal.length).toBe(1);
     expect(m.plan.meet.target).toBe(5);
   });
+  it('keeps a level earned on the other phone when the newer copy only changed a setting', () => {
+    const base = { ...fresh(addDays(T0, -20), addDays(T0, -20)), run: 6, level: 1 };
+    // Phone A keeps a day: the 7th kept day of the run brings level 2.
+    const a = { ...update(base, (x) => { x.kept[T0] = true; x.run = 7; x.level = 2; }), updatedAt: '2029-01-01T00:00:00.000Z' };
+    // Phone B, later, with the older copy, only changes a reminder time.
+    const b = { ...update(base, (x) => { x.notif.morning = '9:00 am'; }), updatedAt: '2030-01-01T00:00:00.000Z' };
+    const m = mergeStates(a, b);
+    expect(m.level).toBe(2);
+    expect(m.run).toBe(7);
+    expect(m.notif.morning).toBe('9:00 am');
+    expect(mergeStates(b, a).level).toBe(2);
+  });
 });
 
 describe('long-term sobriety', () => {

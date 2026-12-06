@@ -97,6 +97,9 @@ function Timer() {
   );
 }
 
+/** The day Ride it out was last opened in this session, finished or not. */
+const lastRideOpen: { day: string | null } = { day: null };
+
 export function RideItOutSheet() {
   const app = useLoaded();
   const { state: s, server, pools, today, setState, openSheet, replaceSheet } = app;
@@ -109,7 +112,12 @@ export function RideItOutSheet() {
   const [ending, setEnding] = useState(false);
   const evidence = M.rideEvidenceLine(s.rides, s.ridden);
   // Late at night, or a second time today: ask first whether they're safe (it never blocks the steps below).
-  const [safeAsk] = useState(() => askSafe(s, today));
+  const [safeAsk] = useState(() => {
+    // Also counts a Ride it out opened earlier today and closed before "Still here".
+    const again = lastRideOpen.day === today;
+    lastRideOpen.day = today;
+    return again || askSafe(s, today);
+  });
   const contractPerson = callPerson(s);
   const finish = (before: number | null, after: number | null) => {
     const r = D.rodeItOut(M.logRide(s, before, after), today, pools);

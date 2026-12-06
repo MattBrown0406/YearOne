@@ -128,6 +128,18 @@ describe('weekly review', () => {
     s.rides = [{ at: at(addDays(T0, 2), 20), b: 7, a: 3 }];
     expect(weekNumbers(s, SUN, SUN)).toMatchObject({ from: T0, kept: 5, checkins: 7, meetings: 3, people: 1, ridden: 1, meds: 86 });
   });
+
+  it('counts rides by the local day, from Monday 00:00 to the end of Sunday', () => {
+    const s = fresh(addDays(T0, -7));
+    const local = (d: string, h: number, m: number) => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8)), h, m).toISOString();
+    s.rides = [
+      { at: local(addDays(T0, -1), 23, 59), b: null, a: null }, // the Sunday before
+      { at: local(T0, 0, 0), b: null, a: null },
+      { at: local(SUN, 23, 59), b: null, a: null },
+      { at: local(addDays(SUN, 1), 0, 0), b: null, a: null }, // the next Monday
+    ];
+    expect(weekNumbers(s, SUN, addDays(SUN, 1)).ridden).toBe(2);
+  });
 });
 
 describe('weekly summary (a Contract term)', () => {

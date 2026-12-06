@@ -261,6 +261,8 @@ export function GroupTextSheet() {
         onPress={async () => {
           const ok = await groupText(picked.map((p) => p.phone), msg.trim());
           if (!ok) { toast("Couldn't open your messages app on this device."); return; }
+          // Closed without sending: keep this open so they can try again.
+          if (ok === 'cancelled') return;
           closeSheet();
         }}
       />

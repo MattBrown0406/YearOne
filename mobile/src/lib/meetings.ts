@@ -92,7 +92,7 @@ export async function findMeetings(key: FellowshipKey, within = 30): Promise<Fin
   }
   if (key === 'na') {
     try {
-      const { data, error } = await withTimeout(() => supabase.functions.invoke('meetings-soon', { body: { fellowship: 'na', within } }), 15000);
+      const { data, error } = await withTimeout((signal) => supabase.functions.invoke('meetings-soon', { body: { fellowship: 'na', within }, signal }), 15000);
       if (error || !Array.isArray(data?.meetings)) return { kind: 'link', reason: 'unreachable' };
       const meetings = (data.meetings as MeetingSoon[]).map((m) => ({ ...m, minutes: Math.round((Date.parse(m.start) - Date.now()) / 60_000) }));
       return meetings.length ? { kind: 'list', meetings, source: 'Virtual NA' } : { kind: 'none', source: 'Virtual NA' };

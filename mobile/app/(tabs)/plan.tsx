@@ -94,7 +94,8 @@ function Contract() {
           <Btn kind="ghost" mini label="Choose" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<WarningSignsSheet />)} />
         </View>
         <View style={st.term}>
-          <SummaryTerm />
+          {/* Keyed on the term as it stands, so "Keep it as it was" (or a change taking effect) resets the form. */}
+          <SummaryTerm key={s.pend.sum?.v ?? c.sum} />
         </View>
         <View style={st.term}>
           <B>What a return to use never takes</B>

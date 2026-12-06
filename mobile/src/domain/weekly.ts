@@ -1,4 +1,4 @@
-import { addDays, diffDays, dow, fmtShort, pl, type DateStr } from './dates';
+import { addDays, diffDays, dow, fmtShort, parse, pl, type DateStr } from './dates';
 import { meetsOn, weekStart, weekStats } from './plan';
 import type { AppState, Med } from './types';
 
@@ -130,8 +130,9 @@ export function weekNumbers(s: AppState, to: DateStr, today: DateStr): WeekNumbe
     s.plan.meds.forEach((m) => { if (!m.from || diffDays(m.from, d) >= 0) m.times.forEach((_, k) => { dosesDue++; if (s.plog[d]?.[`${m.id}_${k}`]) dosesTaken++; }); });
   }
   const people = s.seven.filter((p) => p.last && diffDays(from, p.last) >= 0 && diffDays(p.last, end) >= 0).length;
-  const t0 = new Date(from + 'T00:00:00').getTime();
-  const t1 = new Date(addDays(end, 1) + 'T00:00:00').getTime();
+  // Local midnight, built from parts: a date-time string without an offset isn't parsed the same everywhere.
+  const t0 = parse(from).getTime();
+  const t1 = parse(addDays(end, 1)).getTime();
   const ridden = s.rides.filter((r) => { const t = Date.parse(r.at); return t >= t0 && t < t1; }).length;
   const plan = weekStats(s, weekStart(s, end), end).score;
   return { from, to, kept, checkins, meetings, people, ridden, plan, meds: dosesDue ? Math.round((dosesTaken / dosesDue) * 100) : null };
