@@ -4,6 +4,7 @@ import { Btn, Card, Choice, Field, H3, Pill, Row, Small } from '../components/ui
 import { addDays, DOW, tfmt, tmin } from '../domain/dates';
 import * as D from '../domain/state';
 import { useLoaded } from '../lib/store';
+import { AppointmentSheet } from './Aftercare';
 
 type Kind = 'home' | 'ther' | 'med' | 'svc';
 const DAYS = DOW.map((d, i) => [i, d] as [number, string]);
@@ -11,14 +12,20 @@ const TYPES: [string, string][] = [['Therapy', 'Therapy'], ['IOP or group', 'IOP
 
 const normTime = (t: string) => { const v = tmin(t); return v === null ? null : tfmt(v); };
 
-export function PlanFormSheet({ kind, preset }: { kind: Kind; preset?: { n: string; w: string; c: string } }) {
+type Preset = { n: string; w: string; c: string; day?: number; time?: string };
+export function PlanFormSheet({ kind, preset }: { kind: Kind; preset?: Preset }) {
+  if (kind === 'ther') return <AppointmentSheet />;
+  return <PlanForm kind={kind} preset={preset} />;
+}
+
+function PlanForm({ kind, preset }: { kind: Kind; preset?: Preset }) {
   const { state: s, today, setState, toast, closeSheet } = useLoaded();
   const P = s.plan;
-  const [n, setN] = useState(kind === 'home' ? P.meet.home : preset?.n || '');
+  const [n, setN] = useState(preset?.n || (kind === 'home' ? P.meet.home : ''));
   const [w, setW] = useState(preset?.w || '');
   const [k, setK] = useState('Therapy');
-  const [day, setDay] = useState(kind === 'home' ? P.meet.hday : kind === 'svc' ? -1 : 2);
-  const [time, setTime] = useState(kind === 'home' ? P.meet.htime : kind === 'med' ? '8:00 am' : '');
+  const [day, setDay] = useState(preset?.day ?? (kind === 'home' ? P.meet.hday : kind === 'svc' ? -1 : 2));
+  const [time, setTime] = useState(preset?.time || (kind === 'home' ? P.meet.htime : kind === 'med' ? '8:00 am' : ''));
   const [supply, setSupply] = useState('30');
   const title = { home: 'Home group', ther: 'Add a session', med: 'Add medication', svc: 'Add a commitment' }[kind];
   const save = () => {

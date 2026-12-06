@@ -16,6 +16,8 @@ import * as M from '../domain/moment';
 import { askSafe } from '../domain/weekly';
 import { NaloxoneCard, SafeCheck, SelfCheckSheet, WarningSignsSheet } from './Weekly';
 import { Report } from './Postcard';
+import { ReachProgramCard } from './Reach';
+import { useOrg } from '../lib/org';
 
 export const NEVER_USE_ALONE = '800-484-3731';
 
@@ -52,6 +54,7 @@ export function SupportSheet() {
       {hard.length ? <Btn kind="ghost" label="Read the letter you wrote for a hard day" onPress={() => openSheet(<LetterSheet id={hard[hard.length - 1].id} />)} /> : null}
       <Btn kind="ghost" label="Write it out" onPress={() => openSheet(<WriteSheet mode="self" />)} testID="write-open" />
       <CrisisCard />
+      <ReachProgramCard />
       {s.warn.signs.length ? <Btn kind="ghost" label="Check in on my warning signs" onPress={() => openSheet(<SelfCheckSheet />)} /> : <Btn kind="ghost" label="Choose my warning signs" onPress={() => openSheet(<WarningSignsSheet />)} />}
       <NaloxoneCard />
       <Card>
@@ -331,6 +334,7 @@ export function ReturnToUseSheet() {
   const app = useLoaded();
   const { state: s, today, server, closeAll, toast } = app;
   const A = useActions();
+  const { org } = useOrg();
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
   const who = callPerson(s);
@@ -343,6 +347,7 @@ export function ReturnToUseSheet() {
         <SheetTitle kicker="You told the truth" title="Using was the addiction. Telling the truth is recovery." />
         <T>You didn't hide it. That's what recovery looks like right now: get safe, stay connected, and go back to doing what was working.</T>
         <Small style={{ marginTop: 8 }}>Your new date is tomorrow, {fmtLong(s.soberDate)}.</Small>
+        {org?.alerts ? <Small style={{ marginTop: 8 }}>You asked {org.short_name || org.name} to reach out if this happened. Their team will see a note during their hours.</Small> : null}
         <Btn kind="pri" label="OK" onPress={closeAll} />
       </Sheet>
     );

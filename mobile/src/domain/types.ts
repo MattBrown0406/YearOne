@@ -22,7 +22,13 @@ export type Profile = {
 
 export type DayRecord = { in?: boolean; lapse?: boolean };
 
-export type Therapy = { id: string; n: string; k: string; day: number; time: string; from?: DateStr };
+/**
+ * How an appointment repeats. weekly: on `day`. twice: on both `days` each week. biweekly: every other week from
+ * `date`. monthly: the same day of the month as `date` (the last day, in shorter months). once: just on `date`.
+ */
+export type Repeat = 'once' | 'weekly' | 'twice' | 'biweekly' | 'monthly';
+/** A session or appointment: therapy, IOP, psychiatry, probation… (`rep` missing means weekly, from older versions). */
+export type Therapy = { id: string; n: string; k: string; day: number; time: string; from?: DateStr; rep?: Repeat; days?: number[]; date?: DateStr; w?: string };
 export type Med = { id: string; n: string; times: string[]; refill: DateStr; from?: DateStr };
 export type Service = { id: string; n: string; w: string; day: number; time: string; c: string; from?: DateStr };
 
@@ -50,6 +56,8 @@ export type Person = { id: string; n: string; r: string; phone: string; last: Da
 export type Ride = { at: string; b: number | null; a: number | null };
 /** A weekly review. `w` is the Sunday the week ends on. */
 export type Review = { w: DateStr; at: string; win: string; hard: string; ahead: string; next: string };
+/** A recovery capital check (the BARC-10): ten answers from 1 (strongly disagree) to 6 (strongly agree). */
+export type CapitalCheck = { at: DateStr; a: number[] };
 /** One line of "What my experience shows me". */
 export type ExpItem = { id: string; x: string };
 export type Storm = { id: string; n: string; date: DateStr; p: string };
@@ -127,6 +135,10 @@ export type AppState = {
    */
   warn: { signs: string[]; self: Record<DateStr, string[]>; snooze: DateStr | null; told: DateStr | null };
   reviews: Review[];
+  /** Recovery capital checks, oldest first. */
+  rc: CapitalCheck[];
+  /** Ids of plan needs the person chose to skip ("Not for me"), with the stage they skipped them in. */
+  skip: Record<string, string>;
   /**
    * When each Contract term (or its waiting change) last changed, as an ISO time. Two phones merge each term from
    * the copy that changed it last, so an old copy can never undo a newer, stricter term.

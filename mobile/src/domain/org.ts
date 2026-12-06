@@ -1,5 +1,5 @@
 import { addDays, diffDays, type DateStr } from './dates';
-import { due, meetsOn } from './plan';
+import { apptsOn, DONE, due, EXCUSED, isDone, isTreatment, meetsOn } from './plan';
 import type { AppState } from './types';
 
 /**
@@ -21,6 +21,9 @@ export type MemberDay = {
   ride_before: number | null;
   ride_after: number | null;
   seven: number;
+  /** Treatment appointments that day (moved or cancelled ones left out), and how many the person went to. */
+  appts_due: number;
+  appts_went: number;
 };
 
 const localDay = (iso: string): DateStr => {
@@ -36,6 +39,7 @@ export function memberDay(s: AppState, date: DateStr, discharged: DateStr): Memb
   const meds = items.filter((it) => it.kind === 'Medication');
   const rides = s.rides.filter((r) => localDay(r.at) === date);
   const rated = rides.filter((r) => r.b !== null && r.a !== null);
+  const appts = apptsOn(s, date).filter(({ x, v }) => isTreatment(x) && v !== EXCUSED);
   return {
     d: diffDays(discharged, date),
     checked_in: !!rec.in && !rec.lapse,
@@ -43,13 +47,15 @@ export function memberDay(s: AppState, date: DateStr, discharged: DateStr): Memb
     kept: !!s.kept[date],
     meetings: meetsOn(s, date),
     plan_due: items.length,
-    plan_done: items.filter((it) => !!log[it.key]).length,
+    plan_done: items.filter((it) => isDone(log[it.key])).length,
     doses_due: meds.length,
     doses_taken: meds.filter((it) => !!log[it.key]).length,
     rides: rides.length,
     ride_before: avg(rated.map((r) => r.b as number)),
     ride_after: avg(rated.map((r) => r.a as number)),
     seven: s.seven.length,
+    appts_due: appts.length,
+    appts_went: appts.filter(({ v }) => v === DONE).length,
   };
 }
 
@@ -66,4 +72,17 @@ export function memberDays(s: AppState, discharged: DateStr, today: DateStr, sin
     if (row.d >= 0 && row.d <= 730) out.push(row);
   }
   return out;
+}
+
+/**
+ * Recovery capital totals to share: only the total (10–60), never the answers, numbered by days from discharge
+ * (negative while still in treatment), and only checks taken since the person joined the program.
+ */
+export function memberCapital(s: AppState, discharged: DateStr, consentedAt: string): { d: number; score: number }[] {
+  const joined = localDay(consentedAt);
+  return s.rc
+    .filter((c) => diffDays(joined, c.at) >= 0)
+    .map((c) => ({ d: diffDays(discharged, c.at), score: c.a.reduce((t, v) => t + v, 0) }))
+    .filter((r) => r.d >= -365 && r.d <= 730)
+    .slice(-60);
 }

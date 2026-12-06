@@ -42,6 +42,9 @@ function Gate() {
       const tab = lastResponse.notification.request.content.data?.tab;
       router.navigate('/(tabs)' as never);
       openSheet(<AlumniSheet start={tab === 'messages' || tab === 'events' ? tab : 'updates'} />);
+    } else if (go === 'partners') {
+      // A program manager: an alum asked to hear from the team.
+      router.push('/partners' as never);
     } else if (typeof go === 'string' && TABS.includes(go) && go !== 'today') router.navigate(`/(tabs)/${go}` as never);
   }, [lastResponse, state, where, router, openSheet]);
 

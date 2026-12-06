@@ -91,3 +91,52 @@ center's managers (or a Year One admin) can trigger it. Devices that uninstalled
 Push on iPhones needs a valid Apple push key on the Expo project (see below).
 
 Not built yet: calendar export for events, voice messages from staff.
+
+## Aftercare, recovery capital, response rates and outreach (added Dec 7)
+
+**Consent version 2.** The consent text now also covers treatment appointments kept and a monthly recovery capital
+total. People who joined under version 1 see a card in Profile asking them to agree; until they do, the database
+stores zeros for appointments and no recovery capital for them (`save_member_days`, `save_member_barc`).
+
+**Plan suggestions (managers, partner portal → "Plan suggestions for alumni").** Aftercare appointments (type,
+how often, day, time, where), a home group, a meetings-a-week goal, or a commitment, for all programs or one.
+Alumni see them in the app's plan builder, next to what their stage of recovery needs (worked out from their sober
+date, not the day they joined the app), and add the ones that fit, adjusting day and time. The builder opens right
+after joining, so staff can build the plan with the person at discharge, on the person's phone. Centers where
+phones aren't allowed do the same at discharge or later; the needs follow the sober date either way.
+
+**Appointments.** Alumni schedule therapy, counseling, IOP, PHP, psychiatry, a medication clinic, case management,
+a peer coach, a doctor, probation or parole, court or anything else: once, weekly, twice a week, every other week or
+monthly. Each shows on Today and in the Plan tab's calendar, and afterwards asks "Did you go?" (I went / moved or
+cancelled / I didn't go). A missed one can be texted to the person's Contract contact, is a warning sign the person
+can choose, and can be part of the weekly summary. Only treatment types count toward the program's numbers;
+probation, court, a general doctor and "Other" never leave the phone.
+
+**Report additions** (`org_report`; every figure still needs 11 or more people):
+- Aftercare follow-through, for members on consent version 2: an aftercare appointment kept within 7 days of
+  discharge (members enrolled by discharge day), within 30 days (enrolled within 7 days), 2 or more kept in the first
+  30 days, and the share of scheduled aftercare kept in the first 90 days (moved or cancelled ones left out). The 7-
+  and 30-day windows match HEDIS FUI; present them as Year One self-reported measures, not HEDIS results.
+- Medication continuity: of members with medication doses in the first 14 days after discharge (enrolled by day 14,
+  at least 180 days out), the share still ticking off 80% or more of doses in days 151–180. Modeled on HEDIS POD's
+  180-day idea; self-reported.
+- Recovery capital (BARC-10 totals, 10–60): the starting score (each person's first check up to day 30, including
+  during treatment), then 90 days (±15), 6 months (±30) and 1 year (±30): people, average, share at 47 or higher,
+  average change for the same people, and the share who improved.
+- Who the numbers represent: staff enter discharges per program per month (portal → "Discharges"), and the report
+  shows the share who enrolled, by month and overall. When alumni enrolled: before or on discharge day, within 30
+  days, 31–90 days, later.
+- The CSV includes all of it.
+
+**Reach my program.** Support shows "Reach <center>" under 988 and 911 for anyone enrolled: the center's alumni
+support line (managers set the phone and hours in the portal) for everyone, and, for alumni who share their name,
+a message marked "Asked for support soon". It goes to the top of the portal's Messages with that label, and the
+`reach-program` function sends managers who have the Year One app a notification ("An alum asked to hear from your
+team"), respecting their quiet hours. The member is told it isn't watched around the clock.
+
+**Outreach alerts (opt-in).** An alum who shares their name can turn on "Let your program reach out if you go
+quiet". Staff then see them under "Reach out" at the top of the portal when they haven't checked in for 7 days
+or reported a return to use in the last 7 days, and managers mark each one handled with an optional note
+(`org_alerts`, `org_alert_ack`). Going anonymous turns it off; leaving deletes the notes. Wording on both sides says
+it's checked during business hours and isn't an emergency service. **Have counsel review this before a center uses
+it:** it creates an expectation of follow-up, so the center's policy for responding should be written down.

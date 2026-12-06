@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { addDays, type DateStr } from '../domain/dates';
-import { memberDays } from '../domain/org';
+import { memberCapital, memberDays } from '../domain/org';
 import { BrandProvider, brandFrom } from './brand';
 import { useApp } from './store';
 import { supabase } from './supabase';
@@ -12,10 +12,20 @@ export type Org = {
   color_primary: string; color_accent: string; logo_path: string | null; discharged_on: DateStr; consented_at: string;
   /** The member chose to let the program see them by name (off by default). */
   identified: boolean;
+  /** The consent text version they agreed to (older members may be on 1 until they agree to the newer text). */
+  consent_version: number;
+  /** Outreach alerts: staff see a note to reach out if they go quiet or report a return to use. */
+  alerts: boolean;
+  /** The program's support line for its alumni, if it set one. */
+  support_phone: string;
+  support_hours: string;
 };
 
-/** The version of the consent text people agree to when they join. Bump it when the text changes. */
-export const CONSENT_VERSION = 1;
+/**
+ * The version of the consent text people agree to when they join. Bump it when the text changes.
+ * 2: adds treatment appointments kept and the monthly recovery capital total.
+ */
+export const CONSENT_VERSION = 2;
 
 type OrgCtx = {
   org: Org | null;
@@ -23,8 +33,10 @@ type OrgCtx = {
   leave: () => Promise<void>;
   refresh: () => Promise<void>;
   setIdentified: (on: boolean) => Promise<void>;
+  setAlerts: (on: boolean) => Promise<void>;
+  agree: () => Promise<void>;
 };
-const Ctx = createContext<OrgCtx>({ org: null, join: async () => { throw new Error('not ready'); }, leave: async () => {}, refresh: async () => {}, setIdentified: async () => {} });
+const Ctx = createContext<OrgCtx>({ org: null, join: async () => { throw new Error('not ready'); }, leave: async () => {}, refresh: async () => {}, setIdentified: async () => {}, setAlerts: async () => {}, agree: async () => {} });
 export const useOrg = () => useContext(Ctx);
 
 const cacheKey = (uid: string) => `yearone.org.${uid}`;
@@ -87,6 +99,21 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     save((data as Org | null) || null);
   }, [save]);
 
+  const setAlerts = useCallback(async (on: boolean) => {
+    const { data, error } = await supabase.rpc('set_org_alerts', { p_on: on });
+    if (error) throw new Error(/share your name/.test(error.message) ? 'Let your program see you by name first.' : "Couldn't change that right now. Check your connection and try again.");
+    save((data as Org | null) || null);
+  }, [save]);
+
+  // Agree to the current consent text (for people who joined under an older one).
+  const agree = useCallback(async () => {
+    const { data, error } = await supabase.rpc('org_consent', { p_version: CONSENT_VERSION });
+    if (error) throw new Error("Couldn't save that right now. Check your connection and try again.");
+    save((data as Org | null) || null);
+    needFull.current = true;
+    lastUpload.current = 0;
+  }, [save]);
+
   // Keep the center's summaries current. Nothing is sent before discharge or for anyone not enrolled.
   useEffect(() => {
     if (!org || !state) return;
@@ -96,11 +123,15 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     const rows = memberDays(state, org.discharged_on, today, full ? undefined : addDays(today, -13));
     lastUpload.current = now;
     needFull.current = false;
-    if (!rows.length) return;
-    supabase.rpc('save_member_days', { p_rows: rows }).then(({ error }) => { if (error) lastUpload.current = 0; }, () => { lastUpload.current = 0; });
+    if (rows.length) supabase.rpc('save_member_days', { p_rows: rows }).then(({ error }) => { if (error) lastUpload.current = 0; }, () => { lastUpload.current = 0; });
+    // Recovery capital totals (never the answers), from the day they joined on. Consent version 2 or later only.
+    if ((org.consent_version ?? 1) >= 2) {
+      const caps = memberCapital(state, org.discharged_on, org.consented_at);
+      if (caps.length) supabase.rpc('save_member_barc', { p_rows: caps }).then(() => {}, () => {});
+    }
   }, [org, state, today]);
 
-  const value = useMemo(() => ({ org, join, leave, refresh, setIdentified }), [org, join, leave, refresh, setIdentified]);
+  const value = useMemo(() => ({ org, join, leave, refresh, setIdentified, setAlerts, agree }), [org, join, leave, refresh, setIdentified, setAlerts, agree]);
   const brand = useMemo(() => brandFrom(org), [org]);
   return (
     <Ctx.Provider value={value}>

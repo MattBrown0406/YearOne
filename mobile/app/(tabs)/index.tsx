@@ -8,7 +8,10 @@ import { Bar, Btn, Card, H2, H3, LinkBtn, Quote, Row, Screen, Small } from '../.
 import { WALL, Wall } from '../../src/components/Wall';
 import { addDays, diffDays, fmtLong, pl } from '../../src/domain/dates';
 import { BEAT, MEDALS, MS } from '../../src/domain/milestones';
-import { due, weekStart, weekStats } from '../../src/domain/plan';
+import { due, isDone, weekStart, weekStats } from '../../src/domain/plan';
+import { DidYouGoSheet, UnansweredCard } from '../../src/sheets/Aftercare';
+import { BuilderCard } from '../../src/sheets/Builder';
+import { CapitalCard } from '../../src/sheets/Growth';
 import * as D from '../../src/domain/state';
 import { useActions } from '../../src/lib/actions';
 import { useLoaded } from '../../src/lib/store';
@@ -66,7 +69,7 @@ export default function Today() {
   const items = due(s, today);
   const log = s.plog[today] || {};
   const ws = weekStats(s, weekStart(s, today), today);
-  const done = items.filter((it) => log[it.key]).length;
+  const done = items.filter((it) => isDone(log[it.key])).length;
   const fp = D.fwdPending(s, today);
   const storm = s.storms
     .filter((x) => { const g = diffDays(today, x.date); return g >= 0 && g <= 14 && !x.p.trim(); })
@@ -152,14 +155,18 @@ export default function Today() {
             <Small>{done} of {items.length} done · week {ws.score}%</Small>
           </Row>
           {items.length ? items.map((it) => {
-            const on = !!log[it.key];
+            const on = isDone(log[it.key]);
+            const ans = it.appt ? (log[it.key] === 1 ? 'Went' : log[it.key] === 2 ? 'Moved or cancelled' : log[it.key] === 0 ? "Didn't go" : '') : '';
             return (
-              <Pressable key={it.key} accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={() => A.togglePlan(it.key)} style={st.pi} testID={`pi-${it.key}`}>
+              <Pressable key={it.key} accessibilityRole={it.appt ? 'button' : 'checkbox'} accessibilityState={it.appt ? undefined : { checked: on }}
+                accessibilityHint={it.appt ? 'Answer: did you go?' : undefined}
+                onPress={() => (it.appt ? openSheet(<DidYouGoSheet date={today} id={it.key} />) : A.togglePlan(it.key))} style={st.pi} testID={`pi-${it.key}`}>
                 <View style={[st.ck, on && st.ckOn]}>{on ? <View style={st.tick} /> : null}</View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: F.semibold, fontSize: 13, color: C.coralInk }}>{it.kind}</Text>
                   <Text style={{ fontFamily: F.semibold, fontSize: 16, color: on ? C.soft : C.ink }}>{it.label}</Text>
                   {it.sub ? <Small>{it.sub}</Small> : null}
+                  {ans ? <Small muted={false} style={{ fontFamily: F.semibold, color: C.coralInk }}>{ans}</Small> : it.appt ? <Small>Tap after: did you go?</Small> : null}
                 </View>
               </Pressable>
             );
@@ -190,6 +197,9 @@ export default function Today() {
             <Btn kind="ghost" mini label="Open" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<AlumniSheet start={alumni.home?.unread ? 'messages' : nextEvent ? 'events' : 'updates'} />)} />
           </Card>
         ) : null}
+        <UnansweredCard />
+        <BuilderCard today />
+        <CapitalCard />
         <RefillCard />
         <WarningCard />
         <ReviewCard />

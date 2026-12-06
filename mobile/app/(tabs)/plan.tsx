@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { B, Bar, Btn, Card, Choice, Field, H1, H2, Pill, Row, Screen, Small, Stepper } from '../../src/components/ui';
 import { addDays, diffDays, DOW, fmtLong, pl } from '../../src/domain/dates';
@@ -11,6 +11,9 @@ import { shareText } from '../../src/lib/share';
 import { useLoaded } from '../../src/lib/store';
 import { C, F } from '../../src/lib/theme';
 import { PlanFormSheet, ServiceIdeasSheet } from '../../src/sheets/PlanForms';
+import { AppointmentSheet, AppointmentsCalendar, AppointmentsList } from '../../src/sheets/Aftercare';
+import { BuilderCard } from '../../src/sheets/Builder';
+import { CapitalSummary, SleepSheet } from '../../src/sheets/Growth';
 import { RemindersSheet } from '../../src/sheets/Settings';
 import { RefillSheet, SummaryTerm, WarningSignsSheet, WeeklyReviewSheet } from '../../src/sheets/Weekly';
 import { reviewWeek, signOf } from '../../src/domain/weekly';
@@ -122,12 +125,13 @@ export default function Plan() {
     weeks.push([w, k > 0 && s.wkScores[w] != null ? s.wkScores[w] : weekStats(s, w, today).score, k === 0]);
   }
   const nt = notifsFor(s, today);
-  const remove = (k: 'ther' | 'meds' | 'svc', id: string) => { setState(D.update(s, (n) => { (n.plan[k] as { id: string }[]) = (n.plan[k] as { id: string }[]).filter((x) => x.id !== id); })); toast('Removed from your plan.'); };
+  const remove = (k: 'meds' | 'svc', id: string) => { setState(D.update(s, (n) => { (n.plan[k] as { id: string }[]) = (n.plan[k] as { id: string }[]).filter((x) => x.id !== id); })); toast('Removed from your plan.'); };
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
       <Screen testID="plan">
         <H1>Your plan</H1>
         <Small>Built by you, measured every week. A week counts as kept at 80% or more.</Small>
+        <BuilderCard />
         <Card>
           <Row>
             <View><B>Reminders</B><Small>{s.notif.on ? `${pl(nt.length, 'reminder')} today${nt[0] ? `, first at ${nt[0].t}` : ''}` : 'Off'}</Small></View>
@@ -151,7 +155,7 @@ export default function Plan() {
             ))}
           </View>
           <Meter n="Meetings" v={stw.meet} />
-          <Meter n="Therapy" v={stw.ther} />
+          <Meter n="Appointments" v={stw.ther} />
           <Meter n="Medication" v={stw.meds} />
           <Meter n="Service" v={stw.svc} />
           <Meter n="In person" v={stw.inp} />
@@ -170,14 +174,11 @@ export default function Plan() {
           {P.meet.home ? <Btn kind="ghost" mini label="Remove home group" style={{ marginTop: 6, alignSelf: 'flex-start' }} onPress={() => setState(D.update(s, (n) => { n.plan.meet.home = ''; }))} /> : null}
         </Card>
 
-        <H2>Therapy and treatment</H2>
-        {P.ther.map((x) => (
-          <View key={x.id} style={st.li}>
-            <View style={{ flex: 1 }}><Small style={{ color: C.coralInk, fontFamily: F.semibold }} muted={false}>{x.k}</Small><B>{x.n}</B><Small>{DOW[x.day]} {x.time}</Small></View>
-            <Btn kind="ghost" mini label="Remove" accessibilityLabel={`Remove ${x.n}`} onPress={() => remove('ther', x.id)} />
-          </View>
-        ))}
-        <Btn kind="ghost" mini label="Add a session" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<PlanFormSheet kind="ther" />)} testID="add-ther" />
+        <H2>Aftercare and appointments</H2>
+        <Small>Therapy, IOP, a prescriber, probation, court. Once, weekly, twice a week, every other week or monthly. After each one: "Did you go?"</Small>
+        <AppointmentsList />
+        <Btn kind="ghost" mini label="Add an appointment" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<AppointmentSheet />)} testID="add-ther" />
+        {P.ther.length ? <AppointmentsCalendar /> : null}
 
         <H2>Medication</H2>
         {P.meds.map((m) => {
@@ -235,6 +236,14 @@ export default function Plan() {
           <Small>{s.warn.signs.length ? s.warn.signs.map((k) => signOf(k)?.label).filter(Boolean).join(' · ') : "The signs that have come before using for you. Year One watches the ones it can see, only on this phone."}</Small>
           <Btn kind="ghost" mini label={s.warn.signs.length ? 'Edit' : 'Choose my warning signs'} style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<WarningSignsSheet />)} testID="signs-open" />
         </Card>
+        {Platform.OS === 'ios' ? (
+          <Card testID="sleep-card">
+            <B>Sleep</B>
+            <Small>Connect Apple Health and Year One watches for a change from your usual, on this phone only.</Small>
+            <Btn kind="ghost" mini label="Sleep and Apple Health" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<SleepSheet />)} />
+          </Card>
+        ) : null}
+        <CapitalSummary />
         <Card>
           <B>Weekly review</B>
           <Small>Every Sunday: your week in numbers, a win, a hard moment, what's coming, and next week's plan.</Small>

@@ -10,6 +10,8 @@ import * as W from '../domain/weekly';
 import { dial, useActions } from '../lib/actions';
 import { groupText } from '../lib/sms';
 import { useLoaded } from '../lib/store';
+import { useSleep } from '../lib/health';
+import { hm } from '../domain/sleep';
 import { C, F } from '../lib/theme';
 import { RideItOutSheet } from './Support';
 
@@ -99,7 +101,8 @@ export function SelfCheckSheet() {
 export function WarningCard() {
   const { state: s, today, setState, update, toast, openSheet } = useLoaded();
   const A = useActions();
-  const signs = W.warningDue(s, today);
+  const sleep = useSleep();
+  const signs = W.warningDue(s, today, Date.now(), sleep.nights);
   if (!signs) return null;
   const who = D.sevenNext(s);
   const tell = s.seven.find((p) => p.id === s.contract.warn && p.phone.trim());
@@ -158,7 +161,8 @@ const Stat = ({ n, l }: { n: string | number; l: string }) => (
 export function WeeklyReviewSheet({ week }: { week: DateStr }) {
   const { state: s, today, setState, toast, replaceSheet, closeSheet } = useLoaded();
   const router = useRouter();
-  const n = W.weekNumbers(s, week, today);
+  const sleep = useSleep();
+  const n = W.weekNumbers(s, week, today, sleep.nights);
   const done = s.reviews.find((r) => r.w === week);
   const [win, setWin] = useState(done?.win ?? '');
   const [hard, setHard] = useState(done?.hard ?? '');
@@ -194,6 +198,8 @@ export function WeeklyReviewSheet({ week }: { week: DateStr }) {
           <Stat n={n.meetings} l={n.meetings === 1 ? 'meeting' : 'meetings'} />
           <Stat n={n.people} l="people in your Seven" />
           {n.meds !== null ? <Stat n={`${n.meds}%`} l="doses taken" /> : <Stat n={n.ridden} l="times ridden out" />}
+          {n.appts.due ? <Stat n={`${n.appts.went} of ${n.appts.due}`} l="appointments kept" /> : null}
+          {n.sleep !== null ? <Stat n={hm(n.sleep)} l="asleep a night" /> : null}
         </View>
       </Card>
       <Field label="One win this week" placeholder="Called my sponsor before it got loud" value={win} onChangeText={setWin} multiline maxLength={300} testID="review-win" />

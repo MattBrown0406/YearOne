@@ -1,8 +1,94 @@
 import { addDays, diffDays, dow, tmin, type DateStr } from './dates';
-import type { AppState, Plan } from './types';
+import type { AppState, Plan, Therapy } from './types';
 
-export type DueItem = { key: string; kind: string; label: string; sub: string; time: string };
+/** `appt`: an appointment, answered "I went", "Moved or cancelled" or "I didn't go" rather than ticked. */
+export type DueItem = { key: string; kind: string; label: string; sub: string; time: string; appt?: boolean };
 
+/**
+ * What a plan log value means. 1: done (or "I went"). 2: an appointment that was moved or cancelled, which
+ * counts as handled for the day but isn't attendance. 0: "I didn't go" (said out loud, so it isn't asked again).
+ */
+export const DONE = 1;
+export const EXCUSED = 2;
+export const MISSED = 0;
+export const isDone = (v: number | undefined) => v === DONE || v === EXCUSED;
+
+/** Appointment types. Treatment types count toward a program's aftercare measures; the rest are the person's own. */
+export const APPT_TYPES = ['Therapy', 'Counseling', 'IOP or group', 'PHP (day treatment)', 'Psychiatry', 'Medication clinic', 'Case management', 'Peer coach', 'Doctor', 'Probation or parole', 'Court', 'Other'];
+export const TREATMENT = new Set(['Therapy', 'Counseling', 'IOP or group', 'PHP (day treatment)', 'Psychiatry', 'Medication clinic', 'Case management', 'Peer coach']);
+export const isTreatment = (x: Therapy) => TREATMENT.has(x.k);
+
+export const REPEATS: [NonNullable<Therapy['rep']>, string][] = [['once', 'Once'], ['weekly', 'Weekly'], ['twice', 'Twice a week'], ['biweekly', 'Every other week'], ['monthly', 'Monthly']];
+
+const lastOfMonth = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
+
+/** Is this appointment on `date`? (Not before it was added, and not before its first date.) */
+export function occursOn(x: Therapy, date: DateStr): boolean {
+  if (x.from && diffDays(x.from, date) < 0) return false;
+  const rep = x.rep || 'weekly';
+  if (rep === 'weekly') return dow(date) === x.day;
+  if (rep === 'twice') return (x.days || [x.day]).includes(dow(date));
+  if (!x.date) return false;
+  const g = diffDays(x.date, date);
+  if (rep === 'once') return g === 0;
+  if (g < 0) return false;
+  if (rep === 'biweekly') return g % 14 === 0;
+  // monthly: the same day of the month, or the month's last day when the month is shorter
+  const [, , d0] = x.date.split('-').map(Number);
+  const [y, m, d] = date.split('-').map(Number);
+  return d === Math.min(d0, lastOfMonth(y, m - 1));
+}
+
+/** "Tuesdays", "Mon and Thu", "Every other Wed", "Monthly on the 15th", "Mar 3". */
+export function repeatLabel(x: Therapy): string {
+  const rep = x.rep || 'weekly';
+  if (rep === 'weekly') return `${DOW_LONG[x.day]}s`;
+  if (rep === 'twice') return (x.days || [x.day]).map((d) => DOW_SHORT[d]).join(' and ');
+  if (!x.date) return '';
+  if (rep === 'biweekly') return `Every other ${DOW_LONG[dow(x.date)]}`;
+  if (rep === 'monthly') { const n = Number(x.date.slice(8)); return `Monthly on the ${n}${ord(n)}`; }
+  return new Date(Number(x.date.slice(0, 4)), Number(x.date.slice(5, 7)) - 1, Number(x.date.slice(8))).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DOW_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const ord = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+
+/** The next date this appointment happens, from `from` on (looks up to a year ahead). */
+export function nextOn(x: Therapy, from: DateStr): DateStr | null {
+  for (let i = 0; i < 400; i++) { const d = addDays(from, i); if (occursOn(x, d)) return d; }
+  return null;
+}
+
+/** Appointments on a date, with what the person said about each (undefined when not answered yet). */
+export function apptsOn(s: AppState, date: DateStr): { x: Therapy; v: number | undefined }[] {
+  return s.plan.ther.filter((x) => occursOn(x, date)).map((x) => ({ x, v: s.plog[date]?.[x.id] }));
+}
+
+/** Recent appointments (yesterday and the day before) nobody answered yet: "Did you make it?" */
+export function unanswered(s: AppState, today: DateStr): { date: DateStr; x: Therapy }[] {
+  const out: { date: DateStr; x: Therapy }[] = [];
+  for (let i = 1; i <= 2; i++) {
+    const d = addDays(today, -i);
+    if (diffDays(s.startDate, d) < 0) continue;
+    apptsOn(s, d).forEach(({ x, v }) => { if (v === undefined) out.push({ date: d, x }); });
+  }
+  return out;
+}
+
+/** Appointments between two dates: how many happened (moved or cancelled ones aside) and how many the person went to. */
+export function attendance(s: AppState, from: DateStr, to: DateStr, only?: (x: Therapy) => boolean): { due: number; went: number; missed: number } {
+  let due = 0, went = 0, missed = 0;
+  for (let d = from; diffDays(d, to) >= 0; d = addDays(d, 1)) {
+    apptsOn(s, d).forEach(({ x, v }) => {
+      if (only && !only(x)) return;
+      if (v === EXCUSED) return;
+      due++;
+      if (v === DONE) went++;
+      else missed++;
+    });
+  }
+  return { due, went, missed };
+}
 /** First day of the plan week containing `date` (weeks run in 7-day blocks from the start date). */
 export const weekStart = (s: AppState, date: DateStr): DateStr => addDays(s.startDate, Math.floor(diffDays(s.startDate, date) / 7) * 7);
 
@@ -25,7 +111,7 @@ export function due(s: AppState, date: DateStr): DueItem[] {
   });
   if (P.meet.home && P.meet.hday === w) out.push({ key: 'home', kind: 'Meeting', label: `Home group: ${P.meet.home}`, sub: P.meet.htime, time: P.meet.htime });
   P.ther.forEach((x) => {
-    if (x.day === w && counts(date, x.from)) out.push({ key: x.id, kind: x.k || 'Session', label: x.n, sub: x.time, time: x.time });
+    if (occursOn(x, date)) out.push({ key: x.id, kind: x.k || 'Session', label: x.n, sub: [x.time, x.w].filter(Boolean).join(' · '), time: x.time, appt: true });
   });
   P.svc.forEach((x) => {
     if (!counts(date, x.from)) return;
@@ -61,10 +147,10 @@ export function weekStats(s: AppState, w0: DateStr, todayStr: DateStr): WeekStat
   for (let d = w0; diffDays(d, end) >= 0; d = addDays(d, 1)) {
     const l = s.plog[d] || {};
     m += meetsOn(s, d);
-    P.ther.forEach((x) => { if (l[x.id]) th++; });
+    P.ther.forEach((x) => { if (occursOn(x, d) && l[x.id] === DONE) th++; });
     P.meds.forEach((x) => { if (counts(d, x.from)) x.times.forEach((_, k) => { mdT++; if (l[`${x.id}_${k}`]) md++; }); });
   }
-  for (let d = w0; diffDays(d, lastDay) >= 0; d = addDays(d, 1)) P.ther.forEach((x) => { if (x.day === dow(d) && counts(d, x.from)) thT++; });
+  for (let d = w0; diffDays(d, lastDay) >= 0; d = addDays(d, 1)) P.ther.forEach((x) => { if (occursOn(x, d) && s.plog[d]?.[x.id] !== EXCUSED) thT++; });
   const svDue = (x: Plan['svc'][number]) => {
     if (!counts(lastDay, x.from)) return false;
     if (x.day === -1) return true;
@@ -95,7 +181,7 @@ export function medAdherence(s: AppState, id: string, todayStr: DateStr, n = 30)
 /** A kept day: checked in sober and every item on that day's plan done. */
 export const dayKept = (s: AppState, date: DateStr) => {
   const d = s.days[date] || {};
-  return !!d.in && !d.lapse && due(s, date).every((it) => (s.plog[date] || {})[it.key]);
+  return !!d.in && !d.lapse && due(s, date).every((it) => isDone((s.plog[date] || {})[it.key]));
 };
 
 /** The first clock time in a string like "Riverside Food Bank · 9:00 am". */

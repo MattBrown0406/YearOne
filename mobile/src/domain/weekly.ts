@@ -1,5 +1,6 @@
 import { addDays, diffDays, dow, fmtShort, parse, pl, type DateStr } from './dates';
-import { meetsOn, weekStart, weekStats } from './plan';
+import { apptsOn, attendance, MISSED, meetsOn, weekStart, weekStats } from './plan';
+import { sleepSign, weekSleep, type Night } from './sleep';
 import type { AppState, Med } from './types';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -15,9 +16,10 @@ export const SIGNS: Sign[] = [
   { k: 'checkins', label: 'I stop checking in', auto: true, sub: 'No check-in on 2 of the last 3 days.' },
   { k: 'nights', label: 'Obsessive thoughts come at night, or more often', auto: true, sub: 'Riding it out late at night, or 3 or more times in 3 days.' },
   { k: 'meds', label: 'I miss doses', auto: true, sub: 'Two or more doses not ticked off in the last 3 days.' },
+  { k: 'appts', label: 'I miss appointments', auto: true, sub: 'An appointment missed in the last week. Moved or cancelled ones don\'t count.' },
   { k: 'isolate', label: 'Isolating, staying in, avoiding people', auto: false, sub: '' },
   { k: 'romance', label: 'Remembering only the good times, or "just once" thinking', auto: false, sub: '' },
-  { k: 'sleep', label: 'Not sleeping, or sleeping all day', auto: false, sub: '' },
+  { k: 'sleep', label: 'Not sleeping, or sleeping all day', auto: false, sub: 'If you connect Apple Health, Year One watches this too, on this phone only.' },
   { k: 'anger', label: 'Resentment or anger building', auto: false, sub: '' },
   { k: 'old', label: 'Around old places or old friends from using', auto: false, sub: '' },
   { k: 'secrets', label: 'Small lies, keeping secrets', auto: false, sub: '' },
@@ -33,7 +35,7 @@ export const PATTERN = 2;
 const hourOf = (iso: string) => new Date(iso).getHours();
 
 /** The person's own signs that are showing now, each with what the app saw. */
-export function activeSigns(s: AppState, today: DateStr, now: number = Date.now()): { k: string; label: string; why: string }[] {
+export function activeSigns(s: AppState, today: DateStr, now: number = Date.now(), nights?: Night[] | null): { k: string; label: string; why: string }[] {
   const mine = new Set(s.warn.signs);
   const out: { k: string; label: string; why: string }[] = [];
   const add = (k: string, why: string) => { if (mine.has(k)) out.push({ k, label: signOf(k)!.label, why }); };
@@ -80,19 +82,30 @@ export function activeSigns(s: AppState, today: DateStr, now: number = Date.now(
     s.plan.meds.forEach((m) => { if (!m.from || diffDays(m.from, d) >= 0) m.times.forEach((_, k) => { if (!s.plog[d]?.[`${m.id}_${k}`]) doses++; }); });
   }
   if (doses >= 2) add('meds', `${pl(doses, 'dose')} not ticked off in the last 3 days`);
+  // Appointments: one the person said they missed this past week, or one left unanswered for 3 days or more.
+  let missedAppts = 0;
+  for (let i = 1; i <= 7; i++) {
+    const d = addDays(today, -i);
+    if (!known(d)) continue;
+    apptsOn(s, d).forEach(({ v }) => { if (v === MISSED || (v === undefined && i >= 3)) missedAppts++; });
+  }
+  if (missedAppts) add('appts', `${pl(missedAppts, 'appointment')} missed this past week`);
+  // Sleep, when Apple Health is connected (worked out on this phone only).
+  const sl = nights && nights.length ? sleepSign(nights, today) : null;
+  if (sl) add('sleep', sl.why);
 
   // What the person reported themselves in the last 7 days (their latest report counts).
   const reports = Object.keys(s.warn.self).filter((d) => diffDays(d, today) >= 0 && diffDays(d, today) < 7).sort();
   const latest = reports.length ? s.warn.self[reports[reports.length - 1]] : [];
-  latest.forEach((k) => { const g = signOf(k); if (g && !g.auto) add(k, 'You noticed this'); });
+  latest.forEach((k) => { const g = signOf(k); if (g && !g.auto && !out.some((x) => x.k === k)) add(k, 'You noticed this'); });
   return out;
 }
 
 /** Show the warning card today? Only when enough of the person's own signs show, and not snoozed or on a return-to-use day. */
-export function warningDue(s: AppState, today: DateStr, now: number = Date.now()) {
+export function warningDue(s: AppState, today: DateStr, now: number = Date.now(), nights?: Night[] | null) {
   if (!s.warn.signs.length || s.days[today]?.lapse) return null;
   if (s.warn.snooze && diffDays(today, s.warn.snooze) >= 0) return null;
-  const a = activeSigns(s, today, now);
+  const a = activeSigns(s, today, now, nights);
   return a.length >= PATTERN ? a : null;
 }
 
@@ -116,10 +129,14 @@ export const reviewWeek = (today: DateStr) => (dow(today) === 1 ? addDays(today,
 export type WeekNumbers = {
   from: DateStr; to: DateStr;
   kept: number; checkins: number; meetings: number; people: number; ridden: number; plan: number; meds: number | null;
+  /** Appointments that happened (moved or cancelled ones aside) and how many the person went to. */
+  appts: { due: number; went: number };
+  /** Average minutes asleep a night, when Apple Health is connected on this phone. */
+  sleep: number | null;
 };
 
 /** The seven days ending on `to` (a Sunday, or today), in numbers. */
-export function weekNumbers(s: AppState, to: DateStr, today: DateStr): WeekNumbers {
+export function weekNumbers(s: AppState, to: DateStr, today: DateStr, nights?: Night[] | null): WeekNumbers {
   const end = diffDays(to, today) >= 0 ? to : today;
   const from = addDays(to, -6);
   let kept = 0, checkins = 0, meetings = 0, dosesDue = 0, dosesTaken = 0;
@@ -135,7 +152,8 @@ export function weekNumbers(s: AppState, to: DateStr, today: DateStr): WeekNumbe
   const t1 = parse(addDays(end, 1)).getTime();
   const ridden = s.rides.filter((r) => { const t = Date.parse(r.at); return t >= t0 && t < t1; }).length;
   const plan = weekStats(s, weekStart(s, end), end).score;
-  return { from, to, kept, checkins, meetings, people, ridden, plan, meds: dosesDue ? Math.round((dosesTaken / dosesDue) * 100) : null };
+  const ap = attendance(s, from, end);
+  return { from, to, kept, checkins, meetings, people, ridden, plan, meds: dosesDue ? Math.round((dosesTaken / dosesDue) * 100) : null, appts: { due: ap.due, went: ap.went }, sleep: nights ? weekSleep(nights, end) : null };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -147,6 +165,7 @@ export const SUM_FIELDS: [string, string][] = [
   ['meetings', 'Meetings'],
   ['plan', 'Plan score'],
   ['meds', 'Medication taken'],
+  ['appts', 'Appointments kept'],
   ['people', 'People I talked with'],
 ];
 
@@ -166,6 +185,7 @@ export function summaryText(s: AppState, to: DateStr, today: DateStr, fields: st
   if (fields.includes('meetings')) parts.push(pl(n.meetings, 'meeting'));
   if (fields.includes('plan')) parts.push(`plan ${n.plan}%`);
   if (fields.includes('meds') && n.meds !== null) parts.push(`medication ${n.meds}% taken`);
+  if (fields.includes('appts') && n.appts.due) parts.push(`went to ${n.appts.went} of ${pl(n.appts.due, 'appointment')}`);
   if (fields.includes('people')) parts.push(`talked with ${n.people === 1 ? '1 person' : `${n.people} people`} in my Seven`);
   const name = s.profile.name.trim() || 'me';
   return `Weekly update from ${name}, ${fmtShort(n.from)} to ${fmtShort(diffDays(to, today) >= 0 ? to : today)}: ${parts.join(' · ')}.`;

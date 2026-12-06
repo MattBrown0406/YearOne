@@ -8,6 +8,7 @@ import { BrandProvider, brandFrom } from '../src/lib/brand';
 import { useApp } from '../src/lib/store';
 import { supabase } from '../src/lib/supabase';
 import { C, F } from '../src/lib/theme';
+import { AlertsCard, Discharges, extraCsv, PlanLibrary, ReportExtras, SupportLine, type ReportExtra } from '../src/partners/Extras';
 
 /**
  * The partner portal: outcome reports for treatment center staff. Totals only, for groups of 11 or more; the
@@ -15,10 +16,11 @@ import { C, F } from '../src/lib/theme';
  */
 type StaffOrg = {
   id: string; name: string; short_name: string; color_primary: string; color_accent: string; logo_path: string | null; role: string;
+  support_phone?: string; support_hours?: string;
   programs: { id: string; name: string; codes: string[] }[];
 };
 type Pct = number | null;
-type Report = {
+type Report = ReportExtra & {
   min_group: number; cohort: number; cohort_suppressed: boolean;
   by_month: { month: string; n: number | null; suppressed: boolean }[];
   milestones: { day: number; eligible: number | null; suppressed: boolean; active: Pct; sober: Pct; returned: Pct; lost: Pct }[];
@@ -33,6 +35,7 @@ type Report = {
 type Person = {
   member_id: string; first_name: string; program: string; discharged_on: string; days_since_discharge: number; last_seen: string | null;
   last_checkin_d: number | null; last_return_d: number | null; checkins_7: number; meetings_7: number; plan_7: number | null;
+  alerts?: boolean; appts_went_30?: number; appts_due_30?: number; capital?: number | null;
 };
 type Sent = { id: string; purpose: 'postcard' | 'milestone' | 'hard_moment'; open_at_days: number | null; sender_label: string; body: string; recipients: number; created_at: string; to: string };
 const KINDS: [Sent['purpose'], string, string][] = [
@@ -98,9 +101,9 @@ function Compose({ org, people, to, setTo, onSent }: { org: StaffOrg; people: Pe
 type HubGroup = { id: string; name: string; area: string; active: boolean; members: number; named: string[] };
 type HubEvent = { id: string; title: string; details: string; starts_at: string; location: string; online_url: string; cancelled: boolean; program_id: string | null; group_id: string | null; going: number; maybe: number; named_going: string[] };
 type HubPost = { id: string; title: string; body: string; author: string; created_at: string; audience: string };
-type Thread = { member_id: string; first_name: string; last_at: string | null; last: string | null; waiting: number };
+type Thread = { member_id: string; first_name: string; last_at: string | null; last: string | null; waiting: number; urgent?: number };
 type Hub = { groups: HubGroup[]; events: HubEvent[]; posts: HubPost[]; threads: Thread[] };
-type DM = { id: string; from_staff: boolean; sender: string; body: string; created_at: string; read: boolean };
+type DM = { id: string; from_staff: boolean; sender: string; body: string; created_at: string; read: boolean; urgent?: boolean };
 
 const whenFull = (iso: string) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
@@ -160,7 +163,7 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
 
   return (
     <View testID="hub">
-      <Seg options={[['updates', 'Updates'], ['events', 'Events'], ['groups', 'Regional groups'], ['messages', hub?.threads.some((t) => t.waiting) ? 'Messages •' : 'Messages']]} value={tab} onChange={setTab} />
+      <Seg options={[['updates', 'Updates'], ['events', 'Events'], ['groups', 'Regional groups'], ['messages', hub?.threads.some((t) => t.urgent) ? 'Messages (support)' : hub?.threads.some((t) => t.waiting) ? 'Messages •' : 'Messages']]} value={tab} onChange={setTab} />
       {!hub ? <Small style={{ marginTop: 10 }}>Loading…</Small> : null}
 
       {hub && tab === 'updates' ? (
@@ -262,6 +265,7 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
             {thread.msgs.map((m) => (
               <View key={m.id} style={{ alignSelf: m.from_staff ? 'flex-end' : 'flex-start', maxWidth: '85%', marginTop: 8, padding: 12, borderRadius: 16, backgroundColor: m.from_staff ? C.violetTint : C.mist }}>
                 <Small>{m.from_staff ? m.sender : thread.t.first_name} · {whenFull(m.created_at)}{m.from_staff && m.read ? ' · read' : ''}</Small>
+                {m.urgent ? <Small muted={false} style={{ color: C.coralInk, fontFamily: F.semibold }}>Asked for support soon</Small> : null}
                 <T style={{ marginTop: 2 }}>{m.body}</T>
               </View>
             ))}
@@ -283,9 +287,10 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
               <View key={t.member_id} style={st.person}>
                 <View style={{ flex: 1 }}>
                   <B>{t.first_name}{t.waiting ? ` · ${t.waiting} waiting` : ''}</B>
+                  {t.urgent ? <Small muted={false} style={{ color: C.coralInk, fontFamily: F.semibold }}>Asked for support soon</Small> : null}
                   <Small numberOfLines={1}>{t.last ?? 'No messages yet'}</Small>
                 </View>
-                <Btn kind={t.waiting ? 'ind' : 'ghost'} mini label="Open" onPress={() => openThread(t)} testID="hub-thread-open" />
+                <Btn kind={t.urgent || t.waiting ? 'ind' : 'ghost'} mini label="Open" onPress={() => openThread(t)} testID="hub-thread-open" />
               </View>
             )) : <Small style={{ marginTop: 8 }}>No one shares their name yet.</Small>}
           </Card>
@@ -335,6 +340,7 @@ function toCsv(o: StaffOrg, program: string, windowLabel: string, r: Report) {
     ['Plan done (%)', pct(e.plan_pct)], ['Medication doses taken (%)', e.med_suppressed ? 'withheld' : pct(e.med_pct)],
     ['Ride it out uses per member per month', num(e.rides_per_month)], ['Obsessive thoughts before Ride it out (0-10)', num(e.ride_before)],
     ['Obsessive thoughts after Ride it out (0-10)', num(e.ride_after)], ['3 or more people in their Seven (%)', pct(r.seven3_pct)]);
+  rows.push(...extraCsv(r));
   return rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
 
@@ -351,7 +357,7 @@ export default function Partners() {
   const [sent, setSent] = useState<Sent[]>([]);
   const [to, setTo] = useState('all');
 
-  useEffect(() => {
+  const loadOrgs = useCallback(() => {
     if (!session) { setOrgs(null); return; }
     supabase.rpc('my_staff_orgs').then(({ data, error }) => {
       if (error) { setErr("Couldn't load your centers."); setOrgs([]); return; }
@@ -360,6 +366,7 @@ export default function Partners() {
       if (list[0]) setOrgId((cur) => cur || list[0].id);
     });
   }, [session]);
+  useEffect(() => { loadOrgs(); }, [loadOrgs]);
 
   const org = orgs?.find((o) => o.id === orgId) || null;
   const from: DateStr | null = win === 'all' ? null : addDays(todayStr(), -Math.round(Number(win) * 30.4));
@@ -428,6 +435,7 @@ export default function Partners() {
               <Small style={{ marginTop: 10, color: C.soft }}>Discharged</Small>
               <Seg options={WINDOWS} value={win} onChange={setWin} />
               {err ? <Small muted={false} style={{ color: C.coralInk, marginTop: 8 }}>{err}</Small> : null}
+              <AlertsCard org={org} manager={manager} sign={`${org.short_name || org.name} staff`} />
 
               {!report ? <Small style={{ marginTop: 14 }}>Loading the report…</Small> : (
                 <View testID="report">
@@ -485,6 +493,8 @@ export default function Partners() {
                     </View>
                   )}
 
+                  <ReportExtras r={report} min={report.min_group} />
+
                   {report.by_month.length ? (
                     <Card>
                       <H3>Enrolled by discharge month</H3>
@@ -502,8 +512,9 @@ export default function Partners() {
                   <Card>
                     <Small muted={false}>
                       Alumni join with your program's code and agree to share. Each day, their phone works out a short summary (checked in sober or
-                      not, any return to use they report, meetings, plan items, medication doses ticked off, Ride it out use and ratings, and how many
-                      people are in their Seven) and sends only that. Days are counted from discharge. Sobriety is self-reported in the app, not
+                      not, any return to use they report, meetings, plan items, medication doses ticked off, Ride it out use and ratings, how many
+                      people are in their Seven, and treatment appointments scheduled and kept) and sends only that, plus a monthly recovery capital
+                      total. Alumni who joined before appointments and recovery capital were added share them only once they agree in the app. Days are counted from discharge. Sobriety is self-reported in the app, not
                       verified by testing. Notes, letters, journals or anything they write are never shared. Names appear only for alumni who choose to share
                       theirs with you (they can stop any time), and any figure resting on fewer than {report.min_group} people is withheld. Anyone who leaves the program has everything they shared deleted.
                     </Small>
@@ -523,6 +534,7 @@ export default function Partners() {
                         {x.last_checkin_d === null ? 'No check-ins shared yet' : x.days_since_discharge - x.last_checkin_d <= 0 ? 'Checked in today' : `Last check-in ${x.days_since_discharge - x.last_checkin_d} day${x.days_since_discharge - x.last_checkin_d === 1 ? '' : 's'} ago`}
                         {` · ${x.checkins_7} of 7 days checked in · ${x.meetings_7} meeting${x.meetings_7 === 1 ? '' : 's'} this week${x.plan_7 !== null ? ` · plan ${x.plan_7}%` : ''}`}
                       </Small>
+                      {x.appts_due_30 || x.capital ? <Small>{[x.appts_due_30 ? `Aftercare: ${x.appts_went_30} of ${x.appts_due_30} kept, last 30 days` : '', x.capital ? `Recovery capital ${x.capital} of 60` : '', x.alerts ? 'Asked you to reach out if they go quiet' : ''].filter(Boolean).join(' · ')}</Small> : x.alerts ? <Small>Asked you to reach out if they go quiet</Small> : null}
                       {x.last_return_d !== null ? <Small muted={false} style={{ color: C.coralInk }}>Reported a return to use on day {x.last_return_d}</Small> : null}
                     </View>
                     {manager ? <Btn kind="ghost" mini label="Message" onPress={() => setTo(`m:${x.member_id}`)} /> : null}
@@ -553,6 +565,15 @@ export default function Partners() {
                   ))}
                 </Card>
               ) : null}
+
+              <H2>Plan suggestions for alumni</H2>
+              <PlanLibrary org={org} manager={manager} />
+
+              <H2>Alumni support line</H2>
+              <SupportLine org={org} manager={manager} onSaved={loadOrgs} />
+
+              <H2>Discharges</H2>
+              <Discharges org={org} manager={manager} onSaved={load} />
 
               <H2>Enrollment codes</H2>
               <Card>

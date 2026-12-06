@@ -23,7 +23,7 @@ describe('treatment center daily summaries', () => {
     const row = memberDay(s, T0, addDays(T0, -10));
     expect(row).toEqual({
       d: 10, checked_in: true, lapse: false, kept: true, meetings: 2, plan_due: 2, plan_done: 1,
-      doses_due: 2, doses_taken: 1, rides: 2, ride_before: 8, ride_after: 3, seven: 1,
+      doses_due: 2, doses_taken: 1, rides: 2, ride_before: 8, ride_after: 3, seven: 1, appts_due: 0, appts_went: 0,
     });
     // Nothing anyone wrote, and no names, ever.
     const text = JSON.stringify(row);

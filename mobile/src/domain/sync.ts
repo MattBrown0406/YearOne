@@ -124,6 +124,8 @@ export function mergeStates(a: AppState, b: AppState): AppState {
     gone,
     warn: { ...newer.warn, self: { ...older.warn.self, ...newer.warn.self } },
     reviews: [...new Map([...older.reviews, ...newer.reviews].map((r) => [r.w, r])).values()].sort((x, y) => x.w.localeCompare(y.w)),
+    rc: [...new Map([...(older.rc || []), ...(newer.rc || [])].map((r) => [r.at, r])).values()].sort((x, y) => x.at.localeCompare(y.at)),
+    skip: { ...(older.skip || {}), ...(newer.skip || {}) },
     updatedAt: new Date().toISOString(),
   };
 }

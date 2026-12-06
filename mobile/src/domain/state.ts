@@ -1,7 +1,7 @@
 import { addDays, diffDays, fmtShort, isValidDate, parse, type DateStr } from './dates';
 import { bump, knock } from './level';
 import { LETTER_DAYS, MEDALS, FWD } from './milestones';
-import { dayKept, due, weekStart, weekStats } from './plan';
+import { dayKept, DONE, due, EXCUSED, MISSED, weekStart, weekStats } from './plan';
 import { drawPostcard, type CommunityCard, type PeopleCard } from './postcards';
 import { NOTIF_DEFAULT } from './reminders';
 import type { AppState, ContractKey, Drawn, Profile, SelfLetter } from './types';
@@ -70,6 +70,8 @@ function baseState(opts: { profile: Profile; soberDate: DateStr; today: DateStr 
     meetPref: '',
     warn: { signs: [], self: {}, snooze: null, told: null },
     reviews: [],
+    rc: [],
+    skip: {},
     cat: {},
     gone: {},
     rideDraws: { date: null, n: 0 },
@@ -103,6 +105,8 @@ export function migrate(raw: unknown, today: DateStr): AppState | null {
   out.meetPref = typeof r.meetPref === 'string' ? r.meetPref : '';
   out.warn = { ...base.warn, ...(r.warn || {}), self: { ...(r.warn?.self || {}) } };
   out.reviews = Array.isArray(r.reviews) ? r.reviews : [];
+  out.rc = Array.isArray(r.rc) ? r.rc.filter((x) => x && isValidDate(x.at) && Array.isArray(x.a) && x.a.length === 10) : [];
+  out.skip = r.skip && typeof r.skip === 'object' ? r.skip : {};
   out.cat = r.cat && typeof r.cat === 'object' ? r.cat : {};
   out.gone = r.gone && typeof r.gone === 'object' ? r.gone : {};
   return out;
@@ -191,6 +195,33 @@ export function togglePlanItem(s0: AppState, today: DateStr, key: string, pools:
   }
   touch(s);
   return { state: s, effect };
+}
+
+/**
+ * "Did you go?" for an appointment on `date`: went, moved or cancelled (handled, but not attendance), or didn't go.
+ * `null` clears the answer. Answering for today can keep the day, like ticking any other plan item.
+ */
+export function answerAppointment(s0: AppState, date: DateStr, id: string, ans: 'went' | 'moved' | 'missed' | null, today: DateStr, pools: Pools, rnd: () => number = Math.random): { state: AppState; effect: Effect } {
+  let s = clone(s0);
+  const l = logFor(s, date);
+  if (ans === null) delete l[id];
+  else l[id] = ans === 'went' ? DONE : ans === 'moved' ? EXCUSED : MISSED;
+  let effect: Effect = { toast: ans === 'went' ? 'Logged. Showing up is the work.' : ans === 'moved' ? 'Noted as moved or cancelled. It won\'t count against you.' : ans === 'missed' ? "Noted. Thanks for being honest. Can you book the next one today?" : 'Answer cleared.' };
+  if (date === today && ans && ans !== 'missed') {
+    const k = keepDay(s, today, pools, rnd);
+    s = k.state;
+    if (k.card) effect = { card: k.card, why: KEPT_WHY };
+  }
+  touch(s);
+  return { state: s, effect };
+}
+
+/** Save a recovery capital check (ten answers, 1 to 6). One per day: a second one the same day replaces it. */
+export function saveCapital(s0: AppState, a: number[], today: DateStr): AppState {
+  const s = clone(s0);
+  s.rc = s.rc.filter((x) => x.at !== today).concat({ at: today, a: a.map((v) => Math.max(1, Math.min(6, Math.round(v)))) });
+  touch(s);
+  return s;
 }
 
 /** A meeting that isn't the home group. */

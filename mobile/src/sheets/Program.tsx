@@ -5,7 +5,8 @@ import { B, Btn, Card, Check, Choice, Field, H3, Small, T } from '../components/
 import { diffDays, fmtLong, parseUS } from '../domain/dates';
 import { logoUrl } from '../lib/brand';
 import { AlumniSheet } from './Alumni';
-import { useOrg } from '../lib/org';
+import { PlanBuilderSheet } from './Builder';
+import { CONSENT_VERSION, useOrg } from '../lib/org';
 import { useLoaded } from '../lib/store';
 import { supabase } from '../lib/supabase';
 import { C, F } from '../lib/theme';
@@ -16,7 +17,11 @@ export const SHARED = [
   'Medication doses ticked off (not the medication names)',
   'How often you used Ride it out, and how strong obsessive thoughts were before and after (0 to 10)',
   'How many people are in your Seven (not who they are)',
+  'Treatment appointments on your calendar (therapy, IOP, a prescriber…) and whether you went. Never probation, court or anything else personal',
+  'Your recovery capital total once a month (a number from 10 to 60), never your answers',
 ];
+/** What version 2 of the consent added, for people who joined under version 1. */
+export const SHARED_V2 = SHARED.slice(-2);
 export const NEVER = [
   'Your name, email or anything that identifies you',
   'Your journal, letters, "What my experience shows me", weekly reviews or notes',
@@ -26,7 +31,7 @@ export const NEVER = [
 
 /** Join a treatment program with the code it gave you. Consent is explicit, and leaving is one tap. */
 export function JoinProgramSheet({ code: code0 = '' }: { code?: string }) {
-  const { today, toast, closeSheet } = useLoaded();
+  const { today, toast, replaceSheet } = useLoaded();
   const { join } = useOrg();
   const [code, setCode] = useState(code0);
   const [when, setWhen] = useState<'done' | 'later'>('done');
@@ -44,8 +49,8 @@ export function JoinProgramSheet({ code: code0 = '' }: { code?: string }) {
     setBusy(true);
     try {
       const o = await join(code, d);
-      toast(`You've joined ${o.short_name || o.name}.`);
-      closeSheet();
+      toast(`You've joined ${o.short_name || o.name}. Next: build your plan together.`);
+      replaceSheet(<PlanBuilderSheet />);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Couldn't join right now.");
     } finally {
@@ -77,14 +82,17 @@ export function JoinProgramSheet({ code: code0 = '' }: { code?: string }) {
 /** Exactly what the center's reports are built from, for this person: their own last 30 days of summaries. */
 export function CenterSeesSheet() {
   const { org } = useOrg();
-  const [rows, setRows] = useState<{ d: number; checked_in: boolean; lapse: boolean; kept: boolean; meetings: number; plan_due: number; plan_done: number; doses_due: number; doses_taken: number; rides: number; ride_before: number | null; ride_after: number | null; seven: number }[] | null>(null);
+  const [rows, setRows] = useState<{ d: number; checked_in: boolean; lapse: boolean; kept: boolean; meetings: number; plan_due: number; plan_done: number; doses_due: number; doses_taken: number; rides: number; ride_before: number | null; ride_after: number | null; seven: number; appts_due: number; appts_went: number }[] | null>(null);
+  const [cap, setCap] = useState<{ d: number; score: number } | null>(null);
   useEffect(() => {
     if (!org) return;
     supabase.from('member_days').select('*').eq('member_id', org.member_id).order('d', { ascending: false }).limit(30)
       .then(({ data }) => setRows((data as typeof rows) || []), () => setRows([]));
+    supabase.from('member_barc').select('d, score').eq('member_id', org.member_id).order('d', { ascending: false }).limit(1)
+      .then(({ data }) => setCap(((data as { d: number; score: number }[]) || [])[0] ?? null), () => {});
   }, [org]);
   if (!org) return null;
-  const sum = (k: 'meetings' | 'plan_due' | 'plan_done' | 'doses_due' | 'doses_taken' | 'rides') => (rows || []).reduce((t, r) => t + r[k], 0);
+  const sum = (k: 'meetings' | 'plan_due' | 'plan_done' | 'doses_due' | 'doses_taken' | 'rides' | 'appts_due' | 'appts_went') => (rows || []).reduce((t, r) => t + r[k], 0);
   return (
     <Sheet testID="center-sees">
       <SheetTitle kicker={org.short_name || org.name} title="What your center sees" />
@@ -105,6 +113,8 @@ export function CenterSeesSheet() {
             {sum('doses_due') ? <T style={{ marginTop: 4 }}>• Doses ticked off: {sum('doses_taken')} of {sum('doses_due')}</T> : null}
             <T style={{ marginTop: 4 }}>• Times you used Ride it out: {sum('rides')}</T>
             <T style={{ marginTop: 4 }}>• People in your Seven: {rows[0].seven}</T>
+            {sum('appts_due') ? <T style={{ marginTop: 4 }}>• Treatment appointments: went to {sum('appts_went')} of {sum('appts_due')}</T> : null}
+            {cap ? <T style={{ marginTop: 4 }}>• Latest recovery capital total: {cap.score} of 60</T> : null}
           </>
         ) : <Small>Nothing yet. Sharing starts on your discharge date, {fmtLong(org.discharged_on)}.</Small>}
       </Card>
@@ -119,9 +129,10 @@ export function CenterSeesSheet() {
 /** In Profile: the program the person joined, or a way to join one. */
 export function ProgramSection() {
   const { openSheet, toast, today } = useLoaded();
-  const { org, leave, setIdentified } = useOrg();
+  const { org, leave, setIdentified, setAlerts, agree } = useOrg();
   const [confirm, setConfirm] = useState(false);
   const [askName, setAskName] = useState(false);
+  const [askAlerts, setAskAlerts] = useState(false);
   if (!org) {
     return (
       <Card testID="program-none">
@@ -141,6 +152,16 @@ export function ProgramSection() {
           <Small>{org.program} · {diffDays(org.discharged_on, today) >= 0 ? 'discharged' : 'discharge'} {fmtLong(org.discharged_on)}</Small>
         </View>
       </View>
+      {(org.consent_version ?? 1) < CONSENT_VERSION ? (
+        <View style={{ marginTop: 10, padding: 12, borderRadius: 14, backgroundColor: C.goldTint }} testID="consent-update">
+          <B>{org.short_name || org.name}'s reports can now include two more things</B>
+          {SHARED_V2.map((x) => <T key={x} style={{ marginTop: 4, fontSize: 15 }}>• {x}</T>)}
+          <Small style={{ marginTop: 6 }}>Same rules: totals for groups of 11 or more, unless you share your name. Nothing new is sent unless you agree.</Small>
+          <Btn kind="ind" mini label="I agree" style={{ marginTop: 8, alignSelf: 'flex-start' }} testID="consent-agree" onPress={async () => {
+            try { await agree(); toast('Thanks. Your program will see those totals from now on.'); } catch (e) { toast(e instanceof Error ? e.message : "Couldn't save that."); }
+          }} />
+        </View>
+      ) : null}
       <View style={{ marginTop: 10 }} testID="identity">
         <B>{org.identified ? `${org.short_name || org.name} can see you by name` : "You're anonymous to your program"}</B>
         <Small>
@@ -166,8 +187,31 @@ export function ProgramSection() {
             }} />
         )}
       </View>
+      {org.identified ? (
+        <View style={{ marginTop: 12 }} testID="alerts">
+          <B>{org.alerts ? `${org.short_name || org.name} will reach out if you go quiet` : 'Let your program reach out if you go quiet'}</B>
+          <Small>If you don't check in for 7 days, or you report a return to use, its staff see a note to reach out to you. They check during business hours. It isn't an emergency service: in a crisis, call or text 988, or call 911.</Small>
+          {askAlerts ? (
+            <View style={{ marginTop: 8 }}>
+              <T style={{ fontFamily: F.semibold }}>Turn this on? You can turn it off any time.</T>
+              <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+                <Btn kind="ghost" mini label="Not now" onPress={() => setAskAlerts(false)} />
+                <Btn kind="ind" mini label="Yes, reach out" testID="alerts-on-confirm" onPress={async () => {
+                  try { await setAlerts(true); setAskAlerts(false); toast(`${org.short_name || org.name} will reach out if you go quiet.`); } catch (e) { toast(e instanceof Error ? e.message : "Couldn't change that."); }
+                }} />
+              </View>
+            </View>
+          ) : (
+            <Btn kind="ghost" mini label={org.alerts ? 'Turn off' : 'Turn on'} style={{ marginTop: 8, alignSelf: 'flex-start' }} testID="alerts-toggle" onPress={async () => {
+              if (!org.alerts) { setAskAlerts(true); return; }
+              try { await setAlerts(false); toast('Turned off.'); } catch (e) { toast(e instanceof Error ? e.message : "Couldn't change that."); }
+            }} />
+          )}
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         <Btn kind="ind" mini label="Alumni community" style={{ marginTop: 10 }} onPress={() => openSheet(<AlumniSheet />)} testID="alumni-open" />
+        <Btn kind="ghost" mini label="Plan with my program" style={{ marginTop: 10 }} onPress={() => openSheet(<PlanBuilderSheet />)} testID="program-plan" />
         <Btn kind="ghost" mini label="What my center sees" style={{ marginTop: 10 }} onPress={() => openSheet(<CenterSeesSheet />)} testID="center-sees-open" />
       </View>
       {confirm ? (

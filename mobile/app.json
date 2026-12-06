@@ -53,6 +53,14 @@
         {
           "color": "#ff6a4d"
         }
+      ],
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "If you choose, Year One reads your sleep to notice when it changes from your usual, a common early warning sign. It stays on your phone and is never shared.",
+          "NSHealthUpdateUsageDescription": false,
+          "background": false
+        }
       ]
     ],
     "scheme": "yearone",

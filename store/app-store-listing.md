@@ -101,6 +101,8 @@ User-generated content ("Pass it on" notes between members): notes with links, p
 
 Ride it out (Support) can find an online meeting starting soon: NA times come from Virtual NA's public directory through our server, AA times from the Online Intergroup of A.A.'s public directory, and other fellowships open their official meeting lists. Year One isn't affiliated with any fellowship and never asks for location. "Text my whole Seven", the warning-signs text and the weekly summary open Messages with a prepared message; nothing is sent until the user presses send.
 
+Apple Health (iPhone): Plan > Sleep and Apple Health. Off until the user taps "Connect Apple Health". Year One only reads sleep analysis (never writes), works it out on the phone, and keeps it on the phone: it isn't sent to our servers or shared. It's used to notice a change from the user's usual sleep (an early warning sign they choose) and to show sleep in the weekly review.
+
 The app is not a medical device and gives no medical advice. Verified drug testing is shown as "Coming soon" and is not available in this version. No in-app purchases.
 ```
 
@@ -113,7 +115,7 @@ Data collected. All of it is **linked to the user**, **not used for tracking**, 
 |---|---|---|
 | Contact Info | Email Address | Sign-in |
 | Contact Info | Name | First name (shown to the user and on notes they choose to sign) |
-| Health & Fitness | Health | Sober date, check-ins, a return to use, medication names, dose times and refill dates, therapy sessions, whether the person has naloxone at home, Ride it out ratings (how strong obsessive thoughts were), warning signs they choose or report |
+| Health & Fitness | Health | Sober date, check-ins, a return to use, medication names, dose times and refill dates, appointments (therapy, IOP, psychiatry, probation…) and whether they went, the monthly recovery capital check (BARC-10 answers), whether the person has naloxone at home, Ride it out ratings (how strong obsessive thoughts were), warning signs they choose or report |
 | Contacts | Contacts | Names and optional phone numbers the user types into their Seven (not read from the address book), and the user's own yes/no for "I share my location with them" |
 | User Content | Audio Data | Voice messages that the user's invited family members send to them |
 | User Content | Other User Content | Letters to self, journal, plan, Contract, Pass it on notes, weekly reviews, "What my experience shows me" lists |
@@ -121,7 +123,7 @@ Data collected. All of it is **linked to the user**, **not used for tracking**, 
 | Identifiers | Device ID | Push notification token (only when push is set up) |
 | Other Data | Other Data Types | Optional state or country typed by the user, reminder settings, time zone |
 
-Not collected: location from the device (location sharing happens in Find My or Google Maps, outside Year One), contents of texts (group texts and weekly summaries open Messages and are sent by the user), photos, browsing, purchases, financial info, search history, sensitive info beyond the above, diagnostics, usage data.
+Not collected: sleep from Apple Health (read and kept on the device only, never sent to us, so it isn't "collected" in Apple's sense), location from the device (location sharing happens in Find My or Google Maps, outside Year One), contents of texts (group texts and weekly summaries open Messages and are sent by the user), photos, browsing, purchases, financial info, search history, sensitive info beyond the above, diagnostics, usage data.
 
 ## 6. Age rating (questionnaire answers)
 | Question | Answer |
