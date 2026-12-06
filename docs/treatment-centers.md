@@ -52,3 +52,34 @@ the last two weeks at most every half hour).
   consent wording, data retention, and state law. A BAA only if identified outreach is ever added.
 - App Store Connect privacy answers: Health and Usage data are now shared, in aggregate, with the member's chosen
   program. Update "Data used to track you / shared with third parties" accordingly.
+
+## Anonymity, encouragement and the alumni community (added Dec 6)
+
+**Anonymity is each alum's choice.** Everyone starts anonymous (only in the totals). In Profile, an alum can choose
+"Let my program see me by name"; staff then see their first name and the same daily numbers, their RSVPs and group
+memberships, and can message them one to one. Going back to anonymous takes effect at once: staff lose the name, the
+conversation and one-to-one sending; the alum keeps their copy. Enforced in the database (`org_people`, `org_hub`,
+`org_thread`, `org_send`, `org_reply`).
+
+**Encouragement (managers):** a message of support (arrives as a postcard on a day they keep), a milestone letter
+(opens at 30, 60, 90 days, 6, 9 months or 1 year), or a message for hard moments (waits in Support). To all alumni,
+one program, or one alum who shares their name. Signed with whatever the coordinator writes (for example "Dana at
+Harbor Light"). These reach the alum even if they turned off postcards from their own people. At most 50 a day per
+center. Leaving the program stops messages that haven't arrived yet.
+
+**Alumni community (managers write, viewers read):**
+- **Updates:** posts to all alumni, a program, or a regional group; shown at once on the alum's community page.
+- **Events:** name, date and time, place and/or online link, details; alumni RSVP Going, Maybe or Can't make it.
+  Staff see counts, plus names only for alumni who share them. Events can be cancelled and restored.
+- **Regional groups:** e.g. "Phoenix area alumni" (area "Phoenix, AZ"). Alumni join the ones near them; the app
+  suggests groups matching the state in their profile. Updates and events can be aimed at one group.
+- **Messages:** private one-to-one conversations with alumni who share their name; staff see who's waiting for a reply.
+- Alumni never see each other: no member lists and no member-to-member messages.
+
+Alumni reach it from the center's name on Today (with an unread badge), a Today card when there's news (an event in
+the next week, a new update, or a reply), and Profile → "Alumni community". Staff use the partner portal.
+Staff roles: "Can view reports" (read-only) and "Manager" (also sends encouragement, posts, runs events and groups,
+and replies to messages).
+
+Not built yet: push notifications for new updates and replies (alumni see them when they open the app), calendar
+export for events, voice messages from staff.

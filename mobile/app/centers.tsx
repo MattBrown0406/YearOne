@@ -145,7 +145,7 @@ function CenterEditor({ o, reload, toast }: { o: Org | null; reload: () => Promi
             </View>
           ))}
           <Field label="Work email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" testID="c-staff-email" />
-          <Choice options={[['viewer', 'Can view reports'], ['manager', 'Manager']]} value={role} onChange={setRole} />
+          <Choice options={[['viewer', 'Can view reports'], ['manager', 'Manager: also sends messages to alumni']]} value={role} onChange={setRole} />
           <Btn kind="ghost" mini label="Add staff member" style={{ marginTop: 8, alignSelf: 'flex-start' }} disabled={busy} testID="c-staff-add" onPress={() => run(async () => {
             const r = await admin<{ temp_password: string | null }>('staff_add', { org_id: o.id, email, role });
             if (r.temp_password) setTemp({ email: email.trim().toLowerCase(), pw: r.temp_password });

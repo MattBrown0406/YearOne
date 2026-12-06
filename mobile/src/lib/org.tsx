@@ -10,6 +10,8 @@ import { supabase } from './supabase';
 export type Org = {
   member_id: string; org_id: string; name: string; short_name: string; program: string;
   color_primary: string; color_accent: string; logo_path: string | null; discharged_on: DateStr; consented_at: string;
+  /** The member chose to let the program see them by name (off by default). */
+  identified: boolean;
 };
 
 /** The version of the consent text people agree to when they join. Bump it when the text changes. */
@@ -20,8 +22,9 @@ type OrgCtx = {
   join: (code: string, discharged: DateStr) => Promise<Org>;
   leave: () => Promise<void>;
   refresh: () => Promise<void>;
+  setIdentified: (on: boolean) => Promise<void>;
 };
-const Ctx = createContext<OrgCtx>({ org: null, join: async () => { throw new Error('not ready'); }, leave: async () => {}, refresh: async () => {} });
+const Ctx = createContext<OrgCtx>({ org: null, join: async () => { throw new Error('not ready'); }, leave: async () => {}, refresh: async () => {}, setIdentified: async () => {} });
 export const useOrg = () => useContext(Ctx);
 
 const cacheKey = (uid: string) => `yearone.org.${uid}`;
@@ -78,6 +81,12 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     save(null);
   }, [save]);
 
+  const setIdentified = useCallback(async (on: boolean) => {
+    const { data, error } = await supabase.rpc('set_org_identified', { p_on: on });
+    if (error) throw new Error("Couldn't change that right now. Check your connection and try again.");
+    save((data as Org | null) || null);
+  }, [save]);
+
   // Keep the center's summaries current. Nothing is sent before discharge or for anyone not enrolled.
   useEffect(() => {
     if (!org || !state) return;
@@ -91,7 +100,7 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     supabase.rpc('save_member_days', { p_rows: rows }).then(({ error }) => { if (error) lastUpload.current = 0; }, () => { lastUpload.current = 0; });
   }, [org, state, today]);
 
-  const value = useMemo(() => ({ org, join, leave, refresh }), [org, join, leave, refresh]);
+  const value = useMemo(() => ({ org, join, leave, refresh, setIdentified }), [org, join, leave, refresh, setIdentified]);
   const brand = useMemo(() => brandFrom(org), [org]);
   return (
     <Ctx.Provider value={value}>

@@ -40,10 +40,14 @@ type PostcardRow = {
   open_at_days: number | null;
   contributor_id: string | null;
   delivered_at: string | null;
+  source: 'person' | 'community' | 'program';
+  sender_label: string | null;
   contributors: { display_name: string; relationship: string } | null;
 };
 
-const fromName = (r: PostcardRow) => r.contributors?.display_name || 'Someone who cares about you';
+/** Who a message is from: the family member's name, or for a treatment program, the name its staff signed with. */
+const fromName = (r: PostcardRow) => (r.source === 'program' ? r.sender_label || 'Your program' : r.contributors?.display_name || 'Someone who cares about you');
+const fromRel = (r: PostcardRow) => (r.source === 'program' ? 'your treatment program' : r.contributors?.relationship || '');
 
 /** Everything that comes from other people: postcards, letters, hard-moment messages and approved Pass it on notes. */
 export async function loadServerData(uid: string): Promise<ServerData> {
@@ -53,7 +57,7 @@ export async function loadServerData(uid: string): Promise<ServerData> {
     for (let from = 0; from < 5000; from += 500) {
       const r = await supabase
         .from('postcards')
-        .select('id, kind, body, audio_path, duration_seconds, tier, purpose, open_at_days, contributor_id, delivered_at, contributors(display_name, relationship)')
+        .select('id, kind, body, audio_path, duration_seconds, tier, purpose, open_at_days, contributor_id, delivered_at, source, sender_label, contributors(display_name, relationship)')
         .eq('owner_id', uid)
         .eq('status', 'ready')
         .order('created_at', { ascending: true })
@@ -77,10 +81,10 @@ export async function loadServerData(uid: string): Promise<ServerData> {
   const letters: PeopleLetter[] = [];
   const hard: HardMessage[] = [];
   rows.forEach((r) => {
-    const base = { id: r.id, f: fromName(r), r: r.contributors?.relationship || '', x: r.body || '', audioPath: r.audio_path, duration: r.duration_seconds };
+    const base = { id: r.id, f: fromName(r), r: fromRel(r), x: r.body || '', audioPath: r.audio_path, duration: r.duration_seconds };
     if (r.purpose === 'milestone' && r.open_at_days) letters.push({ id: r.id, d: r.open_at_days, f: base.f, x: base.x, audioPath: base.audioPath, duration: base.duration });
     else if (r.purpose === 'hard_moment') hard.push(base);
-    else people.push({ ...base, t: r.tier });
+    else people.push({ ...base, t: r.tier, prog: r.source === 'program' });
   });
   const community: CommunityCard[] = ((cn.data || []) as { id: string; body: string; signer: string; region: string; days_sober: number }[]).map((n) => ({
     id: n.id,

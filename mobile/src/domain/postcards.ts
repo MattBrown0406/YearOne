@@ -102,7 +102,7 @@ export const pickTier = (level: number, rnd: () => number): Tier => {
 };
 
 /** A postcard from the person's own people (from the server). */
-export type PeopleCard = { id: string; f: string; r: string; t: Tier; x: string; audioPath: string | null; duration: number | null };
+export type PeopleCard = { id: string; f: string; r: string; t: Tier; x: string; audioPath: string | null; duration: number | null; prog?: boolean };
 /** An approved Pass it on note from someone further along. */
 export type CommunityCard = { id: string; f: string; r: string; x: string };
 
@@ -142,9 +142,11 @@ export function drawPostcard(
   const order: Tier[] = tier === 'b' ? ['b', 'm', 's'] : tier === 'm' ? ['m', 's'] : ['s'];
   for (const tr of order) {
     const pool: Cand[] = [];
-    if (s.profile.people) {
-      refill(heard, pools.people.filter((m) => m.t === tr).map((m) => m.id));
-      pools.people.filter((m) => m.t === tr && !heard[m.id]).forEach((m) => pool.push({ src: 'p', w: 3, people: m }));
+    // Messages from the person's own people, if they chose them; messages from a treatment program they joined, always.
+    const mine = pools.people.filter((m) => m.t === tr && (s.profile.people || m.prog));
+    if (mine.length) {
+      refill(heard, mine.map((m) => m.id));
+      mine.filter((m) => !heard[m.id]).forEach((m) => pool.push({ src: 'p', w: 3, people: m }));
     }
     if (ev !== 'call' && tr === 'm') {
       refill(heard, pools.community.map((m) => m.id));

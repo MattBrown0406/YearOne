@@ -4,6 +4,7 @@ import { Sheet, SheetTitle } from '../components/Overlays';
 import { B, Btn, Card, Check, Choice, Field, H3, Small, T } from '../components/ui';
 import { diffDays, fmtLong, parseUS } from '../domain/dates';
 import { logoUrl } from '../lib/brand';
+import { AlumniSheet } from './Alumni';
 import { useOrg } from '../lib/org';
 import { useLoaded } from '../lib/store';
 import { supabase } from '../lib/supabase';
@@ -64,7 +65,7 @@ export function JoinProgramSheet({ code: code0 = '' }: { code?: string }) {
         {SHARED.map((x) => <T key={x} style={{ marginTop: 4, fontSize: 15 }}>• {x}</T>)}
         <H3 style={{ marginTop: 12 }}>What it never sees</H3>
         {NEVER.map((x) => <T key={x} style={{ marginTop: 4, fontSize: 15 }}>• {x}</T>)}
-        <Small style={{ marginTop: 10 }}>Nothing is shared before your discharge date. If you leave the program, everything that was shared is deleted.</Small>
+        <Small style={{ marginTop: 10 }}>You start anonymous. You can choose later, in your Profile, to let the program see you by name. Your program may send messages of support to all its alumni; they arrive like messages from your people. Nothing is shared before your discharge date. If you leave the program, everything that was shared is deleted.</Small>
       </Card>
       <Check label="I agree to share these totals with my program" sub="You can see exactly what's shared, and leave, any time in your Profile." value={agree} onChange={setAgree} testID="program-agree" />
       {err ? <Small muted={false} style={{ color: C.coralInk, marginTop: 8 }} testID="program-err">{err}</Small> : null}
@@ -87,7 +88,11 @@ export function CenterSeesSheet() {
   return (
     <Sheet testID="center-sees">
       <SheetTitle kicker={org.short_name || org.name} title="What your center sees" />
-      <Small>These are the numbers from your phone that go into {org.short_name || org.name}'s reports, combined with at least 10 other people's. Nobody there can see them on their own.</Small>
+      <Small>
+        {org.identified
+          ? `You've chosen to let ${org.short_name || org.name} see you by name, so its staff can see these numbers with your first name, as well as in its group totals.`
+          : `These are the numbers from your phone that go into ${org.short_name || org.name}'s reports, combined with at least 10 other people's. Nobody there can see them on their own.`}
+      </Small>
       <Card>
         <H3>Your last {rows?.length ?? 0} days shared</H3>
         {rows === null ? <Small>Loading…</Small> : rows.length ? (
@@ -114,8 +119,9 @@ export function CenterSeesSheet() {
 /** In Profile: the program the person joined, or a way to join one. */
 export function ProgramSection() {
   const { openSheet, toast, today } = useLoaded();
-  const { org, leave } = useOrg();
+  const { org, leave, setIdentified } = useOrg();
   const [confirm, setConfirm] = useState(false);
+  const [askName, setAskName] = useState(false);
   if (!org) {
     return (
       <Card testID="program-none">
@@ -135,10 +141,38 @@ export function ProgramSection() {
           <Small>{org.program} · {diffDays(org.discharged_on, today) >= 0 ? 'discharged' : 'discharge'} {fmtLong(org.discharged_on)}</Small>
         </View>
       </View>
-      <Btn kind="ghost" mini label="What my center sees" style={{ marginTop: 10, alignSelf: 'flex-start' }} onPress={() => openSheet(<CenterSeesSheet />)} testID="center-sees-open" />
+      <View style={{ marginTop: 10 }} testID="identity">
+        <B>{org.identified ? `${org.short_name || org.name} can see you by name` : "You're anonymous to your program"}</B>
+        <Small>
+          {org.identified
+            ? 'Its staff see your first name and the same daily numbers as the group totals, and can send you messages directly. Never your journal, letters, notes or anything you write.'
+            : "Its staff see only group totals. You still get the messages it sends to all its alumni, without anyone knowing who you are."}
+        </Small>
+        {askName ? (
+          <View style={{ marginTop: 8 }}>
+            <T style={{ fontFamily: F.semibold }}>Let {org.short_name || org.name} see your first name and your progress? You can turn this off any time, and it stops straight away.</T>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+              <Btn kind="ghost" mini label="Stay anonymous" onPress={() => setAskName(false)} />
+              <Btn kind="ind" mini label="Share my name" testID="identity-on-confirm" onPress={async () => {
+                try { await setIdentified(true); setAskName(false); toast(`${org.short_name || org.name} can now see you by name.`); } catch (e) { toast(e instanceof Error ? e.message : "Couldn't change that."); }
+              }} />
+            </View>
+          </View>
+        ) : (
+          <Btn kind="ghost" mini label={org.identified ? 'Go back to anonymous' : 'Let my program see me by name'} style={{ marginTop: 8, alignSelf: 'flex-start' }} testID="identity-toggle"
+            onPress={async () => {
+              if (!org.identified) { setAskName(true); return; }
+              try { await setIdentified(false); toast("You're anonymous again. Staff no longer see you by name."); } catch (e) { toast(e instanceof Error ? e.message : "Couldn't change that."); }
+            }} />
+        )}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <Btn kind="ind" mini label="Alumni community" style={{ marginTop: 10 }} onPress={() => openSheet(<AlumniSheet />)} testID="alumni-open" />
+        <Btn kind="ghost" mini label="What my center sees" style={{ marginTop: 10 }} onPress={() => openSheet(<CenterSeesSheet />)} testID="center-sees-open" />
+      </View>
       {confirm ? (
         <View style={{ marginTop: 10 }}>
-          <T style={{ fontFamily: F.semibold }}>Leave {org.short_name || org.name}'s program? Everything that was shared is deleted, and nothing more is sent.</T>
+          <T style={{ fontFamily: F.semibold }}>Leave {org.short_name || org.name}'s program? Everything that was shared is deleted, nothing more is sent, and its messages that haven't reached you yet stop. Messages you already have stay yours.</T>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
             <Btn kind="ghost" mini label="Keep sharing" onPress={() => setConfirm(false)} />
             <Btn kind="pri" mini label="Leave and delete" testID="program-leave-confirm" onPress={async () => {

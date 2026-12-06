@@ -52,3 +52,38 @@ describe('treatment center daily summaries', () => {
     expect(memberDays(s, addDays(T0, 30), T0)).toEqual([]);
   });
 });
+
+import { drawPostcard } from '../postcards';
+
+describe('messages from a treatment program', () => {
+  it('reach someone even if they turned off postcards from their own people', () => {
+    const s = fresh();
+    s.profile.people = false;
+    const family = { id: 'fam', f: 'Mom', r: 'mother', t: 'm' as const, x: 'From Mom', audioPath: null, duration: null };
+    const program = { id: 'prog', f: 'The team at Harbor Light', r: 'your treatment program', t: 'm' as const, x: 'We are proud of you', audioPath: null, duration: null, prog: true };
+    const seen = new Set<string>();
+    let st = s;
+    for (let i = 0; i < 40; i++) {
+      const r = drawPostcard(st, 'day', addDays(T0, i), { people: [family, program], community: [] }, Math.random, 'm');
+      st = r.state;
+      if (r.card) seen.add(r.card.id);
+    }
+    expect(seen.has('prog')).toBe(true);
+    expect(seen.has('fam')).toBe(false);
+  });
+});
+
+import { nearYou } from '../region';
+
+describe('regional alumni groups near you', () => {
+  it('matches state names and abbreviations', () => {
+    expect(nearYou('Arizona', { name: 'Phoenix area alumni', area: 'Phoenix, AZ' })).toBe(true);
+    expect(nearYou('Arizona', { name: 'Arizona alumni', area: '' })).toBe(true);
+    expect(nearYou('AZ', { name: 'Desert group', area: 'Tucson, AZ' })).toBe(true);
+    expect(nearYou('Arizona', { name: 'Northern California', area: 'Bay Area, CA' })).toBe(false);
+    expect(nearYou('California', { name: 'Northern California', area: '' })).toBe(true);
+    expect(nearYou('', { name: 'Anything', area: 'AZ' })).toBe(false);
+    // "AZ" inside another word isn't Arizona
+    expect(nearYou('Arizona', { name: 'Amazing alumni', area: 'Lazy Lake' })).toBe(false);
+  });
+});

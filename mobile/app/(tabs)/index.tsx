@@ -17,6 +17,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { C, F, G, shadow } from '../../src/lib/theme';
 import { LetterSheet } from '../../src/sheets/Letters';
 import { JoinProgramSheet, pendingProgram } from '../../src/sheets/Program';
+import { AlumniSheet, useAlumniSummary } from '../../src/sheets/Alumni';
+import { useOrg } from '../../src/lib/org';
 import { useBrand } from '../../src/lib/brand';
 import { ProfileSheet } from '../../src/sheets/Settings';
 import { PersonSheet } from '../../src/sheets/People';
@@ -40,6 +42,11 @@ export default function Today() {
   const app = useLoaded();
   const { state: s, today, server, openSheet, celebrate, toast, setState, sync } = app;
   const brand = useBrand();
+  const { org } = useOrg();
+  const alumni = useAlumniSummary(!!org);
+  useFocusEffect(useCallback(() => { alumni.refresh(); }, [alumni.refresh]));
+  const nextEvent = alumni.home?.events.find((e) => !e.cancelled && Date.parse(e.starts_at) > Date.now() && Date.parse(e.starts_at) - Date.now() < 7 * 864e5);
+  const freshPost = alumni.home?.posts.find((p) => Date.now() - Date.parse(p.created_at) < 3 * 864e5);
   // A program code typed during onboarding: offer to join now that the app is set up.
   useEffect(() => {
     if (!pendingProgram.code) return;
@@ -97,10 +104,12 @@ export default function Today() {
         <View style={st.hero}>
           <LinearGradient colors={brand.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
           {brand.name ? (
-            <View style={st.coBrand} testID="co-brand">
+            <Pressable style={st.coBrand} testID="co-brand" accessibilityRole="button" accessibilityLabel={`${brand.name} alumni community${alumni.home?.unread ? `, ${alumni.home.unread} new messages` : ''}`}
+              onPress={() => openSheet(<AlumniSheet start={alumni.home?.unread ? 'messages' : 'updates'} />)}>
               {brand.logoUrl ? <Image source={{ uri: brand.logoUrl }} style={st.coLogo} resizeMode="contain" accessibilityIgnoresInvertColors accessibilityLabel={`${brand.name} logo`} /> : null}
               <Text style={st.coText} numberOfLines={1}>{brand.name} alumni</Text>
-            </View>
+              {alumni.home?.unread ? <View style={st.coDot}><Text style={st.coDotT}>{alumni.home.unread}</Text></View> : null}
+            </Pressable>
           ) : null}
           {/* Soft glows for depth */}
           <View pointerEvents="none" style={[st.glow, { backgroundColor: 'rgba(255,106,77,.35)', right: -60, top: -70 }]} />
@@ -172,6 +181,15 @@ export default function Today() {
           </Small>
         </Card>
 
+        {org && (nextEvent || freshPost || alumni.home?.unread) ? (
+          <Card testID="alumni-card">
+            <H3>{brand.name || org.short_name || org.name} alumni</H3>
+            {alumni.home?.unread ? <Small muted={false}>{alumni.home.unread} new message{alumni.home.unread === 1 ? '' : 's'} from the alumni team</Small> : null}
+            {nextEvent ? <Small muted={false}>{nextEvent.title}, {new Date(nextEvent.starts_at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}{nextEvent.my_rsvp === 'going' ? " · you're going" : ''}</Small> : null}
+            {freshPost ? <Small muted={false}>New: {freshPost.title}</Small> : null}
+            <Btn kind="ghost" mini label="Open" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<AlumniSheet start={alumni.home?.unread ? 'messages' : nextEvent ? 'events' : 'updates'} />)} />
+          </Card>
+        ) : null}
         <RefillCard />
         <WarningCard />
         <ReviewCard />
@@ -286,6 +304,8 @@ export default function Today() {
 const st = StyleSheet.create({
   coBrand: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10, alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.14)', paddingVertical: 5, paddingHorizontal: 8, borderRadius: 12 },
   coLogo: { width: 26, height: 26, borderRadius: 6, backgroundColor: '#fff' },
+  coDot: { minWidth: 18, height: 18, borderRadius: 9, backgroundColor: C.coral, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  coDotT: { fontFamily: F.bold, fontSize: 11, color: '#1b0c06' },
   coText: { fontFamily: F.bold, color: '#fff', fontSize: 13, maxWidth: 220 },
   hi: { fontFamily: F.heavy, fontSize: 28, color: C.ink, flexShrink: 1, marginTop: 8 },
   sup: { borderRadius: 999, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderWidth: 1.5, borderColor: C.coral, backgroundColor: C.paper },
