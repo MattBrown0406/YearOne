@@ -33,7 +33,7 @@ Put your Team ID (from developer.apple.com → Membership) in `appleTeamId`.
 One brick a day toward a year of continuous sobriety. Keep your plan, hear from your people, and get support in one tap when obsessive thoughts show up.
 ```
 
-**Description** (2535/4000)
+**Description** (3010/4000)
 ```
 Year One is a recovery app owned by the person in recovery, built around one goal: a year of continuous sobriety, one honest day at a time.
 
@@ -41,7 +41,7 @@ ONE BRICK A DAY
 Check in sober and lay a brick on your Proof Wall, built from the ground up toward day 365. Milestones at 30, 60 and 90 days, then 6, 9 and 12 months, turn their bricks bronze, silver, gold and beyond, with a celebration when you get there.
 
 A PLAN YOU CAN KEEP
-Build your plan: meetings and your home group, therapy and treatment sessions, medication doses and refills, and service commitments that get you out and around people. Each week is measured, and a week counts as kept at 80%. Medication taken as prescribed counts as recovery.
+Build your plan for where you are, based on your sober date: meetings and your home group, aftercare appointments (therapy, IOP, a prescriber, probation) with a calendar and "Did you go?", medication doses and refills, and service commitments that get you out and around people. Each week is measured, and a week counts as kept at 80%. Medication taken as prescribed counts as recovery. A monthly recovery capital check shows what's holding your recovery up and what to build next.
 
 REWARDS THAT ARE NEVER MONEY
 Keep the day and a postcard arrives. It might be a voice note or letter from your people, a note passed on by someone further along in recovery, or a message written by the Year One team for exactly where you are. Your level rises with kept days, and rare postcards get more likely.
@@ -57,6 +57,9 @@ Using is the addiction. Telling the truth is recovery. Year One helps you get sa
 
 YOUR SEVEN AND YOUR CONTRACT
 Keep seven people you'll call, and practise on good days. On a clear day, write a Contract: who you'll call if you use and how you'll step up care. Adding a commitment takes effect now. Loosening one waits 72 hours.
+
+SLEEP, WITH APPLE HEALTH (OPTIONAL)
+If you choose, Year One reads your sleep from Apple Health (from an Apple Watch, your iPhone or a sleep app) and lets you know when it changes from your usual, a common early warning sign. It stays on your phone and is never shared.
 
 PRIVATE BY DEFAULT
 Lock-screen reminders never mention recovery. There are at most four a day plus your dose times, quiet hours, and no guilt or streak threats. No ads, no data sold, no tracking. Download or delete your data at any time.
