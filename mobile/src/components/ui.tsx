@@ -111,20 +111,46 @@ export function Choice<V extends string | number>({
   );
 }
 
+/**
+ * A row of tabs. When the labels don't all fit on one line (six admin tabs on a phone), it wraps into even rows,
+ * e.g. 3 + 3, instead of cutting every label down to a few letters. Label widths are measured, not guessed.
+ */
 export function Seg<V extends string>({ options, value, onChange }: { options: [V, string][]; value: V; onChange: (v: V) => void }) {
+  const [box, setBox] = React.useState(0);
+  const [label, setLabel] = React.useState<Record<string, number>>({});
+  const widest = Math.max(0, ...options.map(([, l]) => label[l] ?? 0));
+  const n = options.length;
+  // Each tab needs its label plus 4px padding on each side; tabs are 4px apart inside 4px of padding.
+  const fit = box && widest ? Math.max(1, Math.floor((box - 8 + 4) / (widest + 12 + 4))) : n;
+  const rows = Math.ceil(n / Math.min(n, fit));
+  const cols = Math.ceil(n / rows);
+  const lines: [V, string][][] = [];
+  for (let i = 0; i < n; i += cols) lines.push(options.slice(i, i + cols));
   return (
-    <View style={s.seg} accessibilityRole="tablist">
-      {options.map(([v, l]) => (
-        <Pressable
-          key={v}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: v === value }}
-          aria-selected={v === value}
-          onPress={() => onChange(v)}
-          style={[s.segB, v === value && s.segOn]}
-        >
-          <Text style={[s.segT, v === value && { color: C.ink }]} numberOfLines={1}>{l}</Text>
-        </Pressable>
+    <View style={[s.seg, { flexDirection: 'column' }]} accessibilityRole="tablist" onLayout={(e) => setBox(e.nativeEvent.layout.width)}>
+      {/* Measures each label at its natural width, out of sight. */}
+      <View style={s.segMeasure} pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants">
+        {options.map(([v, l]) => (
+          <Text key={v} style={s.segT} onLayout={(e) => { const w = Math.ceil(e.nativeEvent.layout.width); setLabel((m) => (m[l] === w ? m : { ...m, [l]: w })); }}>{l}</Text>
+        ))}
+      </View>
+      {lines.map((line, r) => (
+        <View key={r} style={{ flexDirection: 'row', gap: 4 }}>
+          {line.map(([v, l]) => (
+            <Pressable
+              key={v}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: v === value }}
+              aria-selected={v === value}
+              onPress={() => onChange(v)}
+              style={[s.segB, v === value && s.segOn]}
+            >
+              <Text style={[s.segT, v === value && { color: C.ink }]} numberOfLines={1}>{l}</Text>
+            </Pressable>
+          ))}
+          {/* Keeps tabs on a shorter last row the same width as the rows above. */}
+          {Array.from({ length: cols - line.length }, (_, k) => <View key={`pad${k}`} style={{ flex: 1 }} />)}
+        </View>
       ))}
     </View>
   );
@@ -209,6 +235,7 @@ export const s = StyleSheet.create({
   segB: { flex: 1, minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   segOn: { backgroundColor: C.paper, ...shadow },
   segT: { fontFamily: F.semibold, fontSize: 14, color: C.soft },
+  segMeasure: { position: 'absolute', left: 0, top: 0, opacity: 0, alignItems: 'flex-start' },
   check: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 8, minHeight: 44 },
   box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: C.soft, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.violet, borderColor: C.violet },
