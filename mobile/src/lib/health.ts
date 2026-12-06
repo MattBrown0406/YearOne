@@ -2,13 +2,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { nightsFrom, type Interval, type Night } from '../domain/sleep';
+import { useApp } from './store';
 
 /**
  * Sleep from Apple Health. Off until the person turns it on. Read only (Year One never writes to Health), worked
  * out on this phone, and kept on this phone: nightly totals live in this phone's storage, never in the synced
  * record, never on Year One's servers, never shared with family or a treatment program.
  */
-const KEY = 'yearone.sleep.v1';
+const keyFor = (uid: string) => `yearone.sleep.v1.${uid}`;
 const SLEEP = 'HKCategoryTypeIdentifierSleepAnalysis' as const;
 // Sleep stages that count as asleep: unspecified (1), core (3), deep (4), REM (5). Not "in bed" (0) or "awake" (2).
 const ASLEEP = new Set([1, 3, 4, 5]);
@@ -44,17 +45,20 @@ async function readNights(days = 35): Promise<Night[]> {
 
 /** The person's sleep switch and the last five weeks of nights, refreshed at most every half hour. */
 export function useSleep() {
+  // Kept per account, so someone else signing in on this phone never sees (or adds to) another person's sleep.
+  const uid = useApp().session?.user.id ?? '';
+  const KEY = keyFor(uid);
   const [saved, setSaved] = useState<Saved>({ on: false, nights: [], at: 0 });
-  const available = healthAvailable();
+  const available = healthAvailable() && !!uid;
 
-  const store = useCallback((v: Saved) => { setSaved(v); AsyncStorage.setItem(KEY, JSON.stringify(v)).catch(() => {}); }, []);
+  const store = useCallback((v: Saved) => { setSaved(v); AsyncStorage.setItem(KEY, JSON.stringify(v)).catch(() => {}); }, [KEY]);
 
   const refresh = useCallback(async (force = false) => {
     const cur: Saved = JSON.parse((await AsyncStorage.getItem(KEY).catch(() => null)) || 'null') || { on: false, nights: [], at: 0 };
     setSaved(cur);
     if (!cur.on || !available || (!force && Date.now() - cur.at < 30 * 60_000)) return;
     try { store({ ...cur, nights: await readNights(), at: Date.now() }); } catch { /* keep what we had */ }
-  }, [available, store]);
+  }, [KEY, available, store]);
 
   useEffect(() => { refresh(); }, [refresh]);
 

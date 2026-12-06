@@ -52,7 +52,7 @@ function NaloxoneSheet() {
  * one. Staff and the person can go through it together at discharge, on the person's phone.
  */
 export function PlanBuilderSheet() {
-  const { state: s, today, setState, toast, openSheet } = useLoaded();
+  const { state: s, today, setState, toast, openSheet, closeAll } = useLoaded();
   const { org } = useOrg();
   const router = useRouter();
   const go = useGo();
@@ -66,7 +66,7 @@ export function PlanBuilderSheet() {
   const added = (x: ProgramItem) =>
     x.kind === 'meetings' ? P.meet.target >= (x.target || 0)
       : x.kind === 'home' ? P.meet.home.trim().toLowerCase() === x.title.trim().toLowerCase()
-        : x.kind === 'appt' ? P.ther.some((t) => t.n.trim().toLowerCase() === x.title.trim().toLowerCase())
+        : x.kind === 'appt' ? P.ther.some((t) => !t.until && t.n.trim().toLowerCase() === x.title.trim().toLowerCase())
           : P.svc.some((t) => t.n.trim().toLowerCase() === x.title.trim().toLowerCase());
   const addItem = (x: ProgramItem) => {
     const time = tmin(x.time) !== null ? tfmt(tmin(x.time) as number) : '';
@@ -83,7 +83,7 @@ export function PlanBuilderSheet() {
       case 'signs': return openSheet(<WarningSignsSheet />);
       case 'capital': return openSheet(<CapitalSheet baseline={!!org} />);
       case 'naloxone': return openSheet(<NaloxoneSheet />);
-      case 'contract': router.navigate('/(tabs)/plan'); return undefined;
+      case 'contract': closeAll(); router.navigate('/(tabs)/plan'); return undefined;
       default: return go(n.go, false);
     }
   };

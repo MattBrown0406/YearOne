@@ -197,3 +197,67 @@ describe('sleep, worked out on the phone', () => {
     expect(activeSigns(s, T0, Date.now(), nights)[0].k).toBe('sleep');
   });
 });
+
+import { endAppointment, saveAppointment } from '../plan';
+import { update } from '../state';
+
+describe('audit fixes: appointments never rewrite the past', () => {
+  const withHistory = () => {
+    let s = fresh(40, addDays(T0, -14));
+    s.plan.ther = [appt({ from: addDays(T0, -14) })];
+    s = answerAppointment(s, addDays(T0, -7), 'a1', 'went', T0, pools).state; // last Monday
+    return s;
+  };
+
+  it('removing one with answers ends it: last week\'s answer and attendance stay', () => {
+    const s = update(withHistory(), (x) => endAppointment(x, 'a1', T0));
+    expect(s.plan.ther[0].until).toBe(addDays(T0, -1));
+    expect(occursOn(s.plan.ther[0], T0)).toBe(false);
+    expect(attendance(s, addDays(T0, -7), addDays(T0, -7))).toEqual({ due: 1, went: 1, missed: 0 });
+    expect(memberDay(s, addDays(T0, -7), addDays(T0, -30))).toMatchObject({ appts_due: 1, appts_went: 1 });
+  });
+
+  it('removing one never answered deletes it', () => {
+    const s = fresh();
+    s.plan.ther = [appt({})];
+    expect(update(s, (x) => endAppointment(x, 'a1', T0)).plan.ther).toEqual([]);
+  });
+
+  it('removing one answered today keeps today', () => {
+    let s = withHistory();
+    s = answerAppointment(s, T0, 'a1', 'went', T0, pools).state;
+    s = update(s, (x) => endAppointment(x, 'a1', T0));
+    expect(s.plan.ther[0].until).toBe(T0);
+    expect(due(s, T0).some((d) => d.key === 'a1')).toBe(true);
+  });
+
+  it('a new schedule starts a new appointment; the old days keep their history', () => {
+    const s0 = withHistory();
+    const moved: Therapy = { ...s0.plan.ther[0], day: 3 }; // Mondays -> Wednesdays
+    const s = update(s0, (x) => saveAppointment(x, moved, T0, s0.plan.ther[0]));
+    expect(s.plan.ther).toHaveLength(2);
+    expect(occursOn(s.plan.ther[0], addDays(T0, -7))).toBe(true); // last Monday still there
+    expect(occursOn(s.plan.ther[1], addDays(T0, 2))).toBe(true); // this Wednesday
+    expect(occursOn(s.plan.ther[1], addDays(T0, -5))).toBe(false); // not last Wednesday
+    expect(attendance(s, addDays(T0, -7), addDays(T0, -1))).toEqual({ due: 1, went: 1, missed: 0 });
+  });
+
+  it('a new name or time is just an edit', () => {
+    const s0 = withHistory();
+    const s = update(s0, (x) => saveAppointment(x, { ...s0.plan.ther[0], n: 'Therapy with Dr. B', time: '6:00 pm' }, T0, s0.plan.ther[0]));
+    expect(s.plan.ther).toHaveLength(1);
+    expect(s.plan.ther[0]).toMatchObject({ id: 'a1', n: 'Therapy with Dr. B' });
+  });
+
+  it('ended appointments don\'t satisfy plan needs', () => {
+    const s = update(withHistory(), (x) => endAppointment(x, 'a1', T0));
+    expect(planNeeds(s, T0).needs.find((n) => n.k === 'aftercare')?.met).toBe(false);
+  });
+
+  it('"Not for me" undone on one phone stays undone after a merge', () => {
+    const s = fresh();
+    const a = { ...s, skip: { home: 'build' }, updatedAt: '2026-01-01T00:00:00Z' };
+    const b = { ...s, skip: {}, updatedAt: '2026-02-01T00:00:00Z' };
+    expect(mergeStates(a, b).skip).toEqual({});
+  });
+});

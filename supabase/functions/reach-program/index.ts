@@ -3,6 +3,7 @@
 //   POST { id } (the message id alumni_message returned) with the alum's own session → { sent }
 //
 // - Only the alum who wrote the message can trigger it, only for a message marked urgent, and only once (pushed_at).
+// - At most one notification an hour per alum.
 // - Staff notification settings apply: notifications on, and their quiet hours (the alum is told the program
 //   isn't watching around the clock, and Support always shows 988 and 911 first).
 // - The lock-screen text never says who wrote or what about.
@@ -46,8 +47,15 @@ Deno.serve(async (req) => {
 
     const { data: dm } = await db.from("org_dms").select("id, member_id, from_staff, urgent, sender_id, pushed_at").eq("id", id).maybeSingle();
     if (!dm || dm.from_staff || !dm.urgent || dm.sender_id !== me.user.id) return json({ error: "Not found." }, 404);
-    const { data: claimed } = await db.from("org_dms").update({ pushed_at: new Date().toISOString() }).eq("id", id).is("pushed_at", null).select("id");
+    // At most one staff notification an hour per alum: more messages still go to the top of the inbox.
+    const { data: recent } = await db.from("org_dms").select("id").eq("member_id", dm.member_id).eq("urgent", true).neq("id", id)
+      .gt("pushed_at", new Date(Date.now() - 3600e3).toISOString()).limit(1);
+    // Claim it either way (so it's never pushed twice). A message that isn't pushed gets the epoch, so it doesn't
+    // count as a recent notification itself.
+    const { data: claimed } = await db.from("org_dms").update({ pushed_at: recent?.length ? new Date(0).toISOString() : new Date().toISOString() })
+      .eq("id", id).is("pushed_at", null).select("id");
     if (!claimed?.length) return json({ sent: 0, already: true });
+    if (recent?.length) return json({ sent: 0, recent: true });
     const { data: m } = await db.from("org_members").select("org_id, left_at").eq("id", dm.member_id).maybeSingle();
     if (!m || m.left_at) return json({ sent: 0 });
 

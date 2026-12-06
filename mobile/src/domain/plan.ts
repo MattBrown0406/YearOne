@@ -25,6 +25,7 @@ const lastOfMonth = (y: number, m: number) => new Date(y, m + 1, 0).getDate();
 /** Is this appointment on `date`? (Not before it was added, and not before its first date.) */
 export function occursOn(x: Therapy, date: DateStr): boolean {
   if (x.from && diffDays(x.from, date) < 0) return false;
+  if (x.until && diffDays(date, x.until) < 0) return false;
   const rep = x.rep || 'weekly';
   if (rep === 'weekly') return dow(date) === x.day;
   if (rep === 'twice') return (x.days || [x.day]).includes(dow(date));
@@ -37,6 +38,43 @@ export function occursOn(x: Therapy, date: DateStr): boolean {
   const [, , d0] = x.date.split('-').map(Number);
   const [y, m, d] = date.split('-').map(Number);
   return d === Math.min(d0, lastOfMonth(y, m - 1));
+}
+
+/** Still on the plan: not ended. (One ended today still happens today, but its replacement is what's listed.) */
+export const current = (x: Therapy) => !x.until;
+
+/** Has the person answered this appointment on or before `today`? */
+const hasHistory = (s: AppState, id: string, today: DateStr) => Object.keys(s.plog).some((d) => diffDays(d, today) >= 0 && s.plog[d]?.[id] !== undefined);
+
+/**
+ * Take an appointment off the plan. One with answers already is ended (kept for the record: calendar, weekly
+ * scores, what a program was sent); one never answered is simply removed. Mutates `s` (use inside update()).
+ */
+export function endAppointment(s: AppState, id: string, today: DateStr) {
+  const x = s.plan.ther.find((y) => y.id === id);
+  if (!x) return;
+  if (!hasHistory(s, id, today)) { s.plan.ther = s.plan.ther.filter((y) => y.id !== id); return; }
+  const answeredToday = s.plog[today]?.[id] !== undefined;
+  x.until = answeredToday ? today : addDays(today, -1);
+}
+
+const scheduleKey = (x: Therapy) => JSON.stringify([x.rep || 'weekly', x.rep === 'twice' ? x.days : x.rep === 'weekly' || !x.rep ? x.day : null, x.rep && x.rep !== 'weekly' && x.rep !== 'twice' ? x.date : null]);
+
+/**
+ * Save an edited appointment. Name, type, time and place change in place. A different schedule ends the old one
+ * (keeping its history) and starts a new one from today, or tomorrow if today's was already answered.
+ */
+export function saveAppointment(s: AppState, x: Therapy, today: DateStr, edit?: Therapy) {
+  if (!edit) { s.plan.ther.push(x); return; }
+  const old = s.plan.ther.find((y) => y.id === edit.id);
+  if (!old || scheduleKey(old) === scheduleKey(x) || !hasHistory(s, old.id, today)) {
+    s.plan.ther = s.plan.ther.map((y) => (y.id === edit.id ? { ...x, id: edit.id, until: undefined } : y));
+    return;
+  }
+  const answeredToday = s.plog[today]?.[old.id] !== undefined;
+  old.until = answeredToday ? today : addDays(today, -1);
+  const start = answeredToday ? addDays(today, 1) : today;
+  s.plan.ther.push({ ...x, id: `${old.id}r${Date.now().toString(36)}`, from: x.date && diffDays(start, x.date) > 0 ? x.date : start, until: undefined });
 }
 
 /** "Tuesdays", "Mon and Thu", "Every other Wed", "Monthly on the 15th", "Mar 3". */

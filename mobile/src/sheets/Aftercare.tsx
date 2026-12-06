@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Sheet, SheetTitle } from '../components/Overlays';
 import { B, Btn, Card, Choice, Field, H3, Row, Small } from '../components/ui';
 import { addDays, diffDays, DOW, fmtShort, fmtUS, parse, parseUS, tfmt, tmin, toStr, type DateStr } from '../domain/dates';
-import { APPT_TYPES, apptsOn, DONE, EXCUSED, isTreatment, MISSED, nextOn, repeatLabel, REPEATS, unanswered } from '../domain/plan';
+import { APPT_TYPES, apptsOn, current, DONE, endAppointment, EXCUSED, isTreatment, MISSED, nextOn, repeatLabel, REPEATS, saveAppointment, unanswered } from '../domain/plan';
 import * as D from '../domain/state';
 import type { Repeat, Therapy } from '../domain/types';
 import { useActions } from '../lib/actions';
@@ -50,7 +50,7 @@ export function AppointmentSheet({ preset, edit }: { preset?: ApptPreset; edit?:
       // Counts from today, or from its date if that's earlier (logging one that already happened).
       from: edit?.from && diffDays(edit.from, today) > 0 ? edit.from : d && diffDays(d, today) > 0 ? d : today,
     };
-    setState(D.update(s, (nx) => { nx.plan.ther = edit ? nx.plan.ther.map((y) => (y.id === edit.id ? x : y)) : nx.plan.ther.concat(x); }));
+    setState(D.update(s, (nx) => saveAppointment(nx, x, today, edit)));
     closeSheet();
     const next = nextOn(x, today);
     toast(next ? `Saved. Next one ${next === today ? 'today' : fmtShort(next)}.` : 'Saved to your plan.');
@@ -76,9 +76,9 @@ export function AppointmentSheet({ preset, edit }: { preset?: ApptPreset; edit?:
       <Btn kind="pri" label="Save" onPress={save} testID="f-save" />
       {edit ? (
         <Btn kind="ghost" label="Remove from my plan" onPress={() => {
-          setState(D.update(s, (nx) => { nx.plan.ther = nx.plan.ther.filter((y) => y.id !== edit.id); }));
+          setState(D.update(s, (nx) => endAppointment(nx, edit.id, today)));
           closeSheet();
-          toast('Removed. Past answers stay in your record.');
+          toast('Removed from your plan. Past answers stay in your record.');
         }} />
       ) : null}
     </Sheet>
@@ -216,7 +216,7 @@ export function AppointmentsList() {
   const { state: s, today, openSheet } = useLoaded();
   return (
     <>
-      {s.plan.ther.map((x) => {
+      {s.plan.ther.filter((x) => current(x)).map((x) => {
         const next = nextOn(x, today);
         const done = x.rep === 'once' && !next;
         return (

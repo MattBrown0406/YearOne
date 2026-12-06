@@ -1,5 +1,5 @@
 import { addDays, diffDays, type DateStr } from './dates';
-import { isTreatment, occursOn } from './plan';
+import { current, isTreatment, occursOn } from './plan';
 import { daysSoberOn } from './state';
 import type { AppState } from './types';
 
@@ -34,7 +34,7 @@ export function planNeeds(s: AppState, today: DateStr, opts: { discharged?: Date
   const ds = daysSoberOn(s, today);
   const stage = stageFor(Math.max(1, ds));
   const P = s.plan;
-  const treat = P.ther.filter(isTreatment);
+  const treat = P.ther.filter((x) => isTreatment(x) && current(x));
   const weekly = treat.some((x) => ['weekly', 'twice', undefined].includes(x.rep));
   const recurring = treat.some((x) => x.rep !== 'once');
   const meet = meetingsFor(stage, s.profile.path);
@@ -49,7 +49,7 @@ export function planNeeds(s: AppState, today: DateStr, opts: { discharged?: Date
     const g = diffDays(opts.discharged, today);
     if (g >= -30 && g <= 14) {
       let first = false;
-      for (let i = 0; i <= 7 && !first; i++) first = treat.some((x) => occursOn({ ...x, from: undefined }, addDays(opts.discharged as DateStr, i)));
+      for (let i = 0; i <= 7 && !first; i++) first = P.ther.filter(isTreatment).some((x) => occursOn({ ...x, from: undefined }, addDays(opts.discharged as DateStr, i)));
       add({ k: 'first', title: 'First aftercare appointment within 7 days of leaving treatment', why: 'The days right after discharge are the riskiest. Book it before you leave: therapy, IOP, a prescriber or a counselor.', met: first, go: 'appt', cta: 'Add it' });
     }
   }

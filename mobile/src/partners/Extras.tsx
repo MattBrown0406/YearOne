@@ -40,7 +40,7 @@ export function ReportExtras({ r, min }: { r: ReportExtra; min: number }) {
   return (
     <View testID="report-extras">
       <H2>Aftercare follow-through</H2>
-      <Small>The measures payers and accreditors ask about after residential care, from appointments alumni put on their Year One calendar and answered "Did you go?" (treatment only: therapy, counseling, IOP, PHP, psychiatry, a medication clinic, case management or a peer coach). Self-reported, not from claims.</Small>
+      <Small>The measures payers and accreditors ask about after residential care, from appointments alumni put on their Year One calendar and answered "Did you go?" (treatment only: therapy, counseling, IOP, PHP, psychiatry, a medication clinic, case management or a peer coach). Self-reported, not from claims. Alumni who didn't record an appointment count as not followed up, so these numbers err low.</Small>
       {a && (a.n7 !== null || a.n30 !== null || a.att_n !== null) ? (
         <View style={st.grid}>
           <Cell v={pct(a.fu7)} l={`went to an aftercare appointment within 7 days of discharge${a.n7 !== null ? ` (of ${a.n7} enrolled by discharge)` : ''}`} />

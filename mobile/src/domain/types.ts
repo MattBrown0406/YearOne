@@ -27,8 +27,12 @@ export type DayRecord = { in?: boolean; lapse?: boolean };
  * `date`. monthly: the same day of the month as `date` (the last day, in shorter months). once: just on `date`.
  */
 export type Repeat = 'once' | 'weekly' | 'twice' | 'biweekly' | 'monthly';
-/** A session or appointment: therapy, IOP, psychiatry, probation… (`rep` missing means weekly, from older versions). */
-export type Therapy = { id: string; n: string; k: string; day: number; time: string; from?: DateStr; rep?: Repeat; days?: number[]; date?: DateStr; w?: string };
+/**
+ * A session or appointment: therapy, IOP, psychiatry, probation… (`rep` missing means weekly, from older versions).
+ * `until`: the last day it applies. Removing one, or changing when it happens, ends it rather than deleting it, so
+ * past answers, weekly scores and what a program was sent never change after the fact.
+ */
+export type Therapy = { id: string; n: string; k: string; day: number; time: string; from?: DateStr; rep?: Repeat; days?: number[]; date?: DateStr; w?: string; until?: DateStr };
 export type Med = { id: string; n: string; times: string[]; refill: DateStr; from?: DateStr };
 export type Service = { id: string; n: string; w: string; day: number; time: string; c: string; from?: DateStr };
 

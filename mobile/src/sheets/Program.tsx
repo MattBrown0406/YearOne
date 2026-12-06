@@ -70,7 +70,7 @@ export function JoinProgramSheet({ code: code0 = '' }: { code?: string }) {
         {SHARED.map((x) => <T key={x} style={{ marginTop: 4, fontSize: 15 }}>• {x}</T>)}
         <H3 style={{ marginTop: 12 }}>What it never sees</H3>
         {NEVER.map((x) => <T key={x} style={{ marginTop: 4, fontSize: 15 }}>• {x}</T>)}
-        <Small style={{ marginTop: 10 }}>You start anonymous. You can choose later, in your Profile, to let the program see you by name. Your program may send messages of support to all its alumni; they arrive like messages from your people. Nothing is shared before your discharge date. If you leave the program, everything that was shared is deleted.</Small>
+        <Small style={{ marginTop: 10 }}>You start anonymous. You can choose later, in your Profile, to let the program see you by name. Your program may send messages of support to all its alumni; they arrive like messages from your people. Daily numbers start on your discharge date; if you take a recovery capital check before then, its total is shared as your starting point. If you leave the program, everything that was shared is deleted.</Small>
       </Card>
       <Check label="I agree to share these totals with my program" sub="You can see exactly what's shared, and leave, any time in your Profile." value={agree} onChange={setAgree} testID="program-agree" />
       {err ? <Small muted={false} style={{ color: C.coralInk, marginTop: 8 }} testID="program-err">{err}</Small> : null}
@@ -166,7 +166,7 @@ export function ProgramSection() {
         <B>{org.identified ? `${org.short_name || org.name} can see you by name` : "You're anonymous to your program"}</B>
         <Small>
           {org.identified
-            ? 'Its staff see your first name and the same daily numbers as the group totals, and can send you messages directly. Never your journal, letters, notes or anything you write.'
+            ? 'Its staff see your first name with the same numbers as the group totals (including aftercare appointments kept and your recovery capital total), and can send you messages directly. Never your journal, letters, notes or anything you write.'
             : "Its staff see only group totals. You still get the messages it sends to all its alumni, without anyone knowing who you are."}
         </Small>
         {askName ? (

@@ -19,7 +19,7 @@ import { WeeklyReviewSheet } from './Weekly';
 
 /** Open what a mission (or a plan need) points to. */
 export function useGo() {
-  const { today, openSheet, replaceSheet, closeSheet } = useLoaded();
+  const { today, openSheet, replaceSheet, closeAll } = useLoaded();
   const router = useRouter();
   return (go: MissionGo, replace = true) => {
     const open = replace ? replaceSheet : openSheet;
@@ -30,8 +30,8 @@ export function useGo() {
       case 'appt': return open(<AppointmentSheet />);
       case 'review': return open(<WeeklyReviewSheet week={reviewWeek(today)} />);
       case 'sleep': return open(Platform.OS === 'ios' ? <SleepSheet /> : <RemindersSheet />);
-      case 'seven': closeSheet(); return router.navigate('/(tabs)/seven');
-      case 'storms': closeSheet(); return router.navigate('/(tabs)/year');
+      case 'seven': closeAll(); return router.navigate('/(tabs)/seven');
+      case 'storms': closeAll(); return router.navigate('/(tabs)/year');
       default: return undefined;
     }
   };
@@ -167,7 +167,7 @@ export function SleepSheet() {
         : sleep.on ? (
           <>
             <H3 style={{ marginTop: 12 }}>Last nights</H3>
-            {last.length ? last.map((n) => <Row key={n.date} style={{ marginTop: 4 }}><Small>{fmtShort(n.date)}</Small><B>{hm(n.mins)}</B></Row>) : <Small>No sleep recorded this week. If you wear an Apple Watch to bed or use Sleep in the Health app, it shows up here.</Small>}
+            {last.length ? last.map((n) => <Row key={n.date} style={{ marginTop: 4 }}><Small>{fmtShort(n.date)}</Small><B>{hm(n.mins)}</B></Row>) : <Small>No sleep recorded this week. If you wear an Apple Watch to bed or use Sleep in the Health app, it shows up here. If you didn't allow Year One to read sleep, turn it on in the Health app: Sharing, then Apps, then Year One.</Small>}
             <Btn kind="ghost" label="Disconnect and forget" onPress={() => { sleep.disconnect(); toast('Disconnected. Sleep data is removed from Year One on this phone.'); }} testID="sleep-off" />
           </>
         ) : (
