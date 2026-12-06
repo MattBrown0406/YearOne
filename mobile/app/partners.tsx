@@ -104,6 +104,14 @@ type DM = { id: string; from_staff: boolean; sender: string; body: string; creat
 
 const whenFull = (iso: string) => new Date(iso).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+/** Ask the server to notify the alumni an update, event or reply is for. Returns how many phones it reached. */
+async function pushOut(kind: 'post' | 'event' | 'reply', id: unknown): Promise<number | null> {
+  if (typeof id !== 'string') return null;
+  const { data, error } = await supabase.functions.invoke('alumni-push', { body: { kind, id } });
+  return error ? null : (data as { sent: number }).sent;
+}
+const notified = (n: number | null) => (n === null ? '' : n ? ` Notified ${n} phone${n === 1 ? '' : 's'}.` : '');
+
 /** Alumni coordinators: updates, events, regional groups and one-to-one conversations. */
 function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
   const { toast } = useApp();
@@ -134,12 +142,13 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
     ...(hub?.groups.filter((g) => g.active).map((g) => [`g:${g.id}`, g.name] as [string, string]) ?? []),
   ];
   const audArgs = (a: string) => ({ p_program: a.startsWith('p:') ? a.slice(2) : null, p_group: a.startsWith('g:') ? a.slice(2) : null });
-  const run = async (fn: () => PromiseLike<{ error: { message: string } | null }>, done: string) => {
+  const run = async (fn: () => PromiseLike<{ data?: unknown; error: { message: string } | null }>, done: string, push?: 'post' | 'event' | 'reply') => {
     setBusy(true);
-    const { error } = await fn();
+    const { data, error } = await fn();
+    if (error) { setBusy(false); toast(/daily limit/.test(error.message) ? 'That limit is reached for today.' : /not available/.test(error.message) ? 'That alum no longer shares their name.' : "Couldn't save. Check the details and try again."); return false; }
+    const n = push ? await pushOut(push, data) : null;
     setBusy(false);
-    if (error) { toast(/daily limit/.test(error.message) ? 'That limit is reached for today.' : /not available/.test(error.message) ? 'That alum no longer shares their name.' : "Couldn't save. Check the details and try again."); return false; }
-    toast(done);
+    toast(done + notified(n));
     await load();
     return true;
   };
@@ -159,13 +168,13 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
           {manager ? (
             <Card testID="hub-post-form">
               <H3>Post an update</H3>
-              <Small>Shows in the Alumni community page of everyone it's for, straight away.</Small>
+              <Small>Shows in the Alumni community page of everyone it's for, straight away, with a notification (at most one update a day per person, discreet on the lock screen unless they chose otherwise).</Small>
               <Choice label="For" options={audiences} value={aud} onChange={setAud} />
               <Field label="Title" value={title} onChangeText={setTitle} maxLength={120} testID="hub-post-title" />
               <Field label="Details" value={body} onChangeText={setBody} multiline maxLength={2000} testID="hub-post-body" />
               <Field label="Signed" value={sign} onChangeText={setSign} maxLength={80} />
               <Btn kind="pri" label="Post" disabled={busy || !title.trim()} testID="hub-post-go" onPress={async () => {
-                if (await run(() => supabase.rpc('org_post_add', { p_org: org.id, ...audArgs(aud), p_author: sign, p_title: title, p_body: body }), 'Posted.')) { setTitle(''); setBody(''); }
+                if (await run(() => supabase.rpc('org_post_add', { p_org: org.id, ...audArgs(aud), p_author: sign, p_title: title, p_body: body }), 'Posted.', 'post')) { setTitle(''); setBody(''); }
               }} />
             </Card>
           ) : null}
@@ -199,7 +208,7 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
                 if (!ev.title.trim() || !d || m === null) { toast('Add a name, a date like 03/14/2026 and a time like 7:00 pm.'); return; }
                 if (ev.online && !/^https:\/\//.test(ev.online)) { toast('Online links need to start with https://'); return; }
                 const at = parse(d); at.setHours(Math.floor(m / 60), m % 60, 0, 0);
-                if (await run(() => supabase.rpc('org_event_save', { p_org: org.id, p_id: null, ...audArgs(aud), p_title: ev.title, p_details: ev.details, p_starts: at.toISOString(), p_location: ev.location, p_online: ev.online, p_cancelled: false }), 'Event created.')) {
+                if (await run(() => supabase.rpc('org_event_save', { p_org: org.id, p_id: null, ...audArgs(aud), p_title: ev.title, p_details: ev.details, p_starts: at.toISOString(), p_location: ev.location, p_online: ev.online, p_cancelled: false }), 'Event created.', 'event')) {
                   setEv({ title: '', date: '', time: '7:00 pm', location: '', online: '', details: '' });
                 }
               }} />
@@ -261,7 +270,7 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
                 <Field label="Reply" value={reply} onChangeText={setReply} multiline maxLength={2000} testID="hub-reply" />
                 <Field label="Signed" value={sign} onChangeText={setSign} maxLength={80} />
                 <Btn kind="pri" label="Send" disabled={busy || !reply.trim()} testID="hub-reply-go" onPress={async () => {
-                  if (await run(() => supabase.rpc('org_reply', { p_org: org.id, p_member: thread.t.member_id, p_sender: sign, p_body: reply }), 'Sent.')) { setReply(''); openThread(thread.t); }
+                  if (await run(() => supabase.rpc('org_reply', { p_org: org.id, p_member: thread.t.member_id, p_sender: sign, p_body: reply }), 'Sent.', 'reply')) { setReply(''); openThread(thread.t); }
                 }} />
               </>
             ) : null}

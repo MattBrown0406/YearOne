@@ -81,7 +81,7 @@ export type NotifPrefs = {
   evening: string;
   quietStart: string;
   quietEnd: string;
-  k: Record<'morning' | 'evening' | 'meds' | 'meetings' | 'milestones' | 'storms' | 'arrivals' | 'quiet' | 'review', boolean>;
+  k: Record<'morning' | 'evening' | 'meds' | 'meetings' | 'milestones' | 'storms' | 'arrivals' | 'quiet' | 'review' | 'alumni', boolean>;
 };
 
 export type AppState = {

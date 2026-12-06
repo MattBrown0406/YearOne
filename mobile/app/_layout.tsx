@@ -11,12 +11,13 @@ import { Overlays } from '../src/components/Overlays';
 import { Btn, H2, Small } from '../src/components/ui';
 import { AppProvider, useApp } from '../src/lib/store';
 import { OrgProvider } from '../src/lib/org';
+import { AlumniSheet } from '../src/sheets/Alumni';
 import { C } from '../src/lib/theme';
 
 const TABS = ['today', 'rewards', 'seven', 'year', 'plan'];
 
 function Gate() {
-  const { authReady, loaded, session, state, loadError, retryLoad, signOut } = useApp();
+  const { authReady, loaded, session, state, loadError, retryLoad, signOut, openSheet } = useApp();
   const segs = useSegments();
   const router = useRouter();
   const where = segs[0] as string | undefined;
@@ -36,8 +37,13 @@ function Gate() {
     if (!lastResponse || !state || where !== '(tabs)') return;
     const go = lastResponse.notification.request.content.data?.go;
     Notifications.clearLastNotificationResponse();
-    if (typeof go === 'string' && TABS.includes(go) && go !== 'today') router.navigate(`/(tabs)/${go}` as never);
-  }, [lastResponse, state, where, router]);
+    if (go === 'alumni') {
+      // An update, event or reply from the person's treatment program: open the alumni community on that tab.
+      const tab = lastResponse.notification.request.content.data?.tab;
+      router.navigate('/(tabs)' as never);
+      openSheet(<AlumniSheet start={tab === 'messages' || tab === 'events' ? tab : 'updates'} />);
+    } else if (typeof go === 'string' && TABS.includes(go) && go !== 'today') router.navigate(`/(tabs)/${go}` as never);
+  }, [lastResponse, state, where, router, openSheet]);
 
   if (ready && loadError) {
     return (

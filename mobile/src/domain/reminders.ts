@@ -5,7 +5,7 @@ import type { AppState, NotifPrefs } from './types';
 
 export const NOTIF_DEFAULT: NotifPrefs = {
   on: true, discreet: true, morning: '8:00 am', evening: '8:00 pm', quietStart: '10:00 pm', quietEnd: '7:00 am',
-  k: { morning: true, evening: true, meds: true, meetings: true, milestones: true, storms: true, arrivals: true, quiet: true, review: true },
+  k: { morning: true, evening: true, meds: true, meetings: true, milestones: true, storms: true, arrivals: true, quiet: true, review: true, alumni: true },
 };
 
 export const NKINDS: [keyof NotifPrefs['k'], string, string][] = [
@@ -18,6 +18,7 @@ export const NKINDS: [keyof NotifPrefs['k'], string, string][] = [
   ['arrivals', 'Postcards and messages', 'When something arrives from your people.'],
   ['quiet', 'Thinking of you', "If you haven't opened the app in three days. Never a guilt trip."],
   ['review', 'Weekly review', 'Sunday evening: a few minutes to look back at your week and plan the next.'],
+  ['alumni', 'Alumni community', 'Updates, events and replies from a treatment program you joined. At most one update a day.'],
 ];
 
 export type Notif = { v: number; t: string; kind: string; body: string; go: string };

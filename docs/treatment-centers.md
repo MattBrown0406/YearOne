@@ -81,5 +81,13 @@ the next week, a new update, or a reply), and Profile → "Alumni community". St
 Staff roles: "Can view reports" (read-only) and "Manager" (also sends encouragement, posts, runs events and groups,
 and replies to messages).
 
-Not built yet: push notifications for new updates and replies (alumni see them when they open the app), calendar
-export for events, voice messages from staff.
+**Push notifications** (`supabase/functions/alumni-push`): posting an update, creating an event or replying in the
+partner portal notifies the alumni it's for, once per item. Each person's settings apply: notifications on, the
+"Alumni community" switch in Reminders, quiet hours in their time zone, and discreet text by default ("Something new
+is waiting for you." / "You have a new message."). With discreet off: "Harbor Light alumni: <title>" or "New message
+from <sender>". At most one update or event notification a day per person and none on a day they reported a return
+to use; replies still come through (up to three a day). Tapping opens the alumni community on the right tab. Only a
+center's managers (or a Year One admin) can trigger it. Devices that uninstalled the app are forgotten automatically.
+Push on iPhones needs a valid Apple push key on the Expo project (see below).
+
+Not built yet: calendar export for events, voice messages from staff.
