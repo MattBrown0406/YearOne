@@ -50,7 +50,7 @@ YOUR PEOPLE, NO ACCOUNT NEEDED
 Invite family and friends with a private link. They can record or write encouragement, a sealed letter for one of your milestones, or a message for hard moments. They don't need the app.
 
 SUPPORT, ONE TAP AWAY
-When obsessive thoughts about returning to use show up, Ride it out walks you through fifteen minutes. You get your own letter for a hard day, a message from your people, a call to someone in your Seven, and simple steps that help. Write it out to yourself, to someone you trust, or to someone in their first week.
+When obsessive thoughts about returning to use show up, Not Alone walks you through fifteen minutes. You get your own letter for a hard day, a message from your people, a call to someone in your Seven, and simple steps that help. Write it out to yourself, to someone you trust, or to someone in their first week.
 
 IF YOU USE
 Using is the addiction. Telling the truth is recovery. Year One helps you get safe, call your person at your first sober moment, and step up care. Your day count resets honestly, and everything you built stays yours: bricks, letters, medals and notes. Your new wall marks the day one past your last stretch, so you can see yourself go farther.
@@ -83,7 +83,7 @@ sobriety,clean,day counter,12 step,opioid,alcohol,quit drinking,drugs,meetings,s
 1. `iphone-6.9-1-today.png`: One brick a day.
 2. `iphone-6.9-2-wall.png`: Watch your wall rise.
 3. `iphone-6.9-3-postcard.png`: Hear from your people.
-4. `iphone-6.9-4-ride.png`: Ride it out.
+4. `iphone-6.9-4-ride.png`: Not Alone.
 5. `iphone-6.9-5-plan.png`: A plan you can keep.
 6. `iphone-6.9-6-seven.png`: Stay connected.
 
@@ -96,13 +96,13 @@ The app runs on iPhone only (`supportsTablet: false`), so no iPad screenshots ar
 ```
 Year One helps people in recovery from addiction reach one year of continuous sobriety. Sign in with the demo account provided.
 
-What to try: Today shows days sober, today's plan and the Proof Wall. Tap the circle with the initial for the profile, settings, data download and account deletion (Profile > Delete my account). Support (top right of Today) opens crisis resources (988, 911), the 15-minute "Ride it out" routine, and the flow for reporting a return to use.
+What to try: Today shows days sober, today's plan and the Proof Wall. Tap the circle with the initial for the profile, settings, data download and account deletion (Profile > Delete my account). Support (top right of Today) opens crisis resources (988, 911), the 15-minute "Not Alone" routine, and the flow for reporting a return to use.
 
 Messages from family: the person invites family through a private web link (Seven tab > Invite someone). Family members record or write a message on yearoneapp.com/r/ without an account. Only the invited person can see it.
 
 User-generated content ("Pass it on" notes between members): notes with links, phone numbers, emails or usernames are refused automatically, risky notes are flagged, and every note is held until a human moderator approves it. Every note shown has "Report this note" and an option to block the writer, and a single report hides the note until an admin reviews it. Members accept the Community Standards at sign-up (yearoneapp.com/community-standards/). Terms: yearoneapp.com/terms/
 
-Ride it out (Support) can find an online meeting starting soon: NA times come from Virtual NA's public directory through our server, AA times from the Online Intergroup of A.A.'s public directory, and other fellowships open their official meeting lists. Year One isn't affiliated with any fellowship and never asks for location. "Text my whole Seven", the warning-signs text and the weekly summary open Messages with a prepared message; nothing is sent until the user presses send.
+Not Alone (Support) can find an online meeting starting soon: NA times come from Virtual NA's public directory through our server, AA times from the Online Intergroup of A.A.'s public directory, and other fellowships open their official meeting lists. Year One isn't affiliated with any fellowship and never asks for location. "Text my whole Seven", the warning-signs text and the weekly summary open Messages with a prepared message; nothing is sent until the user presses send.
 
 Apple Health (iPhone): Plan > Sleep and Apple Health. Off until the user taps "Connect Apple Health". Year One only reads sleep analysis (never writes), works it out on the phone, and keeps it on the phone: it isn't sent to our servers or shared. It's used to notice a change from the user's usual sleep (an early warning sign they choose) and to show sleep in the weekly review.
 
@@ -118,7 +118,7 @@ Data collected. All of it is **linked to the user**, **not used for tracking**, 
 |---|---|---|
 | Contact Info | Email Address | Sign-in |
 | Contact Info | Name | First name (shown to the user and on notes they choose to sign) |
-| Health & Fitness | Health | Sober date, check-ins, a return to use, medication names, dose times and refill dates, appointments (therapy, IOP, psychiatry, probation…) and whether they went, the monthly recovery capital check (BARC-10 answers), whether the person has naloxone at home, Ride it out ratings (how strong obsessive thoughts were), warning signs they choose or report |
+| Health & Fitness | Health | Sober date, check-ins, a return to use, medication names, dose times and refill dates, appointments (therapy, IOP, psychiatry, probation…) and whether they went, the monthly recovery capital check (BARC-10 answers), whether the person has naloxone at home, Not Alone ratings (how strong obsessive thoughts were), warning signs they choose or report |
 | Contacts | Contacts | Names and optional phone numbers the user types into their Seven (not read from the address book), and the user's own yes/no for "I share my location with them" |
 | User Content | Audio Data | Voice messages that the user's invited family members send to them |
 | User Content | Other User Content | Letters to self, journal, plan, Contract, Pass it on notes, weekly reviews, "What my experience shows me" lists |

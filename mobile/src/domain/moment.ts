@@ -6,7 +6,7 @@ const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const uid = (p: string) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const clamp = (n: number | null) => (n === null || Number.isNaN(n) ? null : Math.max(0, Math.min(10, Math.round(n))));
 
-/** Record one time through Ride it out, with how strong the obsessive thoughts were at the start and the end. */
+/** Record one time through Not Alone, with how strong the obsessive thoughts were at the start and the end. */
 export function logRide(s0: AppState, b: number | null, a: number | null, at: string = new Date().toISOString()): AppState {
   const s = clone(s0);
   s.rides = [...s.rides, { at, b: clamp(b), a: clamp(a) }].slice(-300);
@@ -85,7 +85,7 @@ export function yearEvidence(s: AppState, today: DateStr, fromPeople = 0): strin
     run > 0 ? `${pl(run, 'day')} sober in this stretch` : '',
     checkins > 1 ? `${pl(checkins, 'honest check-in')}` : '',
     meetings > 0 ? `${pl(meetings, 'meeting')} on your plan` : '',
-    s.ridden > 0 ? `Ridden out obsessive thoughts ${pl(s.ridden, 'time')}, and still here` : '',
+    s.ridden > 0 ? `Got through obsessive thoughts ${pl(s.ridden, 'time')}, and still here` : '',
     s.medals.length ? `${pl(s.medals.length, 'milestone')} reached` : '',
     fromPeople > 0 ? `${pl(fromPeople, 'message')} from your people` : '',
     calls > 0 ? `Real talks with ${calls === 1 ? '1 person' : `${calls} people`} in your Seven` : '',

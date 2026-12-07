@@ -47,7 +47,7 @@ Risk is not spread evenly across the year, so the app isn't either.
    - calls to numbers tagged as part of their "old life"
 
    Warnings go to the person first. Anyone else hears only what the Contract says they should.
-6. **Ride it out.** A 15-minute guided routine for obsessive thoughts about returning to use. It shows the person's own letter for a hard day and a message from their people for moments like this, then:
+6. **Not Alone.** A 15-minute guided routine for obsessive thoughts about returning to use. It shows the person's own letter for a hard day and a message from their people for moments like this, then:
    1. the person's Day One Tape (a message recorded in detox)
    2. a call to the next person in the Seven
    3. a message from someone at one year
@@ -97,7 +97,7 @@ When the person reports use, or a test is positive, the day count resets honestl
 3. **Step up care this week**, the step named in the Contract. In production this hands off to ReferralFit.
 4. **A 72-hour plan.**
 
-The message is: "Using was the addiction. Telling the truth is recovery." Bricks, opened letters, kept weeks, times they rode out obsessive thoughts and notes sent all stay. The level resets to 1 and returns after three kept days. The next sealed letter waits for its milestone again. Ladder rungs pause and return after two clean weeks.
+The message is: "Using was the addiction. Telling the truth is recovery." Bricks, opened letters, kept weeks, times they got through obsessive thoughts and notes sent all stay. The level resets to 1 and returns after three kept days. The next sealed letter waits for its milestone again. Ladder rungs pause and return after two clean weeks.
 
 A human recovery check-up every quarter is part of the year (the "recovery management checkup" model).
 
@@ -122,7 +122,7 @@ A human recovery check-up every quarter is part of the year (the "recovery manag
 - Year map and known storms
 - The Contract with the 72-hour cooling-off
 - The Seven and the daily call
-- Ride it out, with the Day One Tape
+- Not Alone, with the Day One Tape
 - Return-to-use protocol
 - Reward center: Postcards (with the personalized library), sealed letters, Trust Ladder, Proof Wall, Pass it on
 - Weekly BARC-10 survey

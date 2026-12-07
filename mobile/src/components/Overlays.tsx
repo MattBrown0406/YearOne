@@ -33,7 +33,7 @@ function SheetHost({ visible }: { visible: boolean }) {
         <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="Close" onPress={closeSheet} />
         <View style={[o.sheet, { paddingBottom: 16 + insets.bottom }]} accessibilityViewIsModal>
           <View style={o.grab} />
-          {/* Sheets underneath stay mounted (hidden), so a flow like Ride it out keeps its timer and ticks. */}
+          {/* Sheets underneath stay mounted (hidden), so a flow like Not Alone keeps its timer and ticks. */}
           {sheets.map((sh, i) => (
             <ScrollView
               key={i}

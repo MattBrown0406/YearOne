@@ -24,7 +24,7 @@ Year One is a recovery app owned by the person in recovery, built to reach one y
 - **Relapse is part of addiction, not part of recovery.** No copy, message or doc may suggest that relapse is a normal or expected part of recovery. That includes "everyone has setbacks", "most people who make it had slips", or "relapse is part of the journey".
 - **Frame it this way instead:** using is the addiction; telling the truth and coming back is recovery.
 - **Say "return to use" or "I used".** Don't say "slip", which minimizes.
-- **Say "obsessive thoughts about returning to use", not "cravings".** In tight labels, "obsessive thoughts about using" or "obsessive thoughts" is fine. The 15-minute routine is called "Ride it out".
+- **Say "obsessive thoughts about returning to use", not "cravings".** In tight labels, "obsessive thoughts about using" or "obsessive thoughts" is fine. The 15-minute routine is called "Not Alone" (it used to be "Ride it out", which sounded lonely; don't use that name).
 - **Lead with hope and success.** The first screen shows progress and today's wins. Support for obsessive thoughts and reporting use are always one tap away (the Support button) but never lead the screen.
 
 ## Notifications

@@ -27,7 +27,7 @@ Admin portal → Overview → "Treatment centers" (or yearoneapp.com/app/centers
 ## What's shared, and how
 Only while enrolled, from the discharge date (and not before the person started using Year One), the phone sends
 one summary per day: checked in sober, return to use reported, day kept, meetings, plan items due and done,
-medication doses due and ticked off, Ride it out uses with average before and after ratings, and the size of the
+medication doses due and ticked off, Not Alone uses with average before and after ratings, and the size of the
 Seven. Days are numbered from discharge, not calendar dates. Never names, email, notes, letters, journal,
 "What my experience shows me", reviews, the Seven's names or numbers, Pass it on notes or location.
 Code: `mobile/src/domain/org.ts` (the summary), `mobile/src/lib/org.tsx` (sending it; all days after joining, then
@@ -42,7 +42,7 @@ the last two weeks at most every half hour).
   return to use, lost to follow-up.
 - **Coming back:** of those who reported a return to use, the share checking in sober again within 7 days.
 - **Recovery activity:** check-ins and meetings per week, days kept, plan done, medication doses taken, 3+ people
-  in their Seven, Ride it out uses per month, obsessive-thought strength before and after.
+  in their Seven, Not Alone uses per month, obsessive-thought strength before and after.
 - **Privacy floor:** any figure resting on fewer than 11 people is withheld by the database itself.
 - Filters by program and discharge window; CSV download and print/save as PDF; enrollment codes listed for staff.
 - Sobriety is labeled self-reported. Verified testing, when it launches, can be reported separately.

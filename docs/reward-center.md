@@ -43,7 +43,7 @@ These numbers are design starting points. They are not research values; tune the
 1. **Postcards.** Each kept day brings one immediately. There are three sources:
    - **The person's own people.** Short voice or written notes from family, sponsor and friends, sent through private invite links (see "Messages from your people" below). When fewer than about 8 unheard recordings remain, contributors are prompted to record more.
    - **People further along in recovery.** Notes sent through Pass it on. Each is signed with the writer's first name, their state (or country outside the US) and their days sober when they wrote it (for example "Maria · Ohio · 1,096 days sober"), so it reads as coming from a real person. In production these are real notes from other members.
-   - **The Year One library.** 148 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, Celebrate Recovery, Recovery Dharma or Refuge, SMART, LifeRing, Women for Sobriety, Wellbriety, faith-based), each also matching its wider family's messages (secular or faith),, whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (kept day, clean verified test, call, obsessive thoughts ridden out, service kept, plan week kept), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
+   - **The Year One library.** 148 written messages, chosen for the person's profile and moment. The profile covers their recovery path (12-step, Celebrate Recovery, Recovery Dharma or Refuge, SMART, LifeRing, Women for Sobriety, Wellbriety, faith-based), each also matching its wider family's messages (secular or faith),, whether they take medication, what matters to them (kids, family, work, faith, fitness, outdoors, creativity, pets, learning), a child's or pet's name, their own reason ("I'm staying sober for…") and their tone (warm, straight talk, a little humor). The moment covers the stage of the year, the event (kept day, clean verified test, call, obsessive thoughts gotten through in Not Alone, service kept, plan week kept), milestones, a known storm just passed, and coming back after a return to use. More specific matches are weighted higher. Each postcard says why it was picked, and that it was written by the Year One team. Library messages are never presented as coming from a real person.
 
    **With no support system,** postcards come only from people further along and the library, so nobody is left without encouragement. The person can add people later.
 
@@ -117,7 +117,7 @@ The person invites anyone from the Seven tab ("Invite someone"). They choose wha
 |---|---|---|
 | Encouragement postcard | A short voice or written note | Drawn as a postcard on a kept day |
 | Milestone letter | A longer letter, voice or written, sealed until 30, 60 or 90 days, or 6, 9 or 12 months | Opens with the other sealed letters at that milestone |
-| For hard moments | A short, steadying voice or written message | Support → "Messages from your people for hard moments", and in Ride it out |
+| For hard moments | A short, steadying voice or written message | Support → "Messages from your people for hard moments", and in Not Alone |
 
 **How the links work**
 - Each link lasts 60 days and can be turned off.
@@ -127,7 +127,7 @@ The person invites anyone from the Seven tab ("Invite someone"). They choose wha
 
 ## Write it out
 
-When obsessive thoughts about returning to use show up, "Write it out" is available from Support and in Ride it out. It works three ways:
+When obsessive thoughts about returning to use show up, "Write it out" is available from Support and in Not Alone. It works three ways:
 - **To myself:** private writing with prompts ("Right now the thought is telling me…", "What I know is true:", "In the next hour I'll…"). It's saved under Rewards → Letters as "Written in hard moments", and can also be kept as a letter for a future hard moment.
 - **To one of my people:** pick someone from the Seven and use a starter ("Obsessive thoughts are loud today. Can you check in on me?"). In production this opens a text message, and it counts as reaching out to that person.
 - **To someone new:** a Pass it on note, signed with first name, state and days sober, available any time rather than only at milestones.

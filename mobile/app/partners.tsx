@@ -338,8 +338,8 @@ function toCsv(o: StaffOrg, program: string, windowLabel: string, r: Report) {
   const e = r.engagement;
   rows.push(['Check-ins per week', num(e.checkins_per_week)], ['Days kept (%)', pct(e.kept_pct)], ['Meetings per week', num(e.meetings_per_week)],
     ['Plan done (%)', pct(e.plan_pct)], ['Medication doses taken (%)', e.med_suppressed ? 'withheld' : pct(e.med_pct)],
-    ['Ride it out uses per member per month', num(e.rides_per_month)], ['Obsessive thoughts before Ride it out (0-10)', num(e.ride_before)],
-    ['Obsessive thoughts after Ride it out (0-10)', num(e.ride_after)], ['3 or more people in their Seven (%)', pct(r.seven3_pct)]);
+    ['Not Alone uses per member per month', num(e.rides_per_month)], ['Obsessive thoughts before Not Alone (0-10)', num(e.ride_before)],
+    ['Obsessive thoughts after Not Alone (0-10)', num(e.ride_after)], ['3 or more people in their Seven (%)', pct(r.seven3_pct)]);
   rows.push(...extraCsv(r));
   return rows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
@@ -485,8 +485,8 @@ export default function Partners() {
                         [pct(report.engagement.plan_pct), 'of planned items done'],
                         [report.engagement.med_suppressed ? '—' : pct(report.engagement.med_pct), 'of medication doses taken'],
                         [pct(report.seven3_pct), 'have 3 or more people they call'],
-                        [num(report.engagement.rides_per_month), 'Ride it out uses per person per month'],
-                        [report.engagement.ride_before !== null ? `${report.engagement.ride_before} → ${report.engagement.ride_after}` : '—', 'obsessive thoughts before → after Ride it out (0–10)'],
+                        [num(report.engagement.rides_per_month), 'Not Alone uses per person per month'],
+                        [report.engagement.ride_before !== null ? `${report.engagement.ride_before} → ${report.engagement.ride_after}` : '—', 'obsessive thoughts before → after Not Alone (0–10)'],
                       ] as [string, string][]).map(([v, l]) => (
                         <View key={l} style={st.cell}><Text style={st.mid}>{v}</Text><Small>{l}</Small></View>
                       ))}
@@ -512,7 +512,7 @@ export default function Partners() {
                   <Card>
                     <Small muted={false}>
                       Alumni join with your program's code and agree to share. Each day, their phone works out a short summary (checked in sober or
-                      not, any return to use they report, meetings, plan items, medication doses ticked off, Ride it out use and ratings, how many
+                      not, any return to use they report, meetings, plan items, medication doses ticked off, Not Alone use and ratings, how many
                       people are in their Seven, and treatment appointments scheduled and kept) and sends only that, plus a monthly recovery capital
                       total. Alumni who joined before appointments and recovery capital were added share them only once they agree in the app. Days are counted from discharge. Sobriety is self-reported in the app, not
                       verified by testing. Notes, letters, journals or anything they write are never shared. Names appear only for alumni who choose to share

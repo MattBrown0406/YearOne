@@ -48,14 +48,14 @@ describe('personal warning signs', () => {
     expect(activeSigns(s, today)).toEqual([]);
   });
 
-  it('sees late-night and repeated Ride it out', () => {
+  it('sees late-night and repeated Not Alone', () => {
     const { s, today } = setup();
     s.warn.signs = ['nights'];
     const now = new Date(`${today}T12:00:00`).getTime();
     s.rides = [{ at: at(addDays(today, -1), 14), b: 6, a: 2 }];
     expect(activeSigns(s, today, now)).toEqual([]);
     s.rides.push({ at: at(addDays(today, -2), 23), b: 8, a: 4 });
-    expect(activeSigns(s, today, now)[0].why).toBe('Rode it out late at night 1 time this week');
+    expect(activeSigns(s, today, now)[0].why).toBe('Opened Not Alone late at night 1 time this week');
   });
 
   it('counts what the person reports themselves, from their latest report this week', () => {

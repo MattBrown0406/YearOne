@@ -39,7 +39,7 @@ another member is screened by software and then by a person, and can be reported
   their account email.
 
 **3. Reports from people who received a note** (`community_note_reports`)
-- Every Pass it on note shown has "Report this note" (on postcards, in Ride it out and in Rewards), with four reasons:
+- Every Pass it on note shown has "Report this note" (on postcards, in Not Alone and in Rewards), with four reasons:
   - It doesn't help anyone stay sober.
   - It is hurtful or encourages using.
   - It tries to make contact outside the app.

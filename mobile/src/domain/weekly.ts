@@ -14,7 +14,7 @@ export const SIGNS: Sign[] = [
   { k: 'meetings', label: 'I skip meetings', auto: true, sub: 'No meeting logged in the last 7 days.' },
   { k: 'plan', label: 'My plan starts falling off', auto: true, sub: "This week's plan under 60%, and lower than last week." },
   { k: 'checkins', label: 'I stop checking in', auto: true, sub: 'No check-in on 2 of the last 3 days.' },
-  { k: 'nights', label: 'Obsessive thoughts come at night, or more often', auto: true, sub: 'Riding it out late at night, or 3 or more times in 3 days.' },
+  { k: 'nights', label: 'Obsessive thoughts come at night, or more often', auto: true, sub: 'Opening Not Alone late at night, or 3 or more times in 3 days.' },
   { k: 'meds', label: 'I miss doses', auto: true, sub: 'Two or more doses not ticked off in the last 3 days.' },
   { k: 'appts', label: 'I miss appointments', auto: true, sub: 'An appointment missed in the last week. Moved or cancelled ones don\'t count.' },
   { k: 'isolate', label: 'Isolating, staying in, avoiding people', auto: false, sub: '' },
@@ -69,11 +69,11 @@ export function activeSigns(s: AppState, today: DateStr, now: number = Date.now(
     if (known(d) && !s.days[d]?.in && !s.days[d]?.lapse) missed++;
   }
   if (missed >= 2) add('checkins', `No check-in on ${missed} of the last 3 days`);
-  // Nights: Ride it out after 10 pm or before 5 am this week, or 3+ times in 3 days.
+  // Nights: Not Alone after 10 pm or before 5 am this week, or 3+ times in 3 days.
   const week = s.rides.filter((r) => now - Date.parse(r.at) < 7 * 864e5);
   const late = week.filter((r) => { const h = hourOf(r.at); return h >= 22 || h < 5; }).length;
   const recent = s.rides.filter((r) => now - Date.parse(r.at) < 3 * 864e5).length;
-  if (late || recent >= 3) add('nights', late ? `Rode it out late at night ${pl(late, 'time')} this week` : `Rode it out ${recent} times in 3 days`);
+  if (late || recent >= 3) add('nights', late ? `Opened Not Alone late at night ${pl(late, 'time')} this week` : `Opened Not Alone ${recent} times in 3 days`);
   // Doses: 2+ not ticked off in the last 3 days.
   let doses = 0;
   for (let i = 1; i <= 3; i++) {
@@ -205,7 +205,7 @@ export const refillLabel = (left: number) =>
   left < 0 ? `Refill overdue by ${pl(-left, 'day')}` : left === 0 ? 'Refill due today' : `Refill due in ${pl(left, 'day')}`;
 
 // ---------------------------------------------------------------------------------------------------------------
-// "Are you safe right now?": asked when Ride it out opens late at night or more than once in a day.
+// "Are you safe right now?": asked when Not Alone opens late at night or more than once in a day.
 
 export function askSafe(s: AppState, today: DateStr, now: Date = new Date()): boolean {
   const h = now.getHours();

@@ -276,7 +276,7 @@ export default function Today() {
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
           <Card style={{ flex: 1, marginTop: 0, backgroundColor: C.violetTint }}>
             <Text style={[st.big, { fontSize: 40, lineHeight: 44, color: C.violet }]}>{s.ridden}</Text>
-            <Small>times you rode out obsessive thoughts</Small>
+            <Small>times you got through obsessive thoughts, not alone</Small>
           </Card>
           <Card style={{ flex: 1, marginTop: 0, backgroundColor: C.goldTint }}>
             <Small>Today's call</Small>

@@ -11,7 +11,7 @@ const fresh = (soberDate = T0, today = T0): AppState =>
     soberDate, today,
   });
 
-describe('Ride it out: proof that it passes', () => {
+describe('Not Alone: proof that it passes', () => {
   it('records ratings, clamped to 0–10', () => {
     const s = logRide(fresh(), 14, -2, '2026-03-02T20:00:00Z');
     expect(s.rides).toEqual([{ at: '2026-03-02T20:00:00Z', b: 10, a: 0 }]);
@@ -84,7 +84,7 @@ describe('What my experience shows me', () => {
       '30 days sober in this stretch',
       '2 honest check-ins',
       '2 meetings on your plan',
-      'Ridden out obsessive thoughts 3 times, and still here',
+      'Got through obsessive thoughts 3 times, and still here',
       '2 messages from your people',
       'Real talks with 1 person in your Seven',
     ]);

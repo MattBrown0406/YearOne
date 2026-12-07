@@ -113,7 +113,7 @@ export function WarningCard() {
       <Small style={{ marginTop: 8 }}>You picked these on a clear day. Noticing early is the point. One small step today changes the pattern.</Small>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {who ? <Btn kind="ind" mini label={who.phone ? `Call ${who.n}` : `I called ${who.n}`} onPress={() => A.logCall(who.id, !!who.phone)} style={{ marginTop: 8 }} /> : null}
-        <Btn kind="ghost" mini label="Ride it out" onPress={() => openSheet(<RideItOutSheet />)} style={{ marginTop: 8 }} />
+        <Btn kind="ghost" mini label="Not Alone" onPress={() => openSheet(<RideItOutSheet />)} style={{ marginTop: 8 }} />
         <Btn kind="ghost" mini label="Weekly review" onPress={() => openSheet(<WeeklyReviewSheet week={W.reviewWeek(today)} />)} style={{ marginTop: 8 }} />
       </View>
       {tell ? (
@@ -197,7 +197,7 @@ export function WeeklyReviewSheet({ week }: { week: DateStr }) {
           <Stat n={`${n.plan}%`} l="plan this week" />
           <Stat n={n.meetings} l={n.meetings === 1 ? 'meeting' : 'meetings'} />
           <Stat n={n.people} l="people in your Seven" />
-          {n.meds !== null ? <Stat n={`${n.meds}%`} l="doses taken" /> : <Stat n={n.ridden} l="times ridden out" />}
+          {n.meds !== null ? <Stat n={`${n.meds}%`} l="doses taken" /> : <Stat n={n.ridden} l="times through Not Alone" />}
           {n.appts.due ? <Stat n={`${n.appts.went} of ${n.appts.due}`} l="appointments kept" /> : null}
           {n.sleep !== null ? <Stat n={hm(n.sleep)} l="asleep a night" /> : null}
         </View>

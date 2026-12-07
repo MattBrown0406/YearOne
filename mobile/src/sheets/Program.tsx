@@ -15,7 +15,7 @@ export const SHARED = [
   'Whether you checked in sober each day, and any return to use you report',
   'Days kept, meetings, and how much of your plan you did',
   'Medication doses ticked off (not the medication names)',
-  'How often you used Ride it out, and how strong obsessive thoughts were before and after (0 to 10)',
+  'How often you used Not Alone, and how strong obsessive thoughts were before and after (0 to 10)',
   'How many people are in your Seven (not who they are)',
   'Treatment appointments on your calendar (therapy, IOP, a prescriber…) and whether you went. Never probation, court or anything else personal',
   'Your recovery capital total once a month (a number from 10 to 60), never your answers',
@@ -111,7 +111,7 @@ export function CenterSeesSheet() {
             <T style={{ marginTop: 4 }}>• Meetings: {sum('meetings')}</T>
             <T style={{ marginTop: 4 }}>• Plan items done: {sum('plan_done')} of {sum('plan_due')}</T>
             {sum('doses_due') ? <T style={{ marginTop: 4 }}>• Doses ticked off: {sum('doses_taken')} of {sum('doses_due')}</T> : null}
-            <T style={{ marginTop: 4 }}>• Times you used Ride it out: {sum('rides')}</T>
+            <T style={{ marginTop: 4 }}>• Times you used Not Alone: {sum('rides')}</T>
             <T style={{ marginTop: 4 }}>• People in your Seven: {rows[0].seven}</T>
             {sum('appts_due') ? <T style={{ marginTop: 4 }}>• Treatment appointments: went to {sum('appts_went')} of {sum('appts_due')}</T> : null}
             {cap ? <T style={{ marginTop: 4 }}>• Latest recovery capital total: {cap.score} of 60</T> : null}

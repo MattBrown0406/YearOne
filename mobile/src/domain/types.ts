@@ -56,7 +56,7 @@ export type Pending = { v: string; label: string; at: string };
 
 /** `loc`: the person says they share their phone's location with this person (through Find My or Google Maps). */
 export type Person = { id: string; n: string; r: string; phone: string; last: DateStr | null; loc?: boolean };
-/** One time through Ride it out: how strong the obsessive thoughts were at the start (b) and the end (a), 0–10. */
+/** One time through Not Alone: how strong the obsessive thoughts were at the start (b) and the end (a), 0–10. */
 export type Ride = { at: string; b: number | null; a: number | null };
 /** A weekly review. `w` is the Sunday the week ends on. */
 export type Review = { w: DateStr; at: string; win: string; hard: string; ahead: string; next: string };

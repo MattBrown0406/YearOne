@@ -413,7 +413,7 @@ export function sevenNext(s: AppState) {
   return [...s.seven].sort((a, b) => (a.last ? (b.last ? diffDays(b.last, a.last) : 1) : b.last ? -1 : 0))[0];
 }
 
-/** Rode out obsessive thoughts: count it, and bring a short postcard (twice a day at most). */
+/** Got through obsessive thoughts with Not Alone: count it, and bring a short postcard (twice a day at most). */
 export function rodeItOut(s0: AppState, today: DateStr, pools: Pools, rnd: () => number = Math.random): { state: AppState; card: Drawn | null } {
   let s = clone(s0);
   s.ridden++;

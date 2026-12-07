@@ -94,7 +94,7 @@ export const LIB_RAW: [string, 's' | 'm' | 'b', string, string][] = [
   ["y91","s","ev=call","Reaching out is a skill. You practised it today."],
   ["y92","s","ev=call","Isolation feeds addiction. Connection starves it. You chose connection."],
   ["y93","s","ev=call;tone=light","Good call. Literally."],
-  ["y94","s","ev=crave","You rode it out. Obsessive thoughts about using rise, peak and pass, and you just proved it again."],
+  ["y94","s","ev=crave","You got through it. Obsessive thoughts about using rise, peak and pass, and you just proved it again."],
   ["y95","s","ev=crave","That obsessive thought was real, and so was your answer to it."],
   ["y96","s","ev=crave","A few minutes ago the obsession said this would never stop. It stopped. Remember that the next time it lies to you."],
   ["y97","s","ev=crave","Another one outlasted. You're getting stronger at exactly the moment it matters."],

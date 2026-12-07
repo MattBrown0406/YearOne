@@ -1,4 +1,4 @@
-// meetings-soon: online meetings that start in the next few minutes, for "find me a meeting" in Ride it out.
+// meetings-soon: online meetings that start in the next few minutes, for "find me a meeting" in Not Alone.
 //   POST { fellowship: "na", within?: minutes (1–180, default 30) } with the member's session.
 //   → { meetings: [{ name, start (ISO), minutes, url, phone, notes }], source }
 //

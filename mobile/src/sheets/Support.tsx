@@ -81,7 +81,7 @@ export function HardMessagesSheet() {
       <SheetTitle kicker="For hard moments" title="From your people" />
       <Small>Recorded or written for exactly this: when obsessive thoughts about returning to use show up. Listen to as many as you need.</Small>
       {server.hard.map((h) => <HardCard key={h.id} h={h} />)}
-      <Btn kind="pri" label="Ride it out with the 15-minute steps" onPress={() => openSheet(<RideItOutSheet />)} />
+      <Btn kind="pri" label="Not Alone: 15 minutes, step by step" onPress={() => openSheet(<RideItOutSheet />)} />
     </Sheet>
   );
 }
@@ -100,7 +100,7 @@ function Timer() {
   );
 }
 
-/** The day Ride it out was last opened in this session, finished or not. */
+/** The day Not Alone was last opened in this session, finished or not. */
 const lastRideOpen: { day: string | null } = { day: null };
 
 export function RideItOutSheet() {
@@ -116,7 +116,7 @@ export function RideItOutSheet() {
   const evidence = M.rideEvidenceLine(s.rides, s.ridden);
   // Late at night, or a second time today: ask first whether they're safe (it never blocks the steps below).
   const [safeAsk] = useState(() => {
-    // Also counts a Ride it out opened earlier today and closed before "Still here".
+    // Also counts a Not Alone opened earlier today and closed before "Still here".
     const again = lastRideOpen.day === today;
     lastRideOpen.day = today;
     return again || askSafe(s, today);
@@ -126,7 +126,7 @@ export function RideItOutSheet() {
     const r = D.rodeItOut(M.logRide(s, before, after), today, pools);
     setState(r.state);
     const eased = before !== null && after !== null ? (after < before ? `It went from ${before} to ${after}. ` : `You stayed with it. `) : '';
-    if (r.card) A.showCard(r.card, `${eased}You've ridden out obsessive thoughts ${pl(r.state.ridden, 'time')}.`);
+    if (r.card) A.showCard(r.card, `${eased}You've gotten through obsessive thoughts ${pl(r.state.ridden, 'time')}, not alone.`);
     else replaceSheet(<RodeManySheet n={r.state.ridden} />);
   };
   const letters = D.hardLetters(s);
@@ -137,7 +137,7 @@ export function RideItOutSheet() {
   let step = 0;
   return (
     <Sheet testID="ride-sheet">
-      <SheetTitle kicker="Ride it out" title="Fifteen minutes. That's all this asks." />
+      <SheetTitle kicker="Not Alone" title="Fifteen minutes. You don't do them alone." />
       <Small>Obsessive thoughts about returning to use rise, peak and pass. Stay with these steps until they do.</Small>
       {safeAsk ? <SafeCheck who={contractPerson ? { n: contractPerson.n, phone: contractPerson.phone } : null} /> : null}
       <Card>
@@ -234,8 +234,8 @@ function RodeManySheet({ n }: { n: number }) {
   const who = callPerson(s);
   return (
     <Sheet>
-      <SheetTitle kicker="Ride it out" title={`${pl(n, 'time')} ridden out`} />
-      <T>That's a hard day, and you're still here. Today's postcards for riding it out are used up, so this one goes on the record instead.</T>
+      <SheetTitle kicker="Not Alone" title={`Through it ${pl(n, 'time')}`} />
+      <T>That's a hard day, and you're still here. Today's postcards for Not Alone are used up, so this one goes on the record instead.</T>
       <Small style={{ marginTop: 8 }}>Three or more in a day is worth a call tonight{who ? ` to ${who.n}` : ' to someone in your Seven'}.</Small>
       <Btn kind="pri" label="OK" onPress={closeSheet} />
     </Sheet>
@@ -254,7 +254,7 @@ const addStarter = (cur: string, x: string) => {
 };
 
 /** Writing as a way through obsessive thoughts about returning to use: to yourself, to one of your people, or to someone new. */
-/** `back`: opened from inside another flow (Ride it out), so finishing returns there instead of closing everything. */
+/** `back`: opened from inside another flow (Not Alone), so finishing returns there instead of closing everything. */
 export function WriteSheet({ mode: m0, back }: { mode: 'self' | 'person' | 'new'; back?: boolean }) {
   const { state: s, today, setState, update, toast, closeAll: closeAllSheets, closeSheet } = useLoaded();
   const closeAll = back ? closeSheet : closeAllSheets;
@@ -406,7 +406,7 @@ export function ReturnToUseSheet() {
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
             <Card style={{ flex: 1 }}>
               <H3>Stays yours</H3>
-              <Small muted={false}>{pl(D.totalBricks(s), 'brick')}{'\n'}{pl(Object.keys(s.opened).length, 'opened letter')}{'\n'}Rode out obsessive thoughts {pl(s.ridden, 'time')}{'\n'}{pl(s.sent.length, 'note')} sent{'\n'}Every medal earned</Small>
+              <Small muted={false}>{pl(D.totalBricks(s), 'brick')}{'\n'}{pl(Object.keys(s.opened).length, 'opened letter')}{'\n'}Got through obsessive thoughts {pl(s.ridden, 'time')}{'\n'}{pl(s.sent.length, 'note')} sent{'\n'}Every medal earned</Small>
             </Card>
             <Card style={{ flex: 1 }}>
               <H3>Starts again</H3>

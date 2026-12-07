@@ -198,7 +198,7 @@ export function ExperienceSheet() {
   );
 }
 
-/** The short version, for Ride it out. */
+/** The short version, for Not Alone. */
 export function ExperienceCard({ k, step }: { k: number; step?: number }) {
   const { state: s, openSheet } = useLoaded();
   const cost = M.expPick(s.exp.cost, k, 2);
