@@ -7,6 +7,7 @@ import { awardMilestones, catchUp, migrate, type Celebration, type Pools } from 
 import { mergeStates } from '../domain/sync';
 import type { AppState } from '../domain/types';
 import { cancelReminders, registerPush, scheduleReminders } from './notify';
+import { onPlusChange } from './plusState';
 import {
   EMPTY_SERVER, loadRemoteState, loadServerData, releasePushTokens, saveNotifPrefs, saveProfile, saveRemoteState,
   syncCheckins, VersionConflict, type ServerData,
@@ -311,13 +312,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (next !== s) setState(next);
   }, [state, today, uid, pools, setState, toast]);
 
-  // Rebuild the phone's reminders a moment after anything changes.
+  // Rebuild the phone's reminders a moment after anything changes, including Plus turning on or off.
+  const [plusTick, setPlusTick] = useState(0);
+  useEffect(() => onPlusChange(() => setPlusTick((n) => n + 1)), []);
   useEffect(() => {
     if (remTimer.current) clearTimeout(remTimer.current);
     remTimer.current = null;
     if (!state) return;
     remTimer.current = setTimeout(() => { scheduleReminders(state, today).catch(() => {}); }, 2000);
-  }, [state, today]);
+  }, [state, today, plusTick]);
 
   const forget = useCallback(async () => {
     stopTimers();

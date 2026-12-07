@@ -44,3 +44,21 @@ export type AppleTransaction = {
 
 export const BUNDLE_ID = "com.yearone.recovery";
 export const PLUS_PRODUCTS = ["com.yearone.recovery.plus.monthly", "com.yearone.recovery.plus.yearly"];
+
+/**
+ * Apple can send notifications (and the app can send transactions) out of order. The end date only moves forward,
+ * except when Apple says the purchase was refunded or revoked. A revoked subscription comes back only with a later
+ * period (a new purchase or renewal) or Apple reversing the refund.
+ */
+export function mergeEntitlement(
+  old: { expires_at: string | null; revoked: boolean } | null,
+  next: { expires_at: string | null; revoked: boolean },
+  refundReversed = false,
+): { expires_at: string | null; revoked: boolean } {
+  if (!old || next.revoked) return next;
+  const o = old.expires_at ? Date.parse(old.expires_at) : 0;
+  const n = next.expires_at ? Date.parse(next.expires_at) : 0;
+  const later = n > o;
+  if (old.revoked && !later && !refundReversed) return old;
+  return { expires_at: later ? next.expires_at : old.expires_at, revoked: false };
+}

@@ -23,6 +23,8 @@ import { WeeklyReviewSheet } from './Weekly';
 export function useGo() {
   const { today, openSheet, replaceSheet, closeAll } = useLoaded();
   const router = useRouter();
+  // Suggestions never lead to the Plus screen: without Plus they open the free version of the same thing.
+  const plus = usePlusActive();
   return (go: MissionGo, replace = true) => {
     const open = replace ? replaceSheet : openSheet;
     switch (go) {
@@ -30,8 +32,8 @@ export function useGo() {
       case 'svc': return open(<ServiceIdeasSheet />);
       case 'home': return open(<PlanFormSheet kind="home" />);
       case 'appt': return open(<AppointmentSheet />);
-      case 'review': return open(<WeeklyReviewSheet week={reviewWeek(today)} />);
-      case 'sleep': return open(Platform.OS === 'ios' ? <SleepSheet /> : <RemindersSheet />);
+      case 'review': return plus ? open(<WeeklyReviewSheet week={reviewWeek(today)} />) : undefined;
+      case 'sleep': return open(plus && Platform.OS === 'ios' ? <SleepSheet /> : <RemindersSheet />);
       case 'seven': closeAll(); return router.navigate('/(tabs)/seven');
       case 'storms': closeAll(); return router.navigate('/(tabs)/year');
       default: return undefined;
@@ -69,6 +71,7 @@ function CapitalSheetInner({ baseline }: { baseline?: boolean }) {
   const [i, setI] = useState(0);
   const [done, setDone] = useState(false);
   const [life, setLife] = useState(false);
+  const plusOn = usePlusActive();
   // People in a program who agreed to share life outcomes get five more questions, monthly, in the same sitting.
   const askLife = !!org && (org.consent_version ?? 1) >= 3 && lifeDue(s, today);
   if (life) return <LifeQuestions name={org ? org.short_name || org.name : ''} onDone={() => { setLife(false); setDone(true); }} />;
@@ -89,7 +92,7 @@ function CapitalSheetInner({ baseline }: { baseline?: boolean }) {
               <Card key={m.item} testID="mission">
                 <B>{m.title}</B>
                 <Small muted={false}>{m.x}</Small>
-                {m.go ? <Btn kind="ghost" mini label={m.cta} style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => go(m.go)} /> : null}
+                {m.go && (plusOn || m.go !== 'review') ? <Btn kind="ghost" mini label={m.cta} style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => go(m.go)} /> : null}
               </Card>
             ))}
           </>

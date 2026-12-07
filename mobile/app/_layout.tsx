@@ -2,7 +2,7 @@ import {
   PlusJakartaSans_400Regular, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold, useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import * as Notifications from 'expo-notifications';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Stack, useGlobalSearchParams, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
@@ -22,6 +22,8 @@ import { C } from '../src/lib/theme';
 
 const TABS = ['today', 'rewards', 'seven', 'year', 'plan'];
 
+let pendingCheckin = '';
+
 function Gate() {
   const { authReady, loaded, session, state, loadError, retryLoad, signOut, openSheet } = useApp();
   const segs = useSegments();
@@ -29,6 +31,19 @@ function Gate() {
   const where = segs[0] as string | undefined;
   const ready = authReady && loaded;
   const lastResponse = Platform.OS === 'web' ? null : Notifications.useLastNotificationResponse();
+  const params = useGlobalSearchParams<{ e?: string }>();
+  // An event check-in opened before signing in (or before onboarding) is kept and finished once the account is ready.
+  useEffect(() => {
+    if (!ready || where !== 'checkin') return;
+    if (!session || !state) pendingCheckin = String(params.e || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+    else pendingCheckin = ''; // the check-in screen handles it
+  }, [ready, where, params.e, session, state]);
+  useEffect(() => {
+    if (!ready || loadError || !session || !state || !pendingCheckin || where !== '(tabs)') return;
+    const code = pendingCheckin;
+    pendingCheckin = '';
+    router.push(`/checkin?e=${code}` as never);
+  }, [ready, loadError, session, state, where, router]);
   useEffect(() => {
     if (!ready || loadError) return;
     if (!session) { if (where !== 'sign-in' && where !== 'partners' && where !== 'coach') router.replace('/sign-in'); } // the partner and coach pages have their own sign-in

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { useOrg } from './org';
-import { plusNow } from './plusState';
+import { setPlusActive } from './plusState';
 import { useApp } from './store';
 import { supabase } from './supabase';
 
@@ -74,7 +74,7 @@ export function PlusProvider({ children }: { children: ReactNode }) {
 
   const save = useCallback((s: PlusStatus) => {
     setStatus(s);
-    plusNow.active = s.plus;
+    setPlusActive(s.plus);
     if (uid) AsyncStorage.setItem(cacheKey(uid), JSON.stringify(s)).catch(() => {});
   }, [uid]);
 
@@ -101,9 +101,9 @@ export function PlusProvider({ children }: { children: ReactNode }) {
   // about (renewals, a purchase made on another device), so the server stays current.
   useEffect(() => {
     setStatus(EMPTY);
-    plusNow.active = false;
+    setPlusActive(false);
     if (!uid) return;
-    AsyncStorage.getItem(cacheKey(uid)).then((v) => { if (v) { const s = JSON.parse(v) as PlusStatus; setStatus(s); plusNow.active = s.plus; } }).catch(() => {});
+    AsyncStorage.getItem(cacheKey(uid)).then((v) => { if (v) { const s = JSON.parse(v) as PlusStatus; setStatus(s); setPlusActive(s.plus); } }).catch(() => {});
     refresh().catch(() => {});
     if (!store) return;
     (async () => {
@@ -159,6 +159,8 @@ export function PlusProvider({ children }: { children: ReactNode }) {
     try {
       // The account id rides along with the purchase, so Apple's server notifications can find the account.
       await store.requestPurchase({ request: { apple: { sku: id, appAccountToken: uid } }, type: 'subs' });
+      // A purchase can wait on approval (Ask to Buy) and send nothing back for a long time: don't hold the buttons.
+      setTimeout(() => setBusy(false), 60000);
       return 'started' as const;
     } catch {
       setBusy(false);

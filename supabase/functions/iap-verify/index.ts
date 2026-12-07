@@ -4,7 +4,7 @@
 // Renewals, refunds and expiry also arrive through iap-notify (App Store Server Notifications), so status stays
 // right even if the app isn't opened.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { type AppleTransaction, BUNDLE_ID, PLUS_PRODUCTS, verifyAppleJws } from "../_shared/apple.ts";
+import { type AppleTransaction, BUNDLE_ID, mergeEntitlement, PLUS_PRODUCTS, verifyAppleJws } from "../_shared/apple.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -29,10 +29,11 @@ Deno.serve(async (req) => {
       try { t = await verifyAppleJws<AppleTransaction>(jws); } catch (e) { console.error("iap-verify: rejected", e instanceof Error ? e.message : e); continue; }
       if (t.bundleId !== BUNDLE_ID || !PLUS_PRODUCTS.includes(t.productId) || !t.originalTransactionId) continue;
       // One subscription belongs to one account: a restore on another account moves it there.
+      const { data: old } = await db.from("entitlements").select("expires_at, revoked").eq("source", "apple").eq("ref", t.originalTransactionId).maybeSingle();
+      const when = mergeEntitlement(old, { expires_at: t.expiresDate ? new Date(t.expiresDate).toISOString() : null, revoked: !!t.revocationDate });
       const { error } = await db.from("entitlements").upsert({
         source: "apple", ref: t.originalTransactionId, user_id: me.user.id, product_id: t.productId,
-        expires_at: t.expiresDate ? new Date(t.expiresDate).toISOString() : null, revoked: !!t.revocationDate,
-        environment: t.environment ?? "", updated_at: new Date().toISOString(),
+        ...when, environment: t.environment ?? "", updated_at: new Date().toISOString(),
       }, { onConflict: "source,ref" });
       if (!error) recorded++;
     }

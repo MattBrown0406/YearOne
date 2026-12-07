@@ -213,6 +213,13 @@ export function RemindersSheet() {
 }
 
 /** In Profile: Plus, whether the person has it or not (no prompts anywhere near hard moments). */
+function plusLine(source: string | null, expires: string | null) {
+  const until = expires ? new Date(expires).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  if (source === 'apple') return 'Active. Thank you for supporting Year One.';
+  if (source === 'grant') return until ? `On us until ${until}.` : 'On us.';
+  return 'Included with your treatment program.';
+}
+
 function PlusRow() {
   const { openSheet } = useLoaded();
   const active = usePlusActive();
@@ -220,7 +227,7 @@ function PlusRow() {
   return (
     <Card testID="plus-row">
       <B>Year One Plus</B>
-      <Small>{active ? (plus.status.source === 'program' || !plus.status.source ? 'Included with your treatment program.' : 'Active. Thank you for supporting Year One.') : 'Your plan by stage, the calendar, weekly reviews, monthly recovery capital, sleep and a sponsor or coach view.'}</Small>
+      <Small>{active ? plusLine(plus.status.source, plus.status.expires_at) : 'Your plan by stage, the calendar, weekly reviews, monthly recovery capital, sleep and a sponsor or coach view.'}</Small>
       <Btn kind="ghost" mini label={active ? 'Details' : 'See Plus'} style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<PlusSheet />)} testID="plus-open" />
     </Card>
   );

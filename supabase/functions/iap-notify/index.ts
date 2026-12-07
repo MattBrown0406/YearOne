@@ -4,7 +4,7 @@
 // No sign-in: Apple's signature is the authentication. Always answers 200 for anything we can't use, so Apple
 // doesn't retry forever; answers 500 only on our own failures, so Apple retries.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { type AppleTransaction, BUNDLE_ID, PLUS_PRODUCTS, verifyAppleJws } from "../_shared/apple.ts";
+import { type AppleTransaction, BUNDLE_ID, mergeEntitlement, PLUS_PRODUCTS, verifyAppleJws } from "../_shared/apple.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const ok = (body: unknown = { ok: true }) => new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
@@ -29,9 +29,10 @@ Deno.serve(async (req) => {
   try {
     const revoked = !!t.revocationDate || n.notificationType === "REFUND" || n.notificationType === "REVOKE";
     const patch = { expires_at: t.expiresDate ? new Date(t.expiresDate).toISOString() : null, revoked, product_id: t.productId, environment: t.environment ?? "", updated_at: new Date().toISOString() };
-    const { data: row } = await db.from("entitlements").select("user_id").eq("source", "apple").eq("ref", t.originalTransactionId).maybeSingle();
+    const { data: row } = await db.from("entitlements").select("user_id, expires_at, revoked").eq("source", "apple").eq("ref", t.originalTransactionId).maybeSingle();
     if (row) {
-      const { error } = await db.from("entitlements").update(patch).eq("source", "apple").eq("ref", t.originalTransactionId);
+      const when = mergeEntitlement(row, { expires_at: patch.expires_at, revoked }, n.notificationType === "REFUND_REVERSED");
+      const { error } = await db.from("entitlements").update({ ...patch, ...when }).eq("source", "apple").eq("ref", t.originalTransactionId);
       if (error) throw error;
     } else if (t.appAccountToken && UUID.test(t.appAccountToken)) {
       // A purchase the app hasn't reported yet: the app set its account id as the appAccountToken.
