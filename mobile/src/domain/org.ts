@@ -86,3 +86,13 @@ export function memberCapital(s: AppState, discharged: DateStr, consentedAt: str
     .filter((r) => r.d >= -365 && r.d <= 730)
     .slice(-60);
 }
+
+/** Life outcomes to share (consent version 3): coded answers only, from the day the person joined. */
+export function memberLife(s: AppState, discharged: DateStr, consentedAt: string) {
+  const joined = localDay(consentedAt);
+  return s.life
+    .filter((c) => diffDays(joined, c.at) >= 0)
+    .map((c) => ({ d: diffDays(discharged, c.at), housing: c.housing, work: c.work, er: c.er, legal: c.legal, readmit: c.readmit }))
+    .filter((r) => r.d >= -365 && r.d <= 730)
+    .slice(-60);
+}

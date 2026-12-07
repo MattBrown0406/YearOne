@@ -140,3 +140,19 @@ or reported a return to use in the last 7 days, and managers mark each one handl
 (`org_alerts`, `org_alert_ack`). Going anonymous turns it off; leaving deletes the notes. Wording on both sides says
 it's checked during business hours and isn't an emergency service. **Have counsel review this before a center uses
 it:** it creates an expectation of follow-up, so the center's policy for responding should be written down.
+
+## Life outcomes, monthly email, event check-in (added Dec 8)
+- **Consent version 3** adds monthly life outcomes: housing (own or family, sober living, temporary, none, in a
+  facility), work or school, and in the last 30 days an ER or hospital visit, legal trouble, or a detox, residential or
+  inpatient stay. Each can be "Prefer not to say". Asked right after the recovery capital check (or as a Today card when
+  only these are due). Only in group totals (`member_life`), never in `org_people`, even for named alumni. Report:
+  at the start, 90 days, 6 months and 1 year, each percentage of those who answered that question.
+- **Monthly report email:** on the 1st (13:17 UTC, `pg_cron` job `monthly-center-reports` → `monthly-report`), each
+  active center's report is built (totals only), saved to its archive in the portal, and emailed to the recipients
+  managers add (up to 20). Email needs `RESEND_API_KEY` and `REPORT_FROM` set as Supabase function secrets, and the
+  sending domain verified with the email service; until then reports are saved but not sent. Portal: preview, past
+  reports, recipients.
+- **Event check-in:** managers show an event's QR code (portal → Alumni community → Events → Check-in code). It opens
+  `yearoneapp.com/c/?e=CODE`, which opens the app (`yearone://checkin`) or the web app. Open from 3 hours before the
+  start to 8 hours after; only that center's alumni. Staff see counts, and names for alumni who share theirs. It counts
+  as time in person on the alum's plan. Leaving the program deletes check-ins.

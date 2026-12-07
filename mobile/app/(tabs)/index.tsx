@@ -11,7 +11,7 @@ import { BEAT, MEDALS, MS } from '../../src/domain/milestones';
 import { due, isDone, weekStart, weekStats } from '../../src/domain/plan';
 import { DidYouGoSheet, UnansweredCard } from '../../src/sheets/Aftercare';
 import { BuilderCard } from '../../src/sheets/Builder';
-import { CapitalCard } from '../../src/sheets/Growth';
+import { CapitalCard, LifeCard } from '../../src/sheets/Growth';
 import * as D from '../../src/domain/state';
 import { useActions } from '../../src/lib/actions';
 import { useLoaded } from '../../src/lib/store';
@@ -200,6 +200,7 @@ export default function Today() {
         <UnansweredCard />
         <BuilderCard today />
         <CapitalCard />
+        <LifeCard />
         <RefillCard />
         <WarningCard />
         <ReviewCard />

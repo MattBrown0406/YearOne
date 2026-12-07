@@ -5,12 +5,14 @@ import { deleteAccount } from '../lib/remote';
 import { saveFile } from '../lib/share';
 import { privacyUrl, standardsUrl, SUPPORT_EMAIL } from '../lib/config';
 import { Sheet, SheetTitle } from '../components/Overlays';
-import { Btn, Check, Choice, Field, H2, LinkBtn, Small } from '../components/ui';
+import { B, Card, Btn, Check, Choice, Field, H2, LinkBtn, Small } from '../components/ui';
 import { diffDays, fmtUS, parseUS, tfmt, tmin } from '../domain/dates';
 import { MATTERS, PATHS, TONES } from '../domain/postcards';
 import { NKINDS, notifsFor } from '../domain/reminders';
 import { NaloxoneQuestion } from './Weekly';
 import { ProgramSection } from './Program';
+import { PlusSheet, usePlusActive } from './Plus';
+import { usePlus } from '../lib/plus';
 import * as D from '../domain/state';
 import type { NotifPrefs, Profile, RecoveryPath, Tone } from '../domain/types';
 import { askForNotifications, sendTestNotification } from '../lib/notify';
@@ -72,6 +74,7 @@ export function ProfileSheet() {
       <ProfileFields P={P} set={setP} />
       <RegionField P={P} set={setP} />
       <NaloxoneQuestion P={P} set={setP} />
+      <PlusRow />
       <ProgramSection />
       <Choice
         label="Postcards come from"
@@ -206,5 +209,19 @@ export function RemindersSheet() {
       </View>
       <Small style={{ marginTop: 10, color: C.soft }}>Reminders are scheduled on this phone. No reminders on a day you report a return to use.</Small>
     </Sheet>
+  );
+}
+
+/** In Profile: Plus, whether the person has it or not (no prompts anywhere near hard moments). */
+function PlusRow() {
+  const { openSheet } = useLoaded();
+  const active = usePlusActive();
+  const plus = usePlus();
+  return (
+    <Card testID="plus-row">
+      <B>Year One Plus</B>
+      <Small>{active ? (plus.status.source === 'program' || !plus.status.source ? 'Included with your treatment program.' : 'Active. Thank you for supporting Year One.') : 'Your plan by stage, the calendar, weekly reviews, monthly recovery capital, sleep and a sponsor or coach view.'}</Small>
+      <Btn kind="ghost" mini label={active ? 'Details' : 'See Plus'} style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<PlusSheet />)} testID="plus-open" />
+    </Card>
   );
 }

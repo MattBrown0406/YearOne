@@ -41,6 +41,48 @@ const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
   auth: { persistSession: false },
 });
 
+// ------------------------------------------------------------------ arrival notification
+// When someone's people send something: one notification a day at most, following their settings (notifications
+// on, the "Postcards and messages" switch, quiet hours in their time zone, discreet text by default), and none on a
+// day they reported a return to use. A postcard isn't shown yet: it arrives on a day they keep, so the notification
+// says that instead of opening it.
+const EXPO_URL = "https://exp.host/--/api/v2/push/send";
+function localNow(tz: string): { day: string; min: number } {
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(new Date()).map((x) => [x.type, x.value]));
+    return { day: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute) };
+  } catch {
+    return localNow("America/Los_Angeles");
+  }
+}
+const hm = (t: string) => { const [h, m] = (t || "0:0").split(":").map(Number); return h * 60 + m; };
+const inQuiet = (min: number, a0: string, b0: string) => { const a = hm(a0), b = hm(b0); if (a === b) return false; return a < b ? min >= a && min < b : min >= a || min < b; };
+
+async function notifyArrival(ownerId: string, from: string, purpose: string) {
+  const { data: pr } = await db.from("notification_prefs").select("enabled, discreet, timezone, quiet_start, quiet_end, kinds").eq("owner_id", ownerId).maybeSingle();
+  if (pr && (!pr.enabled || pr.kinds?.arrivals === false)) return;
+  const tz = pr?.timezone || "America/Los_Angeles";
+  const now = localNow(tz);
+  if (inQuiet(now.min, pr?.quiet_start || "22:00", pr?.quiet_end || "07:00")) return;
+  const { data: ci } = await db.from("checkins").select("sober").eq("owner_id", ownerId).eq("day", now.day).maybeSingle();
+  if (ci && ci.sober === false) return;
+  const { data: tokens } = await db.from("push_tokens").select("token").eq("owner_id", ownerId);
+  if (!tokens?.length) return;
+  const { error } = await db.from("notification_log").insert({ owner_id: ownerId, kind: "arrivals", local_day: now.day });
+  if (error) return; // already told them today
+  const discreet = pr?.discreet !== false;
+  const body = discreet ? "Something new is waiting for you."
+    : purpose === "milestone" ? `${from} sealed a letter for one of your milestones.`
+    : purpose === "hard_moment" ? `${from} left you a message for hard moments. It's in Support whenever you need it.`
+    : `${from} sent you a postcard. It arrives on a day you keep.`;
+  const res = await fetch(EXPO_URL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(tokens.map((t) => ({ to: t.token, title: "Year One", body: body.slice(0, 178), sound: "default", data: { go: "today" } }))) });
+  const out = await res.json().catch(() => ({}));
+  const gone = tokens.filter((_, j) => out?.data?.[j]?.details?.error === "DeviceNotRegistered").map((t) => t.token);
+  if (gone.length) await db.from("push_tokens").delete().in("token", gone);
+}
+
 async function sha256(text: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -145,6 +187,7 @@ Deno.serve(async (req) => {
     const { error: insErr } = await db.from("postcards").insert(row);
     if (insErr) throw insErr;
     uploaded = null;
+    await notifyArrival(invite.owner_id, invite.contributors!.display_name, purpose).catch((e) => console.error("arrival push failed", e instanceof Error ? e.message : e));
     return json({ ok: true }, 201);
   } catch (err) {
     console.error("send-postcard failed", err);

@@ -126,6 +126,7 @@ export function mergeStates(a: AppState, b: AppState): AppState {
     reviews: [...new Map([...older.reviews, ...newer.reviews].map((r) => [r.w, r])).values()].sort((x, y) => x.w.localeCompare(y.w)),
     rc: [...new Map([...(older.rc || []), ...(newer.rc || [])].map((r) => [r.at, r])).values()].sort((x, y) => x.at.localeCompare(y.at)),
     skip: newer.skip || {},
+    life: [...new Map([...(older.life || []), ...(newer.life || [])].map((r) => [r.at, r])).values()].sort((x, y) => x.at.localeCompare(y.at)),
     updatedAt: new Date().toISOString(),
   };
 }

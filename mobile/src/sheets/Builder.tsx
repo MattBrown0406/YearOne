@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { PlusSheet, usePlusActive } from './Plus';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Sheet, SheetTitle } from '../components/Overlays';
@@ -51,7 +52,13 @@ function NaloxoneSheet() {
  * using Year One), checked against the plan they have, plus their treatment program's suggestions if they joined
  * one. Staff and the person can go through it together at discharge, on the person's phone.
  */
+/** Part of Year One Plus. */
 export function PlanBuilderSheet() {
+  const active = usePlusActive();
+  return active ? <PlanBuilderSheetInner /> : <PlusSheet feature="Your plan for where you are" />;
+}
+
+function PlanBuilderSheetInner() {
   const { state: s, today, setState, toast, openSheet, closeAll } = useLoaded();
   const { org } = useOrg();
   const router = useRouter();
@@ -139,7 +146,8 @@ export function BuilderCard({ today: onToday }: { today?: boolean }) {
   const { org } = useOrg();
   const r = planNeeds(s, today, { discharged: org?.discharged_on ?? null });
   const left = needsLeft(r.needs);
-  if (onToday && (left < 3 || r.ds > 90 || s.days[today]?.lapse)) return null;
+  const active = usePlusActive();
+  if (onToday && (!active || left < 3 || r.ds > 90 || s.days[today]?.lapse)) return null;
   const S = STAGES[r.stage];
   return (
     <Card testID={onToday ? 'builder-card-today' : 'builder-card'}>
@@ -148,6 +156,7 @@ export function BuilderCard({ today: onToday }: { today?: boolean }) {
       <Pressable accessibilityRole="button" onPress={() => openSheet(<PlanBuilderSheet />)} style={st.go} testID="builder-open">
         <Text style={{ fontFamily: F.semibold, color: C.ink }}>{left ? 'Build my plan' : 'Review my plan'}{org ? ` with ${org.short_name || org.name}` : ''}</Text>
       </Pressable>
+      {active ? null : <Small style={{ marginTop: 6 }}>Part of Year One Plus.</Small>}
     </Card>
   );
 }

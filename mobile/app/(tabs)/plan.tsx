@@ -5,6 +5,7 @@ import { B, Bar, Btn, Card, Choice, Field, H1, H2, Pill, Row, Screen, Small, Ste
 import { addDays, diffDays, DOW, fmtLong, pl } from '../../src/domain/dates';
 import { medAdherence, weekHas, weekStart, weekStats } from '../../src/domain/plan';
 import { notifsFor } from '../../src/domain/reminders';
+import { plusNow } from '../../src/lib/plusState';
 import * as D from '../../src/domain/state';
 import type { ContractKey } from '../../src/domain/types';
 import { shareText } from '../../src/lib/share';
@@ -13,6 +14,7 @@ import { C, F } from '../../src/lib/theme';
 import { PlanFormSheet, ServiceIdeasSheet } from '../../src/sheets/PlanForms';
 import { AppointmentSheet, AppointmentsCalendar, AppointmentsList } from '../../src/sheets/Aftercare';
 import { BuilderCard } from '../../src/sheets/Builder';
+import { CoachTerm } from '../../src/sheets/Coach';
 import { CapitalSummary, SleepSheet } from '../../src/sheets/Growth';
 import { RemindersSheet } from '../../src/sheets/Settings';
 import { RefillSheet, SummaryTerm, WarningSignsSheet, WeeklyReviewSheet } from '../../src/sheets/Weekly';
@@ -101,6 +103,9 @@ function Contract() {
           <SummaryTerm key={s.pend.sum?.v ?? c.sum} />
         </View>
         <View style={st.term}>
+          <CoachTerm />
+        </View>
+        <View style={st.term}>
           <B>What a return to use never takes</B>
           <Small muted={false}>My bricks, my opened letters, my notes sent, my medals, and earned ladder rungs, which come back after two weeks.</Small>
         </View>
@@ -124,7 +129,7 @@ export default function Plan() {
     if (diffDays(s.startDate, w) < 0) continue;
     weeks.push([w, k > 0 && s.wkScores[w] != null ? s.wkScores[w] : weekStats(s, w, today).score, k === 0]);
   }
-  const nt = notifsFor(s, today);
+  const nt = notifsFor(s, today, { plus: plusNow.active });
   const remove = (k: 'meds' | 'svc', id: string) => { setState(D.update(s, (n) => { (n.plan[k] as { id: string }[]) = (n.plan[k] as { id: string }[]).filter((x) => x.id !== id); })); toast('Removed from your plan.'); };
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>

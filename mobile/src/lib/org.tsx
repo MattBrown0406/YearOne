@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { addDays, type DateStr } from '../domain/dates';
-import { memberCapital, memberDays } from '../domain/org';
+import { memberCapital, memberDays, memberLife } from '../domain/org';
 import { BrandProvider, brandFrom } from './brand';
 import { useApp } from './store';
 import { supabase } from './supabase';
@@ -24,8 +24,9 @@ export type Org = {
 /**
  * The version of the consent text people agree to when they join. Bump it when the text changes.
  * 2: adds treatment appointments kept and the monthly recovery capital total.
+ * 3: adds monthly life outcomes (housing, work or school, ER or hospital, legal trouble, treatment stays).
  */
-export const CONSENT_VERSION = 2;
+export const CONSENT_VERSION = 3;
 
 type OrgCtx = {
   org: Org | null;
@@ -115,10 +116,15 @@ export function OrgProvider({ children }: { children: ReactNode }) {
   }, [save]);
 
   // Keep the center's summaries current. Nothing is sent before discharge or for anyone not enrolled.
+  const monthly = useRef('');
   useEffect(() => {
     if (!org || !state) return;
     const now = Date.now();
-    if (!needFull.current && now - lastUpload.current < UPLOAD_EVERY_MS) return;
+    // A new monthly check (recovery capital or life outcomes) goes out right away, not at the next half-hourly send.
+    const mk = `${org.member_id}|${org.consent_version}|${state.rc.length}|${state.life.length}`;
+    const fresh = mk !== monthly.current;
+    if (!needFull.current && !fresh && now - lastUpload.current < UPLOAD_EVERY_MS) return;
+    monthly.current = mk;
     const full = needFull.current || lastUpload.current === 0;
     const rows = memberDays(state, org.discharged_on, today, full ? undefined : addDays(today, -13));
     lastUpload.current = now;
@@ -128,6 +134,10 @@ export function OrgProvider({ children }: { children: ReactNode }) {
     if ((org.consent_version ?? 1) >= 2) {
       const caps = memberCapital(state, org.discharged_on, org.consented_at);
       if (caps.length) supabase.rpc('save_member_barc', { p_rows: caps }).then(() => {}, () => {});
+    }
+    if ((org.consent_version ?? 1) >= 3) {
+      const life = memberLife(state, org.discharged_on, org.consented_at);
+      if (life.length) supabase.rpc('save_member_life', { p_rows: life }).then(() => {}, () => {});
     }
   }, [org, state, today]);
 

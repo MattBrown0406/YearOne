@@ -1,3 +1,4 @@
+import { plusNow } from './plusState';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -75,7 +76,7 @@ async function rebuild(s: AppState, today: DateStr, gen: number) {
   const jobs: { date: Date; body: string; go: string }[] = [];
   for (let i = 0; i < 7; i++) {
     const day = addDays(today, i);
-    notifsFor(s, day).forEach((n) => {
+    notifsFor(s, day, { plus: plusNow.active }).forEach((n) => {
       // Doses, and refill heads-ups (5 days out), are scheduled for the whole week so they arrive even if the app
       // isn't opened in between.
       if (i > 2 && n.kind !== 'meds' && n.kind !== 'refill') return;

@@ -9,7 +9,7 @@ import { supabase } from '../src/lib/supabase';
 import { C, F } from '../src/lib/theme';
 
 type Role = 'admin' | 'moderator' | 'member';
-type Tab = 'overview' | 'members' | 'notes' | 'reports' | 'audit' | 'settings';
+type Tab = 'overview' | 'members' | 'notes' | 'reports' | 'audit' | 'settings' | 'errors';
 
 type Member = {
   id: string; email: string; first_name: string; region: string; joined: string; last_sign_in: string | null;
@@ -126,7 +126,7 @@ export default function AdminPortal() {
   }
 
   const tabs: [Tab, string][] = role === 'admin'
-    ? [['overview', 'Overview'], ['members', 'Members'], ['notes', 'Pass it on'], ['reports', 'Reports'], ['audit', 'Audit log'], ['settings', 'Settings']]
+    ? [['overview', 'Overview'], ['members', 'Members'], ['notes', 'Pass it on'], ['reports', 'Reports'], ['audit', 'Audit log'], ['settings', 'Settings'], ['errors', 'Errors']]
     : [['overview', 'Overview'], ['notes', 'Pass it on'], ['reports', 'Reports']];
 
   return (
@@ -275,6 +275,8 @@ export default function AdminPortal() {
             </>
           ) : null}
 
+          {tab === 'errors' ? <ErrorsTab /> : null}
+
           {tab === 'settings' ? (
             <Card>
               <H3>Reports that hide a note</H3>
@@ -368,3 +370,26 @@ const st = StyleSheet.create({
   num: { fontFamily: F.heavy, fontSize: 34, color: C.ink },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line },
 });
+
+type CrashGroup = { fingerprint: string; kind: string; message: string; stack: string; screen: string; platform: string; app_version: string; count: number; first_at: string; last_at: string };
+
+/** App errors, grouped. No accounts or personal text: the app scrubs reports before sending them. */
+function ErrorsTab() {
+  const [list, setList] = useState<CrashGroup[] | null>(null);
+  const [open, setOpen] = useState('');
+  useEffect(() => { supabase.rpc('admin_crashes').then(({ data }) => setList((data as CrashGroup[]) || []), () => setList([])); }, []);
+  if (!list) return <Small style={{ marginTop: 12 }}>Loading…</Small>;
+  return (
+    <Card testID="errors">
+      <Small>Errors from the app in the last 90 days, newest first. Reports never include who it happened to or anything they typed.</Small>
+      {list.length ? list.map((g) => (
+        <View key={g.fingerprint} style={{ borderTopWidth: 1, borderTopColor: C.line, paddingVertical: 10 }}>
+          <B>{g.message}</B>
+          <Small>{g.count} time{g.count === 1 ? '' : 's'} · {g.platform} · {g.app_version || 'unknown version'} · last {new Date(g.last_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</Small>
+          <Btn kind="ghost" mini label={open === g.fingerprint ? 'Hide details' : 'Details'} style={{ marginTop: 6, alignSelf: 'flex-start' }} onPress={() => setOpen(open === g.fingerprint ? '' : g.fingerprint)} />
+          {open === g.fingerprint ? <T selectable style={{ fontSize: 12, marginTop: 6 }}>{g.stack || 'No stack'}</T> : null}
+        </View>
+      )) : <Small style={{ marginTop: 8 }}>No errors reported.</Small>}
+    </Card>
+  );
+}

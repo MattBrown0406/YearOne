@@ -1,9 +1,11 @@
 import { useRouter } from 'expo-router';
+import { PlusSheet, usePlusActive } from './Plus';
 import React, { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Sheet, SheetTitle } from '../components/Overlays';
 import { B, Bar, Btn, Card, Choice, H3, Row, Small, T } from '../components/ui';
-import { capitalDue, change, ITEMS, latest, missions, nextCheck, parts, PARTS, SCALE, total, type MissionGo } from '../domain/capital';
+import { capitalDue, change, ITEMS, latest, LIFE_Q, lifeDue, missions, nextCheck, parts, PARTS, SCALE, total, type MissionGo } from '../domain/capital';
+import { useOrg } from '../lib/org';
 import { addDays, fmtShort } from '../domain/dates';
 import { hm } from '../domain/sleep';
 import * as D from '../domain/state';
@@ -52,13 +54,24 @@ export function House({ p }: { p: Record<'foundation' | 'walls' | 'roof', number
   );
 }
 
-/** The ten questions, one at a time, then the result. */
-export function CapitalSheet({ baseline }: { baseline?: boolean }) {
+/** The ten questions. The first check is free; monthly checks after that are part of Plus. */
+export function CapitalSheet(props: { baseline?: boolean }) {
+  const { state: s } = useLoaded();
+  const active = usePlusActive();
+  return active || !s.rc.length ? <CapitalSheetInner {...props} /> : <PlusSheet feature="Recovery capital every month" />;
+}
+
+function CapitalSheetInner({ baseline }: { baseline?: boolean }) {
   const { state: s, today, setState, toast } = useLoaded();
+  const { org } = useOrg();
   const go = useGo();
   const [a, setA] = useState<(number | null)[]>(Array(10).fill(null));
   const [i, setI] = useState(0);
   const [done, setDone] = useState(false);
+  const [life, setLife] = useState(false);
+  // People in a program who agreed to share life outcomes get five more questions, monthly, in the same sitting.
+  const askLife = !!org && (org.consent_version ?? 1) >= 3 && lifeDue(s, today);
+  if (life) return <LifeQuestions name={org ? org.short_name || org.name : ''} onDone={() => { setLife(false); setDone(true); }} />;
   if (done) {
     const c = latest(s);
     if (!c) return null;
@@ -101,7 +114,7 @@ export function CapitalSheet({ baseline }: { baseline?: boolean }) {
         {i < 9 ? <Btn kind="ghost" mini label="Next" disabled={v === null} onPress={() => setI(i + 1)} /> : (
           <Btn kind="pri" label="See my result" disabled={a.some((x) => x === null)} testID="capital-done" onPress={() => {
             setState(D.saveCapital(s, a as number[], today));
-            setDone(true);
+            if (askLife) setLife(true); else setDone(true);
             toast('Saved.');
           }} />
         )}
@@ -111,10 +124,56 @@ export function CapitalSheet({ baseline }: { baseline?: boolean }) {
   );
 }
 
+/** Five monthly life questions, one at a time; each can be skipped with "Prefer not to say". */
+function LifeQuestions({ name, onDone }: { name: string; onDone: () => void }) {
+  const { today, update } = useLoaded();
+  const [ans, setAns] = useState<Record<string, string | null>>({});
+  const [i, setI] = useState(0);
+  const q = LIFE_Q[i];
+  const pick = (v: string) => {
+    const next = { ...ans, [q.k]: v };
+    setAns(next);
+    if (i < LIFE_Q.length - 1) { setTimeout(() => setI(i + 1), 150); return; }
+    const x = { housing: next.housing ?? '', work: next.work ?? '', er: next.er ?? '', legal: next.legal ?? '', readmit: next.readmit ?? '' };
+    update((cur) => D.saveLife(cur, x, today));
+    onDone();
+  };
+  return (
+    <Sheet testID="life">
+      <SheetTitle kicker={`For ${name || 'your program'} · ${i + 1} of ${LIFE_Q.length}`} title={q.q} />
+      {i === 0 ? <Small>Five quick questions, once a month. {name || 'Your program'} sees only group totals, never your answers with your name. Any of them can be "Prefer not to say".</Small> : null}
+      {q.options.map(([v, l]) => <Btn key={v || 'skip'} kind={ans[q.k] === v ? 'ind' : 'ghost'} label={l} onPress={() => pick(v)} testID={`life-${q.k}-${v || 'skip'}`} />)}
+      {i > 0 ? <Btn kind="ghost" mini label="Back" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => setI(i - 1)} /> : null}
+    </Sheet>
+  );
+}
+
+/** On Today, for program members when life questions are due but the recovery capital check isn't. */
+export function LifeCard() {
+  const { state: s, today, openSheet } = useLoaded();
+  const { org } = useOrg();
+  if (!org || (org.consent_version ?? 1) < 3 || capitalDue(s, today) || !lifeDue(s, today) || s.days[today]?.lapse) return null;
+  return (
+    <Card testID="life-card">
+      <H3>Five quick questions for {org.short_name || org.name}</H3>
+      <Small>Once a month: housing, work, and how things have gone. Only group totals, never your name.</Small>
+      <Btn kind="ind" label="Answer" onPress={() => openSheet(<LifeSheet />)} testID="life-open" />
+    </Card>
+  );
+}
+
+export function LifeSheet() {
+  const { org } = useOrg();
+  const { closeSheet, toast } = useLoaded();
+  return <LifeQuestions name={org ? org.short_name || org.name : ''} onDone={() => { closeSheet(); toast('Thank you. Saved.'); }} />;
+}
+
 /** On Today, when a check is due. */
 export function CapitalCard() {
   const { state: s, today, openSheet } = useLoaded();
-  if (!capitalDue(s, today)) return null;
+  const active = usePlusActive();
+  // Plus cards never appear on Today for people without Plus (the first, free check aside).
+  if (!capitalDue(s, today) || (!active && s.rc.length)) return null;
   const first = !s.rc.length;
   return (
     <Card testID="capital-card">
@@ -150,7 +209,13 @@ export function CapitalSummary() {
 }
 
 /** Connect (or disconnect) sleep from Apple Health. */
+/** Part of Year One Plus. */
 export function SleepSheet() {
+  const active = usePlusActive();
+  return active ? <SleepSheetInner /> : <PlusSheet feature="Sleep from Apple Health" />;
+}
+
+function SleepSheetInner() {
   const { today, toast } = useLoaded();
   const sleep = useSleep();
   const last = (sleep.nights || []).filter((n) => n.date > addDays(today, -7)).slice(-7);

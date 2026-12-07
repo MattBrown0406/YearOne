@@ -8,7 +8,7 @@ import { BrandProvider, brandFrom } from '../src/lib/brand';
 import { useApp } from '../src/lib/store';
 import { supabase } from '../src/lib/supabase';
 import { C, F } from '../src/lib/theme';
-import { AlertsCard, Discharges, extraCsv, PlanLibrary, ReportExtras, SupportLine, type ReportExtra } from '../src/partners/Extras';
+import { AlertsCard, Discharges, EventCheckin, extraCsv, MonthlyReports, PlanLibrary, ReportExtras, SupportLine, type ReportExtra } from '../src/partners/Extras';
 
 /**
  * The partner portal: outcome reports for treatment center staff. Totals only, for groups of 11 or more; the
@@ -99,7 +99,7 @@ function Compose({ org, people, to, setTo, onSent }: { org: StaffOrg; people: Pe
 
 
 type HubGroup = { id: string; name: string; area: string; active: boolean; members: number; named: string[] };
-type HubEvent = { id: string; title: string; details: string; starts_at: string; location: string; online_url: string; cancelled: boolean; program_id: string | null; group_id: string | null; going: number; maybe: number; named_going: string[] };
+type HubEvent = { id: string; title: string; details: string; starts_at: string; location: string; online_url: string; cancelled: boolean; program_id: string | null; group_id: string | null; going: number; maybe: number; named_going: string[]; checked_in?: number; named_checked_in?: string[]; checkin_code?: string | null };
 type HubPost = { id: string; title: string; body: string; author: string; created_at: string; audience: string };
 type Thread = { member_id: string; first_name: string; last_at: string | null; last: string | null; waiting: number; urgent?: number };
 type Hub = { groups: HubGroup[]; events: HubEvent[]; posts: HubPost[]; threads: Thread[] };
@@ -223,6 +223,7 @@ function AlumniHub({ org, manager }: { org: StaffOrg; manager: boolean }) {
               <Small>{whenFull(e.starts_at)}{e.location ? ` · ${e.location}` : ''}</Small>
               <Small muted={false}>{e.going} going · {e.maybe} maybe{e.named_going.length ? ` · named: ${e.named_going.join(', ')}` : ''}</Small>
               <Small>Alumni who stay anonymous are counted, never named.</Small>
+              {e.cancelled ? null : <EventCheckin org={org} event={e} manager={manager} />}
               {manager ? (
                 <Btn kind="ghost" mini label={e.cancelled ? 'Restore event' : 'Cancel event'} style={{ marginTop: 6, alignSelf: 'flex-start' }}
                   onPress={() => run(() => supabase.rpc('org_event_save', { p_org: org.id, p_id: e.id, p_program: e.program_id, p_group: e.group_id, p_title: e.title, p_details: e.details, p_starts: e.starts_at, p_location: e.location, p_online: e.online_url, p_cancelled: !e.cancelled }), e.cancelled ? 'Event restored.' : 'Event cancelled. Alumni will see it marked cancelled.')} />
@@ -565,6 +566,9 @@ export default function Partners() {
                   ))}
                 </Card>
               ) : null}
+
+              <H2>Monthly report by email</H2>
+              <MonthlyReports org={org} manager={manager} />
 
               <H2>Plan suggestions for alumni</H2>
               <PlanLibrary org={org} manager={manager} />

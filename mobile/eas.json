@@ -13,10 +13,22 @@
     },
     "production": {
       "autoIncrement": true
+    },
+    "watch": {
+      "extends": "production",
+      "env": {
+        "YEARONE_WATCH": "1"
+      }
     }
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6843253709",
+        "appleTeamId": "4D2KRG86P2"
+      }
+    },
+    "watch": {
       "ios": {
         "ascAppId": "6843253709",
         "appleTeamId": "4D2KRG86P2"

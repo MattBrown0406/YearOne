@@ -19,9 +19,11 @@ export const SHARED = [
   'How many people are in your Seven (not who they are)',
   'Treatment appointments on your calendar (therapy, IOP, a prescriber…) and whether you went. Never probation, court or anything else personal',
   'Your recovery capital total once a month (a number from 10 to 60), never your answers',
+  'Once a month, a few answers about your life: housing, work or school, ER or hospital visits, trouble with the law, and treatment stays. Only in group totals, never with your name, and each one can be "Prefer not to say"',
 ];
-/** What version 2 of the consent added, for people who joined under version 1. */
-export const SHARED_V2 = SHARED.slice(-2);
+/** What each consent version added, for people who joined under an earlier one. */
+const ADDED: Record<number, string[]> = { 2: SHARED.slice(-3, -1), 3: SHARED.slice(-1) };
+export const addedSince = (v: number) => Object.entries(ADDED).filter(([k]) => Number(k) > v).flatMap(([, x]) => x);
 export const NEVER = [
   'Your name, email or anything that identifies you',
   'Your journal, letters, "What my experience shows me", weekly reviews or notes',
@@ -154,8 +156,8 @@ export function ProgramSection() {
       </View>
       {(org.consent_version ?? 1) < CONSENT_VERSION ? (
         <View style={{ marginTop: 10, padding: 12, borderRadius: 14, backgroundColor: C.goldTint }} testID="consent-update">
-          <B>{org.short_name || org.name}'s reports can now include two more things</B>
-          {SHARED_V2.map((x) => <T key={x} style={{ marginTop: 4, fontSize: 15 }}>• {x}</T>)}
+          <B>{org.short_name || org.name}'s reports can now include more</B>
+          {addedSince(org.consent_version ?? 1).map((x) => <T key={x} style={{ marginTop: 4, fontSize: 15 }}>• {x}</T>)}
           <Small style={{ marginTop: 6 }}>Same rules: totals for groups of 11 or more, unless you share your name. Nothing new is sent unless you agree.</Small>
           <Btn kind="ind" mini label="I agree" style={{ marginTop: 8, alignSelf: 'flex-start' }} testID="consent-agree" onPress={async () => {
             try { await agree(); toast('Thanks. Your program will see those totals from now on.'); } catch (e) { toast(e instanceof Error ? e.message : "Couldn't save that."); }

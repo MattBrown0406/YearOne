@@ -14,7 +14,8 @@
       },
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "appleTeamId": "4D2KRG86P2"
     },
     "android": {
       "adaptiveIcon": {
@@ -60,7 +61,8 @@
           "NSHealthUpdateUsageDescription": "Year One doesn't save anything to Apple Health. It only reads your sleep, and only if you choose to connect it.",
           "background": false
         }
-      ]
+      ],
+      "expo-iap"
     ],
     "scheme": "yearone",
     "splash": {

@@ -62,6 +62,12 @@ export type Ride = { at: string; b: number | null; a: number | null };
 export type Review = { w: DateStr; at: string; win: string; hard: string; ahead: string; next: string };
 /** A recovery capital check (the BARC-10): ten answers from 1 (strongly disagree) to 6 (strongly agree). */
 export type CapitalCheck = { at: DateStr; a: number[] };
+/**
+ * Life outcomes, asked monthly of people in a treatment program (consent version 3). '' = prefer not to say.
+ * housing: own, sober (sober living), unstable, none, facility. work: ft, pt, school, looking, not, unable, retired.
+ * er, legal, readmit: yes or no, in the last 30 days.
+ */
+export type LifeCheck = { at: DateStr; housing: string; work: string; er: string; legal: string; readmit: string };
 /** One line of "What my experience shows me". */
 export type ExpItem = { id: string; x: string };
 export type Storm = { id: string; n: string; date: DateStr; p: string };
@@ -141,6 +147,8 @@ export type AppState = {
   reviews: Review[];
   /** Recovery capital checks, oldest first. */
   rc: CapitalCheck[];
+  /** Life outcomes checks (program members only), oldest first. */
+  life: LifeCheck[];
   /** Ids of plan needs the person chose to skip ("Not for me"), with the stage they skipped them in. */
   skip: Record<string, string>;
   /**

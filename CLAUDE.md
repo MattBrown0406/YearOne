@@ -18,6 +18,7 @@ Year One is a recovery app owned by the person in recovery, built to reach one y
 - **Medication taken as prescribed counts as recovery.**
 - **Pass it on signatures:** first name, state (or country outside the US) and days sober when written. Never a last name, photo or city, and never the date written. States with fewer than about 50 members show as "USA". Each part is the writer's choice.
 - **Testing must be verified or left out.** Observed collection plus lab confirmation, through a lab partner. Self-reported results never count as tests, and nothing self-reported is called a test.
+- **Year One Plus never gates safety or honesty.** Support, Not Alone, 988/911, check-ins, reporting a return to use, the plan, messages from people and programs, and everything earned stay free; losing Plus never removes anything; no upgrade prompts in hard moments. See `docs/plus.md`.
 - **Testing is a premium feature marked "Coming soon"** and is not central. The core reward loop runs on kept days (a sober check-in plus today's plan). Don't name a testing vendor in the app or the repo until a deal exists.
 
 ## Language about returning to use (founder's rule: never break it)

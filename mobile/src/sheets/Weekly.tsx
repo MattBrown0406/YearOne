@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { PlusSheet, usePlusActive } from './Plus';
 import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { Sheet, SheetTitle } from '../components/Overlays';
@@ -102,6 +103,7 @@ export function WarningCard() {
   const { state: s, today, setState, update, toast, openSheet } = useLoaded();
   const A = useActions();
   const sleep = useSleep();
+  const plusActive = usePlusActive();
   const signs = W.warningDue(s, today, Date.now(), sleep.nights);
   if (!signs) return null;
   const who = D.sevenNext(s);
@@ -114,7 +116,8 @@ export function WarningCard() {
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {who ? <Btn kind="ind" mini label={who.phone ? `Call ${who.n}` : `I called ${who.n}`} onPress={() => A.logCall(who.id, !!who.phone)} style={{ marginTop: 8 }} /> : null}
         <Btn kind="ghost" mini label="Not Alone" onPress={() => openSheet(<RideItOutSheet />)} style={{ marginTop: 8 }} />
-        <Btn kind="ghost" mini label="Weekly review" onPress={() => openSheet(<WeeklyReviewSheet week={W.reviewWeek(today)} />)} style={{ marginTop: 8 }} />
+        {/* No upgrade prompts in hard moments: the review button shows only to people who have it. */}
+        {plusActive ? <Btn kind="ghost" mini label="Weekly review" onPress={() => openSheet(<WeeklyReviewSheet week={W.reviewWeek(today)} />)} style={{ marginTop: 8 }} /> : null}
       </View>
       {tell ? (
         <View style={{ marginTop: 10 }}>
@@ -141,6 +144,8 @@ export function WarningCard() {
 export function ReviewCard() {
   const { state: s, today, openSheet } = useLoaded();
   const w = W.reviewDue(s, today);
+  const active = usePlusActive();
+  if (!active) return null;
   if (!w) return null;
   return (
     <Card testID="review-card" style={{ backgroundColor: C.violetTint }}>
@@ -158,7 +163,13 @@ const Stat = ({ n, l }: { n: string | number; l: string }) => (
   </View>
 );
 
-export function WeeklyReviewSheet({ week }: { week: DateStr }) {
+/** Part of Year One Plus. */
+export function WeeklyReviewSheet(props: { week: DateStr }) {
+  const active = usePlusActive();
+  return active ? <WeeklyReviewSheetInner {...props} /> : <PlusSheet feature="The weekly review" />;
+}
+
+function WeeklyReviewSheetInner({ week }: { week: DateStr }) {
   const { state: s, today, setState, toast, replaceSheet, closeSheet } = useLoaded();
   const router = useRouter();
   const sleep = useSleep();
@@ -261,6 +272,17 @@ export function SummaryTerm() {
   const [fields, setFields] = useState<string[]>(live.fields.length ? live.fields : ['kept', 'meetings', 'plan']);
   const withPhone = s.seven.filter((p) => p.phone.trim());
   const cur = W.parseSum(s.contract.sum);
+  const active = usePlusActive();
+  // Setting up a summary is part of Plus; one already in the Contract keeps working (nothing is taken away).
+  if (!active && !cur.to && !s.pend.sum) {
+    return (
+      <View testID="summary-term">
+        <B>Each week, I send a summary to</B>
+        <Small>A sponsor, coach or family member gets your week in numbers, only the parts you choose. Part of Year One Plus.</Small>
+        <Btn kind="ghost" mini label="See Plus" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<PlusSheet feature="The weekly summary" />)} />
+      </View>
+    );
+  }
   return (
     <View testID="summary-term">
       <B>Each week, I send a summary to</B>

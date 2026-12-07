@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { B, Btn, Card, Choice, Field, H2, H3, Small, T } from '../components/ui';
 import { DOW, parseUS, tfmt, tmin } from '../domain/dates';
 import { APPT_TYPES, REPEATS } from '../domain/plan';
@@ -20,7 +20,9 @@ export type ReportExtra = {
   };
   response?: { months: { month: string; discharged: number; enrolled: number | null; pct: Pct }[]; discharged: number; enrolled: number | null; pct: Pct };
   timing?: { n: number | null; before: Pct; d30: Pct; d90: Pct; later: Pct };
+  life?: { day: number; n: number | null; housing: Pct; work: Pct; er: Pct; legal: Pct; readmit: Pct }[];
 };
+const LIFE_AT: Record<number, string> = { 0: 'At the start', 90: '90 days', 180: '6 months', 365: '1 year' };
 
 const pct = (v: Pct | undefined) => (v === null || v === undefined ? '—' : `${v}%`);
 const num = (v: number | null | undefined) => (v === null || v === undefined ? '—' : String(v));
@@ -85,6 +87,32 @@ export function ReportExtras({ r, min }: { r: ReportExtra; min: number }) {
         </Card>
       ) : <Card><Small>Shown once at least {min} alumni have shared a score.</Small></Card>}
 
+      <H2>Life outcomes</H2>
+      <Small>Answered once a month by alumni who agreed to share them: housing, work or school, and the last 30 days' ER or hospital visits, legal trouble and treatment stays. Each percentage is of the people who answered that question ("Prefer not to say" is left out). Never shown by name, even for alumni who share their name with you.</Small>
+      {r.life && r.life.some((x) => x.n !== null) ? (
+        <Card>
+          <View style={[st.tr, st.th]}>
+            {['When', 'People', 'Stable housing', 'Working or in school', 'ER or hospital', 'Legal trouble', 'Back in treatment'].map((h) => <Text key={h} style={[st.td, st.thT]}>{h}</Text>)}
+          </View>
+          {r.life.map((x) => (
+            <View key={x.day} style={st.tr} testID={`life-${x.day}`}>
+              <Text style={[st.td, { fontFamily: F.bold }]}>{LIFE_AT[x.day]}</Text>
+              {x.n === null ? <Text style={[st.td, { flex: 6, color: C.soft }]}>Not shown: fewer than {min} people yet</Text> : (
+                <>
+                  <Text style={st.td}>{num(x.n)}</Text>
+                  <Text style={st.td}>{pct(x.housing)}</Text>
+                  <Text style={st.td}>{pct(x.work)}</Text>
+                  <Text style={st.td}>{pct(x.er)}</Text>
+                  <Text style={st.td}>{pct(x.legal)}</Text>
+                  <Text style={st.td}>{pct(x.readmit)}</Text>
+                </>
+              )}
+            </View>
+          ))}
+          <Small style={{ marginTop: 8 }}>Stable housing: their own place or family home, or sober living. "At the start" is each person's first answers up to 30 days after discharge.</Small>
+        </Card>
+      ) : <Card><Small>Shown once at least {min} alumni have answered.</Small></Card>}
+
       <H2>Who the numbers represent</H2>
       <Card>
         <H3>Share of discharges who enrolled</H3>
@@ -121,6 +149,10 @@ export function extraCsv(r: ReportExtra): (string | number)[][] {
     rows.push([], ['Recovery capital (BARC-10)', 'People', 'Average', '47 or higher (%)', 'Change from start', 'Improved (%)']);
     rows.push(['At the start', num(r.capital.baseline.n), num(r.capital.baseline.mean), pct(r.capital.baseline.hi), '', '']);
     r.capital.at.forEach((x) => rows.push([CAP_DAY[x.day], num(x.n), num(x.mean), pct(x.hi), num(x.change), pct(x.improved)]));
+  }
+  if (r.life) {
+    rows.push([], ['Life outcomes', 'People', 'Stable housing (%)', 'Working or in school (%)', 'ER or hospital, 30 days (%)', 'Legal trouble, 30 days (%)', 'Back in treatment, 30 days (%)']);
+    r.life.forEach((x) => rows.push([LIFE_AT[x.day], num(x.n), pct(x.housing), pct(x.work), pct(x.er), pct(x.legal), pct(x.readmit)]));
   }
   if (r.response) rows.push([], ['Discharged (entered by staff)', r.response.discharged], ['Enrolled', num(r.response.enrolled)], ['Share enrolled (%)', pct(r.response.pct)]);
   return rows;
@@ -325,3 +357,108 @@ const st = StyleSheet.create({
   thT: { fontFamily: F.bold, fontSize: 12, color: C.soft },
   person: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line },
 });
+
+// ------------------------------------------------------------------ monthly report email
+
+const openHtml = (html: string) => {
+  if (typeof window === 'undefined') return;
+  const w = window.open('', '_blank');
+  if (!w) return;
+  w.document.open();
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Year One report</title></head><body style="margin:24px;background:#f6f5fd">${html}</body></html>`);
+  w.document.close();
+};
+
+/** The monthly outcomes email: who gets it, a preview, and past months. */
+export function MonthlyReports({ org, manager }: { org: StaffOrgLite; manager: boolean }) {
+  const { toast } = useApp();
+  const [list, setList] = useState<string[]>([]);
+  const [past, setPast] = useState<{ id: string; month: string; sent_to: number }[]>([]);
+  const [email, setEmail] = useState('');
+  const [ready, setReady] = useState<boolean | null>(null);
+  const load = useCallback(async () => {
+    const [r, a] = await Promise.all([supabase.rpc('org_recipients', { p_org: org.id }), supabase.rpc('org_archive', { p_org: org.id })]);
+    setList((r.data as string[]) || []);
+    setPast((a.data as typeof past) || []);
+  }, [org.id]);
+  useEffect(() => { load(); }, [load]);
+  const set = async (e: string, on: boolean) => {
+    const { error } = await supabase.rpc('org_recipient_set', { p_org: org.id, p_email: e, p_on: on });
+    if (error) { toast(/at most 20/.test(error.message) ? 'Up to 20 people can get the report.' : 'Check the email address and try again.'); return false; }
+    await load();
+    return true;
+  };
+  return (
+    <Card testID="monthly">
+      <Small>On the 1st of each month, Year One emails your outcomes report (totals only, the same 11-person rule) to the people below, and keeps a copy here.</Small>
+      {ready === false ? <Small muted={false} style={{ color: C.coralInk, marginTop: 6 }}>Email sending isn't switched on yet. Reports are still saved here each month.</Small> : null}
+      {list.map((e) => (
+        <View key={e} style={st.person}>
+          <T style={{ flex: 1 }}>{e}</T>
+          {manager ? <Btn kind="ghost" mini label="Remove" onPress={() => set(e, false)} /> : null}
+        </View>
+      ))}
+      {!list.length ? <Small style={{ marginTop: 6 }}>No one yet.</Small> : null}
+      {manager ? (
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
+          <View style={{ flex: 1 }}><Field label="Add an email" placeholder="director@yourcenter.org" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" testID="mr-email" /></View>
+          <Btn kind="ind" mini label="Add" testID="mr-add" onPress={async () => { if (await set(email.trim(), true)) setEmail(''); }} />
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+        <Btn kind="ghost" mini label="Preview this month's email" testID="mr-preview" onPress={async () => {
+          const { data, error } = await supabase.functions.invoke('monthly-report', { body: { action: 'preview', org_id: org.id } });
+          if (error || !(data as { html?: string })?.html) { toast("Couldn't build the preview."); return; }
+          setReady(!!(data as { email_ready?: boolean }).email_ready);
+          openHtml((data as { html: string }).html);
+        }} />
+      </View>
+      {past.length ? <H3 style={{ marginTop: 12 }}>Past reports</H3> : null}
+      {past.map((p) => (
+        <View key={p.id} style={st.person}>
+          <T style={{ flex: 1 }}>{monthLabel(p.month)}{p.sent_to ? ` · emailed to ${p.sent_to}` : ' · saved'}</T>
+          <Btn kind="ghost" mini label="Open" onPress={async () => { const { data } = await supabase.rpc('org_archive_get', { p_org: org.id, p_id: p.id }); if (data) openHtml(data as string); }} />
+        </View>
+      ))}
+    </Card>
+  );
+}
+
+// ------------------------------------------------------------------ event check-in QR
+
+/** An event's check-in code as a QR to show at the door (on a screen, or printed). */
+export function EventCheckin({ org, event, manager }: { org: StaffOrgLite; event: { id: string; title: string; checked_in?: number; named_checked_in?: string[]; checkin_code?: string | null }; manager: boolean }) {
+  const { toast } = useApp();
+  const [code, setCode] = useState<string | null>(event.checkin_code ?? null);
+  const [svg, setSvg] = useState('');
+  const [show, setShow] = useState(false);
+  const url = code ? `https://yearoneapp.com/c/?e=${code}` : '';
+  useEffect(() => {
+    if (!url || !show) return;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const QR = require('qrcode') as typeof import('qrcode');
+    QR.toDataURL(url, { margin: 1, width: 440, errorCorrectionLevel: 'M' }).then(setSvg, () => setSvg(''));
+  }, [url, show]);
+  return (
+    <View style={{ marginTop: 6 }} testID="event-checkin">
+      <Small muted={false}>{event.checked_in ?? 0} checked in{event.named_checked_in?.length ? ` · named: ${event.named_checked_in.join(', ')}` : ''}</Small>
+      {manager ? (
+        <Btn kind="ghost" mini label={show ? 'Hide check-in code' : 'Check-in code'} style={{ marginTop: 6, alignSelf: 'flex-start' }} testID="event-code" onPress={async () => {
+          if (!code) {
+            const { data, error } = await supabase.rpc('org_event_code', { p_org: org.id, p_event: event.id });
+            if (error) { toast("Couldn't make a code."); return; }
+            setCode(data as string);
+          }
+          setShow(!show);
+        }} />
+      ) : null}
+      {show && code ? (
+        <View style={{ marginTop: 8, alignItems: 'flex-start' }}>
+          {svg ? <Image source={{ uri: svg }} style={{ width: 220, height: 220, backgroundColor: '#fff' }} accessibilityLabel={`Check-in code for ${event.title}`} testID="event-qr" /> : null}
+          <Small style={{ marginTop: 6 }}>Alumni scan this with their phone camera. It works from 3 hours before the start to 8 hours after, and counts as time in person on their plan.</Small>
+          <T selectable style={{ fontSize: 13, marginTop: 4 }}>{url}</T>
+        </View>
+      ) : null}
+    </View>
+  );
+}

@@ -4,7 +4,7 @@ import { LETTER_DAYS, MEDALS, FWD } from './milestones';
 import { dayKept, DONE, due, EXCUSED, MISSED, weekStart, weekStats } from './plan';
 import { drawPostcard, type CommunityCard, type PeopleCard } from './postcards';
 import { NOTIF_DEFAULT } from './reminders';
-import type { AppState, ContractKey, Drawn, Profile, SelfLetter } from './types';
+import type { AppState, ContractKey, Drawn, LifeCheck, Profile, SelfLetter } from './types';
 
 export type Pools = { people: PeopleCard[]; community: CommunityCard[] };
 /** A sealed letter from one of the person's people (a `milestone` postcard on the server). */
@@ -71,6 +71,7 @@ function baseState(opts: { profile: Profile; soberDate: DateStr; today: DateStr 
     warn: { signs: [], self: {}, snooze: null, told: null },
     reviews: [],
     rc: [],
+    life: [],
     skip: {},
     cat: {},
     gone: {},
@@ -107,6 +108,7 @@ export function migrate(raw: unknown, today: DateStr): AppState | null {
   out.reviews = Array.isArray(r.reviews) ? r.reviews : [];
   out.rc = Array.isArray(r.rc) ? r.rc.filter((x) => x && isValidDate(x.at) && Array.isArray(x.a) && x.a.length === 10) : [];
   out.skip = r.skip && typeof r.skip === 'object' ? r.skip : {};
+  out.life = Array.isArray(r.life) ? r.life.filter((x) => x && isValidDate(x.at)) : [];
   out.cat = r.cat && typeof r.cat === 'object' ? r.cat : {};
   out.gone = r.gone && typeof r.gone === 'object' ? r.gone : {};
   return out;
@@ -214,6 +216,14 @@ export function answerAppointment(s0: AppState, date: DateStr, id: string, ans: 
   }
   touch(s);
   return { state: s, effect };
+}
+
+/** Save the monthly life outcomes answers (one per day: a second the same day replaces it). */
+export function saveLife(s0: AppState, x: Omit<LifeCheck, 'at'>, today: DateStr): AppState {
+  const s = clone(s0);
+  s.life = s.life.filter((c) => c.at !== today).concat({ at: today, ...x });
+  touch(s);
+  return s;
 }
 
 /** Save a recovery capital check (ten answers, 1 to 6). One per day: a second one the same day replaces it. */

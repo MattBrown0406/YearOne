@@ -7,6 +7,7 @@ import { APPT_TYPES, apptsOn, current, DONE, endAppointment, EXCUSED, isTreatmen
 import * as D from '../domain/state';
 import type { Repeat, Therapy } from '../domain/types';
 import { useActions } from '../lib/actions';
+import { PlusSheet, usePlusActive } from './Plus';
 import { groupText } from '../lib/sms';
 import { useLoaded } from '../lib/store';
 import { C, F } from '../lib/theme';
@@ -154,6 +155,22 @@ const LABEL: Record<string, string> = { went: 'Went', moved: 'Moved or cancelled
 
 /** A month calendar of appointments, with what happened at each. Tap a day to see it and answer. */
 export function AppointmentsCalendar() {
+  const active = usePlusActive();
+  return active ? <CalendarInner /> : <CalendarLocked />;
+}
+
+function CalendarLocked() {
+  const { openSheet } = useLoaded();
+  return (
+    <Card testID="calendar-locked">
+      <B>Calendar</B>
+      <Small>Every appointment by month, with what happened at each. Part of Year One Plus. Your appointments, reminders and "Did you go?" stay free.</Small>
+      <Btn kind="ghost" mini label="See Plus" style={{ marginTop: 8, alignSelf: 'flex-start' }} onPress={() => openSheet(<PlusSheet feature="The calendar" />)} />
+    </Card>
+  );
+}
+
+function CalendarInner() {
   const { state: s, today, openSheet } = useLoaded();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [pick, setPick] = useState<DateStr>(today);

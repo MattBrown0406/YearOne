@@ -181,10 +181,11 @@ export function weekStats(s: AppState, w0: DateStr, todayStr: DateStr): WeekStat
   const P: Plan = s.plan;
   const lastDay = addDays(w0, 6);
   const end = diffDays(lastDay, todayStr) >= 0 ? lastDay : todayStr;
-  let m = 0, th = 0, thT = 0, md = 0, mdT = 0, sv = 0;
+  let m = 0, th = 0, thT = 0, md = 0, mdT = 0, sv = 0, ev = 0;
   for (let d = w0; diffDays(d, end) >= 0; d = addDays(d, 1)) {
     const l = s.plog[d] || {};
     m += meetsOn(s, d);
+    ev += Object.keys(l).filter((k) => k.startsWith('ev_') && l[k]).length; // alumni events checked in at
     P.ther.forEach((x) => { if (occursOn(x, d) && l[x.id] === DONE) th++; });
     P.meds.forEach((x) => { if (counts(d, x.from)) x.times.forEach((_, k) => { mdT++; if (l[`${x.id}_${k}`]) md++; }); });
   }
@@ -197,7 +198,7 @@ export function weekStats(s: AppState, w0: DateStr, todayStr: DateStr): WeekStat
   };
   const svT = P.svc.filter(svDue).length;
   P.svc.forEach((x) => { if (svDue(x)) { const h = weekHas(s, x.id, end); if (h && diffDays(w0, h) >= 0) sv++; } });
-  const inp = m + th + sv;
+  const inp = m + th + sv + ev;
   const parts = ([[m, P.meet.target], [th, thT], [md, mdT], [sv, svT], [inp, P.inTarget]] as [number, number][]).filter(([, T]) => T > 0);
   const score = Math.round((parts.reduce((a, [d, T]) => a + Math.min(1, d / T), 0) / (parts.length || 1)) * 100);
   return { meet: [m, P.meet.target], ther: [th, thT], meds: [md, mdT], svc: [sv, svT], inp: [inp, P.inTarget], score, partial: diffDays(end, lastDay) > 0 };

@@ -1,0 +1,23 @@
+---
+title: Check in to an event · Year One
+description: Check in to an alumni event with Year One.
+hero: ""
+---
+<div class="doc" style="text-align:center">
+  <p class="kicker">Alumni event</p>
+  <h1>Check in to this event</h1>
+  <p>Open Year One on this phone to check in. It counts as time in person on today's plan.</p>
+  <p><a id="open-app" class="btn pri" href="#" style="display:inline-block;margin-top:12px">Open in the Year One app</a></p>
+  <p><a id="open-web" href="#">No app on this phone? Check in on the web</a></p>
+  <p style="color:#6b6a85;font-size:14px;margin-top:28px">Only alumni of the program hosting the event can check in. The program sees how many checked in, and names only for alumni who share theirs with it.</p>
+</div>
+<script>
+  (function () {
+    var code = (new URLSearchParams(location.search).get('e') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
+    var app = 'yearone://checkin?e=' + encodeURIComponent(code);
+    var web = '/app/checkin?e=' + encodeURIComponent(code);
+    document.getElementById('open-app').href = app;
+    document.getElementById('open-web').href = web;
+    if (code && /iPhone|iPad|Android/.test(navigator.userAgent)) setTimeout(function () { location.href = app; }, 300);
+  })();
+</script>

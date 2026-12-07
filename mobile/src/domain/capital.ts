@@ -91,3 +91,20 @@ export function change(s: AppState): number | null {
   if (s.rc.length < 2) return null;
   return total(s.rc[s.rc.length - 1]) - total(s.rc[0]);
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Life outcomes (people in a treatment program who agreed to share them). Each answer can be "Prefer not to say".
+
+export const LIFE_Q: { k: 'housing' | 'work' | 'er' | 'legal' | 'readmit'; q: string; options: [string, string][] }[] = [
+  { k: 'housing', q: 'Where are you living right now?', options: [['own', 'My own place, or with family, and it\'s stable'], ['sober', 'Sober living or a recovery residence'], ['unstable', 'Staying with others, or somewhere temporary'], ['none', 'No stable place to live'], ['facility', 'In treatment or another facility'], ['', 'Prefer not to say']] },
+  { k: 'work', q: 'Are you working or in school?', options: [['ft', 'Working full time'], ['pt', 'Working part time'], ['school', 'In school or training'], ['looking', 'Looking for work'], ['not', 'Not working right now'], ['unable', 'Unable to work'], ['retired', 'Retired'], ['', 'Prefer not to say']] },
+  { k: 'er', q: 'In the last 30 days, did you go to an emergency room or stay in a hospital?', options: [['no', 'No'], ['yes', 'Yes'], ['', 'Prefer not to say']] },
+  { k: 'legal', q: 'In the last 30 days, were you arrested or in trouble with the law?', options: [['no', 'No'], ['yes', 'Yes'], ['', 'Prefer not to say']] },
+  { k: 'readmit', q: 'In the last 30 days, were you admitted to detox, residential or inpatient treatment?', options: [['no', 'No'], ['yes', 'Yes'], ['', 'Prefer not to say']] },
+];
+
+/** Life questions are due with the monthly check (the same 28 days). */
+export function lifeDue(s: AppState, today: DateStr): boolean {
+  const l = s.life.length ? s.life[s.life.length - 1] : null;
+  return !l || diffDays(l.at, today) >= EVERY;
+}

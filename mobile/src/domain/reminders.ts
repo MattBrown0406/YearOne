@@ -35,7 +35,7 @@ export const inQuiet = (v: number, N: NotifPrefs) => {
  * the person reported a return to use. Quiet hours apply to everything except dose times the person set;
  * at most 4 others a day; a dose at the same minute as the morning check-in rides along with it.
  */
-export function notifsFor(s: AppState, date: DateStr): Notif[] {
+export function notifsFor(s: AppState, date: DateStr, opts: { plus?: boolean } = {}): Notif[] {
   const N = s.notif;
   if (!N.on) return [];
   const ds = diffDays(s.soberDate, date) + 1;
@@ -64,7 +64,8 @@ export function notifsFor(s: AppState, date: DateStr): Notif[] {
     if (g === 5 || g === 2) add(tmin(N.morning), 'refill', 'A reminder you set: time to call the pharmacy.', `${m.n} runs out in ${g} days. Call your pharmacy or prescriber today so there's no gap.`, 'plan');
   });
   // Sunday: the weekly review, an hour before the evening reminder.
-  if (K.review && dow(date) === 0 && !s.reviews.some((r) => r.w === date) && diffDays(s.startDate, date) >= 3) {
+  // The weekly review is part of Plus.
+  if (K.review && opts.plus !== false && dow(date) === 0 && !s.reviews.some((r) => r.w === date) && diffDays(s.startDate, date) >= 3) {
     const ev = tmin(N.evening);
     if (ev !== null) add(Math.max(0, ev - 60), 'review', 'A few quiet minutes for your week.', 'Your weekly review is ready: look back at your week and plan the next one.', 'today');
   }
