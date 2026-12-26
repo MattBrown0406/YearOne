@@ -217,10 +217,14 @@ export function medAdherence(s: AppState, id: string, todayStr: DateStr, n = 30)
   return T ? Math.round((d / T) * 100) : 0;
 }
 
-/** A kept day: checked in sober and every item on that day's plan done. */
+/**
+ * A kept day: checked in sober and every item on that day's plan done. A service set for "any day" this week is shown
+ * every day until it's done, but it's due once a week (the weekly score counts it), so it never holds back a day.
+ */
 export const dayKept = (s: AppState, date: DateStr) => {
   const d = s.days[date] || {};
-  return !!d.in && !d.lapse && due(s, date).every((it) => isDone((s.plog[date] || {})[it.key]));
+  const anyDay = new Set(s.plan.svc.filter((x) => x.day === -1).map((x) => x.id));
+  return !!d.in && !d.lapse && due(s, date).every((it) => anyDay.has(it.key) || isDone((s.plog[date] || {})[it.key]));
 };
 
 /** The first clock time in a string like "Riverside Food Bank · 9:00 am". */

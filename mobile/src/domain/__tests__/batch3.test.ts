@@ -6,7 +6,7 @@ vi.mock('../../lib/supabase', () => ({ supabase: { rpc: vi.fn(() => Promise.reso
 
 import { fingerprint, scrub } from '../../lib/crash';
 import { lifeDue } from '../capital';
-import { addDays } from '../dates';
+import { addDays, parse } from '../dates';
 import { memberLife } from '../org';
 import { weekStart, weekStats } from '../plan';
 import { notifsFor } from '../reminders';
@@ -67,7 +67,8 @@ describe('life outcomes', () => {
     expect(lifeDue(s, addDays(T0, 27))).toBe(false);
     expect(lifeDue(s, addDays(T0, 28))).toBe(true);
     const before = saveLife(s, { housing: 'own', work: 'ft', er: 'no', legal: 'no', readmit: 'no' }, addDays(T0, -10));
-    const rows = memberLife(before, addDays(T0, -5), `${T0}T12:00:00Z`);
+    // Joined at noon local time on T0 (a fixed UTC time is already the next day east of UTC+12).
+    const rows = memberLife(before, addDays(T0, -5), new Date(parse(T0).getTime() + 12 * 3600e3).toISOString());
     expect(rows).toEqual([{ d: 5, housing: 'sober', work: 'pt', er: 'no', legal: '', readmit: 'no' }]);
   });
   it('answers from two phones are all kept', () => {

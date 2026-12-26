@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Year One</title>
+<meta name="claude:search" content="A clickable prototype of a recovery app built around reaching one year of continuous sobriety, with sample data. Check in each day to lay a brick on a wall of 365, keep a daily plan, open postcards and sealed milestone letters, and use a 15-minute routine for hard moments. Warm, phone-sized screens in indigo and coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
@@ -699,10 +700,10 @@ function vToday(){
   if(fp)h+=`<div class="card"><h3>Day ${fp}: pass it on</h3><p class="muted small">Send one line to someone in their first week.</p><button class="btn ind" data-act="go" data-v="forward">Write it</button></div>`;
   if(storm)h+=`<div class="card"><h3>${esc(storm.n)} ${storm.i===t?'is today':'in '+pl(storm.i-t,'day')}</h3><p class="muted small">No plan written yet. Write it while it's calm.</p><button class="btn ind" data-act="go" data-v="year">Plan for it</button></div>`;
   h+=`
-  <div class="row2"><div class="card" style="margin:0"><div class="big" style="font-size:40px">${S.cravings}</div><div class="small muted">times you rode out obsessive thoughts</div></div>
+  <div class="row2"><div class="card" style="margin:0"><div class="big" style="font-size:40px">${S.cravings}</div><div class="small muted">times you got through obsessive thoughts</div></div>
   <div class="card" style="margin:0"><div class="small muted">Today's call</div><div style="font-weight:800;font-size:20px">${esc(who.n)}</div><div class="small muted">${ago(t-who.l)}</div></div></div>`;
   if(last)h+=`<div class="card"><div class="small muted">Latest postcard · ${esc(last.f)}</div><p class="quote" style="font-size:17px;margin:6px 0 0">${esc(last.x.length>110?last.x.slice(0,110)+'…':last.x)}</p><button class="btn ghost" data-act="go" data-v="cards">See all postcards</button></div>`;
-  h+=`<div class="card" style="background:none;box-shadow:inset 0 0 0 1.5px var(--line)"><h3>Support, any time</h3><p class="small muted">Obsessive thoughts about returning to use pass, and you don't have to ride them out alone.</p><button class="btn ind" data-act="crave">I'm having obsessive thoughts about using</button><div><button class="link" data-act="slip">I used. Help me reset honestly.</button></div><p class="small muted" style="margin:0">Crisis: call or text <b>988</b> · Emergency: <b>911</b></p></div>`;
+  h+=`<div class="card" style="background:none;box-shadow:inset 0 0 0 1.5px var(--line)"><h3>Support, any time</h3><p class="small muted">Obsessive thoughts about returning to use pass, and you don't have to face them alone.</p><button class="btn ind" data-act="crave">I'm having obsessive thoughts about using</button><div><button class="link" data-act="slip">I used. Help me reset honestly.</button></div><p class="small muted" style="margin:0">Crisis: call or text <b>988</b> · Emergency: <b>911</b></p></div>`;
   return h;
 }
 function stackSvg(){
@@ -911,7 +912,7 @@ function writeSheet(mode){mode=mode||'self';const tabs=[['self','To myself'],['p
   ${mode==='new'?`<label class="chk"><input type="checkbox" id="wr-sign" checked> Sign it "${esc(signature(S.profile.name.trim()||'Anonymous',S.profile.region,days()))}"</label>`:''}
   <button class="btn pri" data-act="wrdone" data-v="${mode}" style="width:100%;margin-top:12px">${mode==='self'?'Save':mode==='person'?'Send as a text':'Send to someone new'}</button>
   <p class="small muted" style="margin-top:10px">In danger right now? Call 911, or call or text 988.</p>`)}
-function hardSheet(){sheet(`<div class="kicker">For hard moments</div><h2>From your people</h2><p class="small muted">Recorded or written for exactly this: when obsessive thoughts about returning to use show up. Listen to as many as you need.</p>${S.hard.map(hardCard).join('')}<button class="btn pri" data-act="crave" style="width:100%;margin-top:12px">Ride it out with the 15-minute steps</button>`)}
+function hardSheet(){sheet(`<div class="kicker">For hard moments</div><h2>From your people</h2><p class="small muted">Recorded or written for exactly this: when obsessive thoughts about returning to use show up. Listen to as many as you need.</p>${S.hard.map(hardCard).join('')}<button class="btn pri" data-act="crave" style="width:100%;margin-top:12px">Not Alone: the 15-minute steps</button>`)}
 function inviteSheet(){sheet(`<div class="kicker">Invite someone</div><h2>Who would you like to hear from?</h2><div class="fl">
   <label for="iv1">First name</label><input type="text" id="iv1" maxlength="40" placeholder="Aunt Rosa">
   <label for="iv2">Relationship</label><input type="text" id="iv2" maxlength="40" placeholder="aunt">
@@ -1000,7 +1001,7 @@ function lapseSheet(){const st=lapseStep,c=S.contract,ds=days(),nl=nextLetter();
   if(st===1)h=`<div class="kicker">At your first sober moment</div><h2>Call ${esc(c.call)}</h2><p>Your Contract says you call ${esc(c.call)} at your first sober moment, not while you're under the influence. You don't have to explain it well. "I used" is enough.</p><p class="small muted">If you're in danger now, don't wait: call 911, or call or text 988.</p><button class="btn ind" data-act="call" data-v="${esc(c.call)}" style="width:100%;margin-top:10px">I called ${esc(c.call)}</button>${next('Next: this week')}`;
   if(st===2)h=`<div class="kicker">This week</div><h2>Step up care</h2><p>Your Contract says: IOP three evenings a week for four weeks. Renee can book it today.</p><button class="btn ind" data-act="book" style="width:100%;margin-top:10px" ${S.booked?'disabled':''}>${S.booked?'Renee is booking it':'Ask Renee to book it'}</button>${next('Next: the next 72 hours')}`;
   if(st===3)h=`<div class="kicker">The next 72 hours</div><h2>Your date resets. What you built stays.</h2><p class="small">Tonight: stay at Jess's or have Jess stay with you. Tomorrow: the 7 am meeting with Marcus. Day 3: check-in with Renee.</p>
-  <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(ti()),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>Rode out obsessive thoughts ${pl(S.cravings,'time')}<br>${pl(S.sent.length,'note')} sent</p></div>
+  <div class="cols" style="margin-top:12px"><div class="card" style="margin:0"><h3>Stays yours</h3><p class="small">${pl(proof(ti()),'brick')}<br>${pl(Object.keys(S.opened).length,'opened letter')}<br>Got through obsessive thoughts ${pl(S.cravings,'time')}<br>${pl(S.sent.length,'note')} sent</p></div>
   <div class="card" style="margin:0"><h3>Starts again</h3><p class="small">Day count, from tomorrow<br>${Math.max(S.level,S.prior)>1?`Level to 1, back to ${Math.max(S.level,S.prior)} after 3 kept days`:'Level stays at 1'}<br>${nl?esc(nl.f)+"'s letter waits for day "+nl.d:'Next letter waits'}<br>Ladder rungs pause 2 weeks</p></div></div>${lapseRecorded?next('I have my plan','lfinish'):next('Reset my date honestly','lconfirm')}`;
   sheet(bar+h)}
 function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.t!=='pos')knock();
@@ -1010,7 +1011,7 @@ function recordLapse(t){const d=S.days[t]||(S.days[t]={});d.lapse=1;d.in=0;if(d.
 function lapse(){const t=ti();if(!lapseRecorded)recordLapse(t);lapseRecorded=false;
   render();sheet(`<div class="kicker">You told the truth</div><h2>Using was the addiction. Telling the truth is recovery.</h2><p>You didn't hide it, and you followed the plan you wrote for this moment. That's what recovery looks like right now: get safe, stay connected, and go back to doing what was working.</p><p class="small muted">Your new date is tomorrow, ${fmt(dateOf(t+1),1)}.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}
 function crave(){const end=Date.now()+900e3;const who=sevenNext(),one=COMM.find(c=>c.id==='c9');
-  sheet(`<div class="kicker">Ride it out</div><h2>Fifteen minutes. That's all this asks.</h2><p class="small muted">Obsessive thoughts about returning to use rise, peak and pass. Stay with these steps until they do.</p><div class="timer" id="tm">15:00</div>
+  sheet(`<div class="kicker">Not Alone</div><h2>Fifteen minutes. That's all this asks.</h2><p class="small muted">Obsessive thoughts about returning to use rise, peak and pass. Stay with these steps until they do.</p><div class="timer" id="tm">15:00</div>
   ${hardLetters().length?`<div class="card"><h3>Your letter for a hard day</h3><p class="small muted">${esc(hardLetters().slice(-1)[0].f)} wrote this for a moment like this one.</p><p class="quote" style="font-size:17px">${esc(hardLetters().slice(-1)[0].x)}</p></div>`:''}
   ${(S.hard||[]).length?(()=>{const h=S.hard[(S.cravings||0)%S.hard.length];return `<div class="card" style="padding:0;background:none"><div class="small muted" style="margin-bottom:-6px">From ${esc(h.f)}, for a moment like this</div>${hardCard(h)}</div>`})():''}
   <div class="card"><h3>1. Your Day One tape</h3><p class="small muted">Recorded day 2, 4:10 am</p><p class="quote" style="font-size:17px">Hey. It's me. It's four in the morning and I've been sick for nine hours. If you're watching this, you want to use. Remember this room. Remember Mia's face at the door. You don't have to come back here. Call Dave. Then eat something. You can do the next fifteen minutes.</p></div>
@@ -1051,8 +1052,8 @@ document.addEventListener('click',e=>{
   else if(a==='testing'){S.testing={on:!(S.testing&&S.testing.on)};S.testDue=S.testing.on;render();toast(S.testing.on?'Previewing premium verified testing. A test is requested today.':'Preview off. Verified testing shows as coming soon.')}
   else if(a==='crave')crave();
   else if(a==='through'){S.cravings++;S.craveDraws=S.craveDay===t?(S.craveDraws||0)+1:1;S.craveDay=t;
-    if(S.craveDraws<=2){const m=drawPostcard('crave','s');render();showCard(m,`You've ridden out obsessive thoughts ${pl(S.cravings,'time')}.`)}
-    else{render();sheet(`<div class="kicker">Ride it out</div><h2>${pl(S.cravings,'time')} ridden out</h2><p>That's a hard day, and you're still here. Today's postcards for riding it out are used up, so this one goes on the record instead.</p><p class="small muted">Three or more in a day is worth a call to ${esc(S.contract.call)} or Renee tonight.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}}
+    if(S.craveDraws<=2){const m=drawPostcard('crave','s');render();showCard(m,`You've gotten through obsessive thoughts ${pl(S.cravings,'time')}, not alone.`)}
+    else{render();sheet(`<div class="kicker">Not Alone</div><h2>Through it ${pl(S.cravings,'time')}</h2><p>That's a hard day, and you're still here. Today's Not Alone postcards are used up, so this one goes on the record instead.</p><p class="small muted">Three or more in a day is worth a call to ${esc(S.contract.call)} or Renee tonight.</p><button class="btn pri" data-act="close" style="width:100%;margin-top:10px">OK</button>`)}}
   else if(a==='morehelp'){$('#mh').innerHTML=`<div class="card"><p><b>Call ${esc(S.contract.call)}</b>, or call or text <b>988</b> any time. In danger right now: <b>911</b>.</p></div>`}
   else if(a==='slip'){lapseWhy='';lapseRecorded=false;lapseStep=0;lapseSheet()}
   else if(a==='lnext'){lapseStep++;lapseSheet()}

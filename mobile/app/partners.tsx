@@ -21,7 +21,7 @@ type StaffOrg = {
 };
 type Pct = number | null;
 type Report = ReportExtra & {
-  min_group: number; cohort: number; cohort_suppressed: boolean;
+  min_group: number; cohort: number | null; cohort_suppressed: boolean; overlap_suppressed?: boolean;
   by_month: { month: string; n: number | null; suppressed: boolean }[];
   milestones: { day: number; eligible: number | null; suppressed: boolean; active: Pct; sober: Pct; returned: Pct; lost: Pct }[];
   comeback: { n: number | null; suppressed: boolean; pct: Pct };
@@ -330,7 +330,7 @@ function SignIn() {
 
 function toCsv(o: StaffOrg, program: string, windowLabel: string, r: Report) {
   const rows: (string | number)[][] = [['Year One outcomes report'], ['Center', o.name], ['Program', program], ['Discharged', windowLabel], ['Generated', todayStr()], ['Groups under', r.min_group, 'people are withheld'], []];
-  rows.push(['People enrolled', r.cohort_suppressed ? `fewer than ${r.min_group}` : r.cohort]);
+  rows.push(['People enrolled', r.overlap_suppressed ? 'withheld (too close to a wider view)' : r.cohort_suppressed || r.cohort === null ? `fewer than ${r.min_group}` : r.cohort]);
   rows.push([]);
   rows.push(['Days since discharge', 'People', 'Still checking in (%)', 'Self-reported continuous sobriety (%)', 'Reported a return to use (%)', 'Lost to follow-up (%)']);
   r.milestones.forEach((m) => rows.push([MS_LABEL[m.day], m.suppressed ? `fewer than ${r.min_group}` : num(m.eligible), pct(m.active), pct(m.sober), pct(m.returned), pct(m.lost)]));
@@ -441,9 +441,14 @@ export default function Partners() {
               {!report ? <Small style={{ marginTop: 14 }}>Loading the report…</Small> : (
                 <View testID="report">
                   <Card>
-                    <Text style={st.big} testID="cohort">{report.cohort_suppressed ? `Fewer than ${report.min_group}` : report.cohort}</Text>
+                    <Text style={st.big} testID="cohort">{report.overlap_suppressed ? 'Withheld' : report.cohort_suppressed ? `Fewer than ${report.min_group}` : report.cohort}</Text>
                     <Small>alumni enrolled ({programName.toLowerCase()}, {windowLabel.toLowerCase()})</Small>
-                    {report.cohort_suppressed ? <Small style={{ marginTop: 6 }}>Reports appear once at least {report.min_group} people are enrolled, so no one can be identified.</Small> : null}
+                    {report.overlap_suppressed ? (
+                      <Small style={{ marginTop: 6 }} testID="overlap">
+                        This view is withheld: a wider view (a longer time or all programs) has fewer than {report.min_group} more people, so comparing
+                        the two could identify someone. Choose a longer time or all programs.
+                      </Small>
+                    ) : report.cohort_suppressed ? <Small style={{ marginTop: 6 }}>Reports appear once at least {report.min_group} people are enrolled, so no one can be identified.</Small> : null}
                   </Card>
 
                   <H2>After discharge</H2>

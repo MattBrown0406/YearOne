@@ -24,7 +24,7 @@ describe('Not Alone: proof that it passes', () => {
     expect(rideEvidenceLine(s.rides, 2)).toBeNull();
     s = logRide(s, 9, 4, 'c');
     expect(rideEvidence(s.rides)).toEqual({ n: 2, before: 8.5, after: 3.5, eased: 2 });
-    expect(rideEvidenceLine(s.rides, 3)).toBe('Every one of the last 2 times, it eased: on average from 8.5 to 3.5 out of 10. You\'ve ridden it out 3 times in all.');
+    expect(rideEvidenceLine(s.rides, 3)).toBe('Every one of the last 2 times, it eased: on average from 8.5 to 3.5 out of 10. You\'ve gotten through it 3 times in all, not alone.');
   });
 
   it('says how many times eased when not every time did', () => {
@@ -38,13 +38,13 @@ describe('Not Alone: proof that it passes', () => {
   it('leaves out the averages when they did not go down, so the line never contradicts itself', () => {
     let s = logRide(fresh(), 8, 3, 'a');
     s = logRide(s, 2, 9, 'b');
-    expect(rideEvidenceLine(s.rides, 2)).toBe("1 of the last 2 times, it eased. You've ridden it out 2 times in all.");
+    expect(rideEvidenceLine(s.rides, 2)).toBe("1 of the last 2 times, it eased. You've gotten through it 2 times in all, not alone.");
   });
 
   it('never shames when it did not ease', () => {
     let s = logRide(fresh(), 5, 5, 'a');
     s = logRide(s, 6, 7, 'b');
-    expect(rideEvidenceLine(s.rides, 2)).toBe("You've stayed with it 2 times and you're still here. You've ridden it out 2 times in all.");
+    expect(rideEvidenceLine(s.rides, 2)).toBe("You've stayed with it 2 times and you're still here. You've gotten through it 2 times in all, not alone.");
   });
 
   it('uses the last ten rated times', () => {
