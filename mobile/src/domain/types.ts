@@ -156,6 +156,12 @@ export type AppState = {
    * the copy that changed it last, so an old copy can never undo a newer, stricter term.
    */
   cat: Partial<Record<ContractKey, string>>;
+  /**
+   * When each part the person edits as a whole last changed, as an ISO time: plan, profile, notif, meetPref, warnSigns,
+   * warnSnooze, skip, sober (the sober date), and plog:<date>:<item> for each answer or tick. Two phones merge each
+   * part from the copy that changed it last. Set by stampSections (sync.ts) whenever the app saves a change.
+   */
+  sat: Record<string, string>;
   /** Ids of things the person removed (people, hard dates, rungs, letters, experience lines), so a merge with an older copy doesn't bring them back. */
   gone: Record<string, string>;
   rideDraws: { date: DateStr | null; n: number };

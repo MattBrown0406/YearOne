@@ -75,6 +75,7 @@ function baseState(opts: { profile: Profile; soberDate: DateStr; today: DateStr 
     skip: {},
     cat: {},
     gone: {},
+    sat: {},
     rideDraws: { date: null, n: 0 },
     callDraw: null,
     svcDraw: null,
@@ -111,6 +112,7 @@ export function migrate(raw: unknown, today: DateStr): AppState | null {
   out.life = Array.isArray(r.life) ? r.life.filter((x) => x && isValidDate(x.at)) : [];
   out.cat = r.cat && typeof r.cat === 'object' ? r.cat : {};
   out.gone = r.gone && typeof r.gone === 'object' ? r.gone : {};
+  out.sat = r.sat && typeof r.sat === 'object' ? r.sat : {};
   return out;
 }
 
@@ -152,11 +154,13 @@ const logFor = (s: AppState, date: DateStr) => (s.plog[date] = s.plog[date] || {
 export type Effect = { card?: Drawn; why?: string; toast?: string };
 
 /** Mark the day kept once it qualifies: level up and draw a postcard. */
-function keepDay(s: AppState, today: DateStr, pools: Pools, rnd: () => number): { state: AppState; card: Drawn | null } {
-  if (s.kept[today] || !dayKept(s, today)) return { state: s, card: null };
-  s.kept[today] = true;
-  bump(s);
-  const r = drawPostcard(s, 'day', today, pools, rnd);
+function keepDay(s: AppState, date: DateStr, pools: Pools, rnd: () => number): { state: AppState; card: Drawn | null } {
+  if (s.kept[date] || !dayKept(s, date)) return { state: s, card: null };
+  s.kept[date] = true;
+  // A day answered late (an evening appointment answered the next morning) counts toward the level only if it is part
+  // of the current run.
+  if (diffDays(s.soberDate, date) >= 0) bump(s);
+  const r = drawPostcard(s, 'day', date, pools, rnd);
   return { state: r.state, card: r.card };
 }
 
@@ -209,8 +213,10 @@ export function answerAppointment(s0: AppState, date: DateStr, id: string, ans: 
   if (ans === null) delete l[id];
   else l[id] = ans === 'went' ? DONE : ans === 'moved' ? EXCUSED : MISSED;
   let effect: Effect = { toast: ans === 'went' ? 'Logged. Showing up is the work.' : ans === 'moved' ? 'Noted as moved or cancelled. It won\'t count against you.' : ans === 'missed' ? "Noted. Thanks for being honest. Can you book the next one today?" : 'Answer cleared.' };
-  if (date === today && ans && ans !== 'missed') {
-    const k = keepDay(s, today, pools, rnd);
+  // Today, or a day still waiting for its answer ("Did you make it?" asks about the last two days).
+  const late = diffDays(date, today);
+  if (late >= 0 && late <= 2 && ans && ans !== 'missed') {
+    const k = keepDay(s, date, pools, rnd);
     s = k.state;
     if (k.card) effect = { card: k.card, why: KEPT_WHY };
   }
@@ -322,7 +328,8 @@ export function catchUp(s0: AppState, today: DateStr, pools: Pools, rnd: () => n
     if (p && pendingAt(p.at) <= now) {
       s.contract[k] = p.v;
       delete s.pend[k];
-      s.cat[k] = new Date(pendingAt(p.at)).toISOString();
+      // cat keeps the time the change was asked for. Taking effect isn't a new decision: a "Keep it as it was" made on
+      // another phone during the 72 hours is newer and must win a merge.
       effects.push({ toast: `A Contract change took effect: ${p.label}` });
     }
   });

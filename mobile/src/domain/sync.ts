@@ -1,9 +1,46 @@
-import { diffDays } from './dates';
+import { addDays, diffDays } from './dates';
+import { backfill } from './state';
 import type { AppState, ContractKey } from './types';
 
 const CONTRACT_KEYS: ContractKey[] = ['call', 'stepUp', 'witness', 'warn', 'sum'];
 /** Removal markers are kept about six months: long enough for any phone that's been away to come back. */
 const GONE_DAYS = 180;
+/** Change times for single answers and ticks are kept 90 days: answers are only asked about for two days. */
+const PLOG_STAMP_DAYS = 90;
+
+/** Parts the person edits as a whole. Each one merges from the copy that changed it last (see `sat`). */
+const SECTIONS: Record<string, { get: (s: AppState) => unknown; set: (s: AppState, v: any) => void }> = {
+  plan: { get: (s) => s.plan, set: (s, v) => { s.plan = v; } },
+  profile: { get: (s) => s.profile, set: (s, v) => { s.profile = v; } },
+  notif: { get: (s) => s.notif, set: (s, v) => { s.notif = v; } },
+  meetPref: { get: (s) => s.meetPref, set: (s, v) => { s.meetPref = v; } },
+  warnSigns: { get: (s) => s.warn.signs, set: (s, v) => { s.warn = { ...s.warn, signs: v }; } },
+  warnSnooze: { get: (s) => s.warn.snooze, set: (s, v) => { s.warn = { ...s.warn, snooze: v }; } },
+  skip: { get: (s) => s.skip, set: (s, v) => { s.skip = v; } },
+  sober: { get: (s) => s.soberDate, set: () => {} },
+};
+
+const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+
+/**
+ * Record when each part of the state changed, by comparing the state before and after a change the person made.
+ * The app calls this for every change it saves (not for merges, which carry the times over).
+ */
+export function stampSections(prev: AppState, next: AppState, now: string = new Date().toISOString()): AppState {
+  const sat: Record<string, string> = { ...(next.sat || {}) };
+  let changed = false;
+  const stamp = (k: string) => { sat[k] = now; changed = true; };
+  Object.entries(SECTIONS).forEach(([k, sec]) => { if (!same(sec.get(prev), sec.get(next))) stamp(k); });
+  new Set([...Object.keys(prev.plog), ...Object.keys(next.plog)]).forEach((d) => {
+    const x = prev.plog[d] || {};
+    const y = next.plog[d] || {};
+    if (x === y) return;
+    new Set([...Object.keys(x), ...Object.keys(y)]).forEach((k) => { if (x[k] !== y[k]) stamp(`plog:${d}:${k}`); });
+  });
+  const cutoff = Date.parse(now) - PLOG_STAMP_DAYS * 864e5;
+  Object.keys(sat).forEach((k) => { if (k.startsWith('plog:') && Date.parse(sat[k]) < cutoff) { delete sat[k]; changed = true; } });
+  return changed ? { ...next, sat } : next;
+}
 
 const byId = <T extends { id: string }>(newer: T[], older: T[]) => {
   const m = new Map<string, T>();
@@ -23,11 +60,6 @@ const union = <T,>(a: Record<string, T>, b: Record<string, T>) => ({ ...b, ...a 
  */
 export function mergeStates(a: AppState, b: AppState): AppState {
   const [newer, older] = a.updatedAt >= b.updatedAt ? [a, b] : [b, a];
-  // The level comes from the copy whose run is further along: the later sober date (a return to use stands), or on
-  // the same sober date the one with more kept days in this run. Taking it from the newer copy alone could undo a
-  // level earned on the other phone when the newer one only changed a setting.
-  const later = diffDays(a.soberDate, b.soberDate) > 0 ? b : diffDays(b.soberDate, a.soberDate) > 0 ? a
-    : a.run !== b.run ? (a.run > b.run ? a : b) : newer;
 
   const days: AppState['days'] = {};
   new Set([...Object.keys(a.days), ...Object.keys(b.days)]).forEach((d) => {
@@ -36,15 +68,43 @@ export function mergeStates(a: AppState, b: AppState): AppState {
     const lapse = !!(x.lapse || y.lapse);
     days[d] = lapse ? { lapse: true, in: false } : { in: !!(x.in || y.in) };
   });
+
+  // The sober date comes from the copy that changed it last, so a correction in Settings stands. A return to use
+  // always stands: the date is never before the day after the last day reported as a return to use. Copies saved
+  // before change times existed: the later date wins, as before.
+  const ta = (a.sat || {}).sober || '';
+  const tb = (b.sat || {}).sober || '';
+  let soberDate = ta === tb ? (diffDays(a.soberDate, b.soberDate) > 0 ? b.soberDate : a.soberDate) : ta > tb ? a.soberDate : b.soberDate;
+  const lastLapse = Object.keys(days).filter((d) => days[d].lapse).sort().pop();
+  if (lastLapse && diffDays(lastLapse, soberDate) <= 0) soberDate = addDays(lastLapse, 1);
+  // The level comes from the copy on that sober date whose run is further along. Taking it from the newer copy alone
+  // could undo a level earned on the other phone when the newer one only changed a setting.
+  const onDate = [a, b].filter((x) => x.soberDate === soberDate);
+  const later = onDate.length === 2 ? (a.run !== b.run ? (a.run > b.run ? a : b) : newer)
+    : onDate.length === 1 ? onDate[0] : diffDays(a.soberDate, b.soberDate) > 0 ? b : a;
   const kept: AppState['kept'] = {};
   Object.keys(union(a.kept, b.kept)).forEach((d) => { if (!days[d]?.lapse) kept[d] = true; });
 
+  // Each answer or tick comes from the copy that changed it last, so a corrected answer ("I didn't go") or an
+  // untick stands. Copies saved before change times existed: ticks are unioned; an appointment answer comes from the
+  // newer copy (its codes aren't ordered: taking the larger one turned "didn't go" into "went").
+  const sa = a.sat || {};
+  const sb = b.sat || {};
+  const appts = new Set([...a.plan.ther, ...b.plan.ther].map((x) => x.id));
   const plog: AppState['plog'] = {};
   new Set([...Object.keys(a.plog), ...Object.keys(b.plog)]).forEach((d) => {
     const x = a.plog[d] || {};
     const y = b.plog[d] || {};
     const o: Record<string, number> = {};
-    new Set([...Object.keys(x), ...Object.keys(y)]).forEach((k) => { o[k] = Math.max(x[k] || 0, y[k] || 0); });
+    new Set([...Object.keys(x), ...Object.keys(y)]).forEach((k) => {
+      const pa = sa[`plog:${d}:${k}`] || '';
+      const pb = sb[`plog:${d}:${k}`] || '';
+      let v: number | undefined;
+      if (pa || pb) v = pa === pb ? newer.plog[d]?.[k] : pa > pb ? x[k] : y[k];
+      else if (appts.has(k)) v = newer.plog[d]?.[k] ?? older.plog[d]?.[k];
+      else v = Math.max(x[k] || 0, y[k] || 0);
+      if (v !== undefined) o[k] = v;
+    });
     plog[d] = o;
   });
 
@@ -86,10 +146,10 @@ export function mergeStates(a: AppState, b: AppState): AppState {
     return { ...p, last };
   });
 
-  return {
+  const out: AppState = {
     ...newer,
     startDate: diffDays(a.startDate, b.startDate) > 0 ? a.startDate : b.startDate,
-    soberDate: later.soberDate,
+    soberDate,
     level: later.level,
     prior: later.prior,
     run: later.run,
@@ -126,7 +186,18 @@ export function mergeStates(a: AppState, b: AppState): AppState {
     reviews: [...new Map([...older.reviews, ...newer.reviews].map((r) => [r.w, r])).values()].sort((x, y) => x.w.localeCompare(y.w)),
     rc: [...new Map([...(older.rc || []), ...(newer.rc || [])].map((r) => [r.at, r])).values()].sort((x, y) => x.at.localeCompare(y.at)),
     skip: newer.skip || {},
+    sat: Object.fromEntries([...new Set([...Object.keys(sa), ...Object.keys(sb)])].map((k) => [k, (sa[k] || '') > (sb[k] || '') ? sa[k] : sb[k]])),
     life: [...new Map([...(older.life || []), ...(newer.life || [])].map((r) => [r.at, r])).values()].sort((x, y) => x.at.localeCompare(y.at)),
     updatedAt: new Date().toISOString(),
   };
+  Object.entries(SECTIONS).forEach(([k, sec]) => {
+    const x = sa[k] || '';
+    const y = sb[k] || '';
+    if (x !== y) sec.set(out, sec.get(x > y ? a : b));
+  });
+  // A sober date corrected to a different day before the app was started: lay the days before the start again from
+  // it, so days the person said weren't sober don't come back from the other copy.
+  // (Not after a return to use: that date is after the start, and the days before the start stay laid.)
+  if (ta !== tb && diffDays(soberDate, out.startDate) >= 0) backfill(out);
+  return out;
 }

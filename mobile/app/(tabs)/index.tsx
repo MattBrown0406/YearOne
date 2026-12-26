@@ -70,6 +70,7 @@ export default function Today() {
   const log = s.plog[today] || {};
   const ws = weekStats(s, weekStart(s, today), today);
   const done = items.filter((it) => isDone(log[it.key])).length;
+  const anyDay = new Set(s.plan.svc.filter((x) => x.day === -1).map((x) => x.id));
   const fp = D.fwdPending(s, today);
   const storm = s.storms
     .filter((x) => { const g = diffDays(today, x.date); return g >= 0 && g <= 14 && !x.p.trim(); })
@@ -167,6 +168,7 @@ export default function Today() {
                   <Text style={{ fontFamily: F.semibold, fontSize: 16, color: on ? C.soft : C.ink }}>{it.label}</Text>
                   {it.sub ? <Small>{it.sub}</Small> : null}
                   {ans ? <Small muted={false} style={{ fontFamily: F.semibold, color: C.coralInk }}>{ans}</Small> : it.appt ? <Small>Tap after: did you go?</Small> : null}
+                  {!on && anyDay.has(it.key) ? <Small>Any day this week. Today is kept without it.</Small> : null}
                 </View>
               </Pressable>
             );
@@ -302,7 +304,7 @@ export default function Today() {
 
         <Card outline>
           <H3>Support, any time</H3>
-          <Small>Obsessive thoughts about returning to use pass, and you don't have to ride them out alone.</Small>
+          <Small>Obsessive thoughts about returning to use pass, and you don't have to face them alone.</Small>
           <Btn kind="ind" label="I'm having obsessive thoughts about using" onPress={() => openSheet(<RideItOutSheet />)} testID="ride-today" />
           <LinkBtn label="I used. Help me reset honestly." onPress={() => openSheet(<ReturnToUseSheet />)} testID="used-today" />
           <Small>Crisis: call or text 988 · Emergency: 911</Small>

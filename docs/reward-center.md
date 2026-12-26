@@ -50,7 +50,7 @@ These numbers are design starting points. They are not research values; tune the
    **Draws.** Kept days, and clean verified tests when testing is on, use the level odds. Calls, times riding out obsessive thoughts, and kept service commitments bring short postcards: one a day for calls, one a day for service, and two a day for riding out obsessive thoughts. A plan week kept at 80% or more brings a postcard when the week ends. Milestone postcards (days 7, 14, 30, 60, 90, 100, 120, 180, 270, 365) arrive at the first kept day or clean test within a week of the milestone.
 2. **Sealed letters.**
    - **Letters to your future self:** in Rewards → Letters, the person writes a letter, with optional prompts ("Today feels like…", "I started this because…"), and seals it until an upcoming milestone (60 or 90 days, 6 or 9 months, 1 year). It opens alongside the letters from family.
-   - **Letters for a hard day:** a self-letter can instead be kept for a hard day. It can be opened any time from Support, and it appears first in the craving routine.
+   - **Letters for a hard day:** a self-letter can instead be kept for a hard day. It can be opened any time from Support, and it appears first in Not Alone.
    - Written at the start and opened at days 30, 60, 90, 180, 270 and 365 of the current continuous run.
    - Day 30 is the person's own Day One letter. The day-365 letter is read aloud at the one-year ceremony.
    - Once opened, a letter stays the person's for good.
@@ -82,7 +82,7 @@ These numbers are design starting points. They are not research values; tune the
   - **If it falls on a regular milestone** (a 29-day stretch marks day 30), that milestone's celebration also says it's one day farther than last time.
   - **If a skip ahead passes several milestones at once,** the celebrations play in day order.
 
-**The Proof Wall** runs through all four: one brick for every sober day, never removed. The continuous count stays honest and resets after a slip; the wall keeps the record of what the person has already proven.
+**The Proof Wall** runs through all four: one brick for every sober day, never removed. The continuous count stays honest and resets after a return to use; the wall keeps the record of what the person has already proven.
 
 ## Guardrails
 

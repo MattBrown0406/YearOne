@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState as RNAppState } from 'react-native';
 import { addDays, today as todayStr, type DateStr } from '../domain/dates';
 import { awardMilestones, catchUp, migrate, type Celebration, type Pools } from '../domain/state';
-import { mergeStates } from '../domain/sync';
+import { mergeStates, stampSections } from '../domain/sync';
 import type { AppState } from '../domain/types';
 import { cancelReminders, registerPush, scheduleReminders } from './notify';
 import { onPlusChange } from './plusState';
@@ -168,7 +168,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
     saveTimer.current = setTimeout(() => { pushNow(); }, 1200);
   }, [uid, pushNow, writeLocal]);
 
-  const setState = useCallback((s: AppState) => { apply(s); persist(s); }, [apply, persist]);
+  // Every change the person makes goes through here: note which parts changed, so a merge with another phone keeps them.
+  const setState = useCallback((s: AppState) => {
+    const prev = stateRef.current;
+    const next = prev && prev !== s ? stampSections(prev, s) : s;
+    apply(next);
+    persist(next);
+  }, [apply, persist]);
   const update = useCallback((fn: (s: AppState) => AppState) => {
     const cur = stateRef.current;
     if (!cur) return;

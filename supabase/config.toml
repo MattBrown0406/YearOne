@@ -4,3 +4,11 @@ project_id = "akrfdndkswugtncxvbfp"
 [functions.send-postcard]
 # Contributors have no accounts; the function checks the invite token itself.
 verify_jwt = false
+
+[functions.iap-notify]
+# Apple's App Store Server Notifications carry no Supabase token; the function verifies Apple's signed payload itself.
+verify_jwt = false
+
+[functions.monthly-report]
+# pg_cron calls this with only x-cron-secret (checked against job_secrets); staff previews are checked with getUser.
+verify_jwt = false
